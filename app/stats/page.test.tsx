@@ -589,7 +589,11 @@ describe("classification funnel", () => {
     expect(
       screen.getByRole("button", { name: "Junior Cadet: 11 at this level — show these cadets" })
     ).toBeTruthy();
-    expect(screen.getByText("45% of the step before · typically 10 weeks (3 timed)")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "9 of 20 who reached Junior have moved up to First Class (45%) · median 10 weeks to get there, from 3 cadets with dates"
+      )
+    ).toBeTruthy();
   });
 
   it("follows the flight filter", async () => {

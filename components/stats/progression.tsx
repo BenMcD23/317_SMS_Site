@@ -26,6 +26,8 @@ function weeks(days: number | null): string {
   return w < 1 ? "under a week" : w === 1 ? "1 week" : `${w} weeks`;
 }
 
+const short = (name: string) => name.replace(" Cadet", "");
+
 export function ClassificationFunnel({
   funnel,
   flight,
@@ -46,8 +48,9 @@ export function ClassificationFunnel({
       <CardHeader>
         <CardTitle className="text-base">Classification funnel</CardTitle>
         <CardDescription>
-          Cadets on strength, each at their highest classification
-          {anyTimed && ", and the typical time from the step before"}
+          Bars: cadets on strength at their current classification. Under each: how many of those who reached
+          the step before have since moved up to this one (recent joiners haven&apos;t had time yet), and the
+          median time it took them
         </CardDescription>
         <CardAction>
           <CsvButton
@@ -73,7 +76,7 @@ export function ClassificationFunnel({
           <ol className="flex flex-col gap-2">
             {steps.map((s, i) => (
               <li key={s.name} className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-3 text-sm">
-                <span className="truncate">{s.name.replace(" Cadet", "")}</span>
+                <span className="truncate">{short(s.name)}</span>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <button
                     type="button"
@@ -97,9 +100,11 @@ export function ClassificationFunnel({
                   </button>
                   {i > 0 && (
                     <span className="text-muted-foreground text-xs">
-                      {s.pct_of_previous === null ? "—" : `${s.pct_of_previous}% of the step before`}
+                      {s.pct_of_previous === null
+                        ? "—"
+                        : `${s.reached} of ${steps[i - 1].reached} who reached ${short(steps[i - 1].name)} have moved up to ${short(s.name)} (${s.pct_of_previous}%)`}
                       {s.median_days_from_previous !== null &&
-                        ` · typically ${weeks(s.median_days_from_previous)} (${s.timed_cadets} timed)`}
+                        ` · median ${weeks(s.median_days_from_previous)} to get there, from ${s.timed_cadets} cadets with dates`}
                     </span>
                   )}
                 </div>
