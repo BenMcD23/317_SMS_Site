@@ -49,6 +49,7 @@ import {
   type SessionPlanSectionKey,
 } from "@/lib/session-plans";
 import { ErrorAlert } from "@317/ui-common/components/error-alert";
+import { useWarnBeforeLeaving } from "@/hooks/useWarnBeforeLeaving";
 
 export default function SessionPlanDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -63,6 +64,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
   const [amendOpen, setAmendOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [comment, setComment] = useState("");
+  useWarnBeforeLeaving(!!note.trim() || !!comment.trim() || Object.values(feedback).some((v) => v?.trim()));
 
   const {
     data: plan,

@@ -19,6 +19,7 @@ import {
   missingForSubmit,
   type SessionPlanContent,
 } from "@/lib/session-plans";
+import { useWarnBeforeLeaving } from "@/hooks/useWarnBeforeLeaving";
 
 export default function NewSessionPlanPage() {
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function NewSessionPlanPage() {
   const [plan, setPlan] = useState<SessionPlanContent>(EMPTY_PLAN);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState<"draft" | "submit" | null>(null);
+  useWarnBeforeLeaving(files.length > 0 || JSON.stringify(plan) !== JSON.stringify(EMPTY_PLAN));
 
   const missing = missingForSubmit(plan);
   const token = session?.id_token;
