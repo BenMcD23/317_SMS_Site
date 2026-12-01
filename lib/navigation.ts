@@ -15,7 +15,6 @@ import {
   ClipboardCheck,
   ClipboardList,
   BookOpenCheck,
-  CalendarDays,
   ListChecks,
   QrCode,
   Contact,
@@ -234,12 +233,6 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/training/plan",
         icon: ListChecks,
         keywords: ["classification day", "tonight's lessons", "who's on which lesson"],
-      },
-      {
-        label: "Training Nights",
-        href: "/training/nights",
-        icon: CalendarDays,
-        keywords: ["training night", "groups", "sessions"],
       },
       {
         label: "Theory Progress",

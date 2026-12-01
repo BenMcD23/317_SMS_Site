@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { ClassificationBoard } from "@/components/classifications/board";
+import { TheoryBoard } from "@/components/classifications/board";
 import type { CadetProgress, TheorySubject } from "@/lib/theory";
 
 const SESSION = {
@@ -80,7 +80,7 @@ function renderBoard() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ClassificationBoard />
+      <TheoryBoard kind="classifications" />
     </QueryClientProvider>
   );
 }
@@ -221,5 +221,106 @@ describe("Classification board", () => {
     api({ progress: () => json({ detail: "odd" }) });
     renderBoard();
     expect(await screen.findByText("No cadets on the roster")).toBeVisible();
+  });
+});
+
+const SECTIONS = [
+  { id: null, name: "Badges", built_in: true, can_add: true, subjects: 1 },
+  { id: null, name: "Leading", built_in: true, can_add: false, subjects: 3 },
+  { id: 7, name: "Fieldcraft", built_in: false, can_add: true, subjects: 1 },
+];
+
+function badgeApi(over: { save?: () => Response; progress?: () => Response } = {}) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === "POST" && url.includes("/subjects"))
+      return (over.save ?? (() => json({ key: "custom_first_aid", name: "First Aid" }, 201)))();
+    if (init?.method === "POST") return json({ changed: 1 });
+    if (url.includes("/sections")) return json(SECTIONS);
+    if (url.includes("/lessons")) return json(SUBJECTS);
+    return (over.progress ?? (() => json(ROSTER)))();
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function renderBadges() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <TheoryBoard kind="badges" />
+    </QueryClientProvider>
+  );
+}
+
+describe("Badge theory board", () => {
+  it("shows badge theory and staff's sections, never the classification syllabus", async () => {
+    badgeApi();
+    renderBadges();
+    await screen.findByRole("region", { name: /^Badges/ });
+    expect(screen.getByRole("columnheader", { name: "Blue Radio" })).toBeVisible();
+    expect(within(section("Fieldcraft")).getByRole("columnheader", { name: "Knots" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: /^Leading|^Senior/ })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Basic Navigation" })).toBeNull();
+  });
+
+  it("is open to every cadet, juniors too, with no exam box", async () => {
+    badgeApi();
+    renderBadges();
+    const badges = await screen.findByRole("region", { name: /^Badges/ });
+    expect(within(badges).getByText("Junior, Sam")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Sam Junior, Blue Radio: Not started" })).toBeVisible();
+    expect(screen.queryByText(/Ready for the exam/)).toBeNull();
+  });
+
+  it("a held badge is green and has nothing to tick", async () => {
+    badgeApi({
+      progress: () =>
+        json([cadet(1, "Holder", { subjects: { radio: { lessons: [], taught: false, passed: true } } })]),
+    });
+    renderBadges();
+    // Holding the only badge in Badges takes them off it; Fieldcraft still lists them.
+    expect(
+      await screen.findByText("Everyone has these, or there's nothing in this section yet.")
+    ).toBeVisible();
+    expect(within(section("Fieldcraft")).getByText("Holder, Sam")).toBeVisible();
+  });
+
+  it("adding a badge saves it with its lessons into Badges", async () => {
+    const fetchMock = badgeApi();
+    const user = userEvent.setup();
+    renderBadges();
+    await screen.findByRole("region", { name: /^Badges/ });
+
+    await user.click(screen.getByRole("button", { name: "Add a badge" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a badge" });
+    await user.type(within(dialog).getByLabelText("What's taught"), "First Aid");
+    const lessons = within(dialog).getByRole("spinbutton");
+    await user.clear(lessons);
+    await user.type(lessons, "3");
+    await user.click(within(dialog).getByRole("button", { name: /Add|Save|Make/ }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("First Aid added"));
+    const sent = fetchMock.mock.calls.find(
+      ([u, i]) => i?.method === "POST" && String(u).includes("/subjects")
+    );
+    expect(JSON.parse(String(sent![1]!.body))).toEqual({
+      name: "First Aid",
+      section: "Badges",
+      parts: 3,
+      active: true,
+    });
+  });
+
+  it("a refused badge shows the API's reason in the dialog", async () => {
+    badgeApi({ save: () => json({ detail: "There's already one called First Aid." }, 409) });
+    const user = userEvent.setup();
+    renderBadges();
+    await screen.findByRole("region", { name: /^Badges/ });
+
+    await user.click(screen.getByRole("button", { name: "Add a badge" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a badge" });
+    await user.type(within(dialog).getByLabelText("What's taught"), "First Aid");
+    await user.click(within(dialog).getByRole("button", { name: /Add|Save|Make/ }));
+    expect(await within(dialog).findByText("There's already one called First Aid.")).toBeVisible();
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The Training area: its own sidebar section whose parts (the classification
-// board, the lesson plan, nights, theory progress, QR codes) are separate pages
+// board, the lesson plan, badge theory progress, QR codes) are separate pages
 // under one header with tabs, staff only, with the old Classifications and
 // Classification Day URLs sent to the right part.
 import { render, screen, within } from "@testing-library/react";
@@ -26,7 +26,6 @@ function renderAt(pathname: string) {
 const TAB_HREFS = {
   Classifications: "/training",
   "Lesson plan": "/training/plan",
-  Nights: "/training/nights",
   "Theory progress": "/training/progress",
   "QR codes": "/training/qr-codes",
 };
@@ -75,6 +74,8 @@ describe("navigation", () => {
       "/training/fieldcraft",
       "/training/tasks",
       "/training/links",
+      // Gone for good.
+      "/training/nights",
       "/cadets/classifications",
       "/cadets/theory",
       "/session-planner",

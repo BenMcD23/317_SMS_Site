@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Search, Users } from "lucide-react";
+import { Plus, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@317/ui-common/components/empty-state";
@@ -11,21 +11,27 @@ import { ErrorAlert } from "@317/ui-common/components/error-alert";
 import { FlightFilter, type FlightChoice } from "@/components/flight-filter";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { ExamBox, LessonCell } from "@/components/classifications/lesson-cell";
+import { SubjectDialog } from "@/components/classifications/qr-dialogs";
 import { RecordLessonDialog } from "@/components/classifications/record-dialog";
 import { Badge } from "@317/ui-common/components/ui/badge";
+import { Button } from "@317/ui-common/components/ui/button";
 import { Card } from "@317/ui-common/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@317/ui-common/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { flightBadgeClass, flightsIn } from "@/lib/cadet-format";
 import {
+  categoriesOf,
   CLASSIFICATION_CATEGORIES,
   EXAM_LABELS,
   markLessons,
+  saveSubject,
   progressOf,
   stillToDo,
   THEORY_KEYS,
   type CadetProgress,
   type ExamState,
+  type SubjectForm,
+  type TheorySection,
   type TheorySubject,
 } from "@/lib/theory";
 import { useApiQuery } from "@/lib/use-api-query";
@@ -33,14 +39,20 @@ import { cn } from "@317/ui-common/lib/utils";
 
 const LEGEND: ExamState[] = ["none", "ready", "enrolled", "failed", "passed"];
 
-function Legend() {
+function Legend({ exams }: { exams: boolean }) {
   return (
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
       <span className="flex items-center gap-1.5">
         <span className="border-primary bg-primary size-3.5 rounded-sm border" />
         Lesson had
       </span>
-      {LEGEND.map((state) => (
+      {!exams && (
+        <span className="flex items-center gap-1.5">
+          <span className="border-success/60 bg-success/40 size-3.5 rounded-sm border" />
+          Badge held
+        </span>
+      )}
+      {(exams ? LEGEND : []).map((state) => (
         <span key={state} className="flex items-center gap-1.5">
           <ExamBox state={state} />
           {EXAM_LABELS[state].replace(/^Exam /, "").replace(/^./, (c) => c.toUpperCase())}
@@ -51,12 +63,60 @@ function Legend() {
 }
 
 /**
- * The classification board, as drawn on the training whiteboard: each cadet
- * under the classification they're working towards, with a box per lesson of
- * each subject and an exam box the Volunteer Portal sync fills in (assigned,
- * failed and due a resit, passed). Tapping a subject ticks lessons off.
+ * "Add a badge": a subject of staff's own with as many lessons as it's taught
+ * over (First Aid, say), each with a QR code. Saved like the QR codes page's
+ * "Add QR codes", so it shows there too.
  */
-export function ClassificationBoard() {
+function AddBadge({ token }: { token: string | undefined }) {
+  const queryClient = useQueryClient();
+  const [dialog, setDialog] = useState({ open: false, n: 0 });
+  const sectionsQuery = useApiQuery<TheorySection[]>(THEORY_KEYS.sections, "/cadets/theory/sections");
+  const addable = Array.isArray(sectionsQuery.data) ? sectionsQuery.data.filter((s) => s.can_add) : [];
+
+  async function onSave(values: SubjectForm) {
+    if (!token) return;
+    const saved = await saveSubject(token, values);
+    toast.success(`${saved.name} added`);
+    setDialog((d) => ({ ...d, open: false }));
+    await queryClient.invalidateQueries({ queryKey: ["theory"] });
+  }
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="h-9"
+        disabled={!addable.length}
+        onClick={() => setDialog((d) => ({ open: true, n: d.n + 1 }))}
+      >
+        <Plus />
+        Add a badge
+      </Button>
+      <SubjectDialog
+        key={dialog.n}
+        open={dialog.open}
+        onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
+        subject={null}
+        sections={addable}
+        defaultSection="Badges"
+        title="Add a badge"
+        onSave={onSave}
+      />
+    </>
+  );
+}
+
+/**
+ * The Training boards, as drawn on the training whiteboard: a table per
+ * section of cadets with a box per lesson of each subject. For
+ * `classifications`, cadets sit under the classification they're working
+ * towards and each subject ends in an exam box the Volunteer Portal sync fills
+ * in (assigned, failed and due a resit, passed). For `badges`, the sections
+ * are badge theory and any staff added, the boxes go green once the badge is
+ * held, and staff can add a badge. Tapping a subject ticks lessons off.
+ */
+export function TheoryBoard({ kind }: { kind: "classifications" | "badges" }) {
+  const exams = kind === "classifications";
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const subjectsQuery = useApiQuery<TheorySubject[]>(THEORY_KEYS.subjects, "/cadets/theory/lessons", {
@@ -82,10 +142,15 @@ export function ClassificationBoard() {
       (!flight || c.flight?.trim() === flight) &&
       (!needle || `${c.first_name} ${c.last_name}`.toLowerCase().includes(needle))
   );
-  const sections = CLASSIFICATION_CATEGORIES.map((category) => {
-    const columns = subjects.filter((s) => s.category === category && !s.custom);
-    return { category, columns, rows: shown.filter((c) => stillToDo(c, columns)) };
-  }).filter((s) => s.columns.length > 0);
+  const categories = exams
+    ? CLASSIFICATION_CATEGORIES
+    : categoriesOf(subjects).filter((c) => !CLASSIFICATION_CATEGORIES.includes(c));
+  const sections = categories
+    .map((category) => {
+      const columns = subjects.filter((s) => s.category === category && (!exams || !s.custom));
+      return { category, columns, rows: shown.filter((c) => stillToDo(c, columns)) };
+    })
+    .filter((s) => s.columns.length > 0);
 
   async function change(
     cadet: CadetProgress,
@@ -123,11 +188,12 @@ export function ClassificationBoard() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </InputGroup>
-        <div className="sm:ml-auto">
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {!exams && <AddBadge token={session?.id_token} />}
           <RecordLessonDialog subjects={subjects} roster={roster} />
         </div>
       </div>
-      <Legend />
+      <Legend exams={exams} />
 
       <ErrorAlert message={error?.message} title="Couldn't load the board" />
 
@@ -150,7 +216,11 @@ export function ClassificationBoard() {
             </h2>
             {rows.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                {needle || flight ? "Nobody here matches." : `Nobody's working towards ${category} just now.`}
+                {needle || flight
+                  ? "Nobody here matches."
+                  : exams
+                    ? `Nobody's working towards ${category} just now.`
+                    : "Everyone has these, or there's nothing in this section yet."}
               </p>
             ) : (
               <Card className="gap-0 overflow-hidden py-0">
@@ -190,7 +260,7 @@ export function ClassificationBoard() {
                           {columns.map((s) => (
                             <TableCell key={s.key}>
                               <LessonCell
-                                boxes
+                                exam={exams}
                                 cadetName={`${c.first_name} ${c.last_name}`}
                                 subject={s}
                                 progress={progressOf(c, s.key)}

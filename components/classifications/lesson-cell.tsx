@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ClipboardCheck, GraduationCap, RotateCcw, type LucideIcon } from "lucide-react";
+import { Check, ClipboardCheck, RotateCcw, type LucideIcon } from "lucide-react";
 
 import { Button } from "@317/ui-common/components/ui/button";
 import { Checkbox } from "@317/ui-common/components/ui/checkbox";
@@ -17,52 +17,6 @@ import {
   type TheorySubject,
 } from "@/lib/theory";
 import { cn } from "@317/ui-common/lib/utils";
-
-/**
- * A subject's lessons as a row of pips: filled for each lesson had. Taught
- * (every lesson in, exam to sit) turns them amber; passed is a green tick. A
- * subject staff added has no exam (`exam` false), so it never goes amber.
- */
-export function LessonPips({
-  progress,
-  parts,
-  exam = true,
-}: {
-  progress: SubjectProgress;
-  parts: number;
-  exam?: boolean;
-}) {
-  if (progress.passed) {
-    return (
-      <span className="text-success inline-flex items-center gap-1 text-xs font-medium">
-        <GraduationCap className="size-3.5" />
-        Passed
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1" aria-hidden>
-      {parts > 1 && (
-        <span className="text-muted-foreground mr-0.5 w-6 text-right text-[11px] tabular-nums">
-          {progress.lessons.length}/{parts}
-        </span>
-      )}
-      {Array.from({ length: parts }, (_, i) => (
-        <span
-          key={i}
-          className={cn(
-            "h-2 w-4 rounded-full transition-colors",
-            progress.lessons.includes(i + 1)
-              ? progress.taught && exam
-                ? "bg-warning"
-                : "bg-primary"
-              : "bg-muted-foreground/20"
-          )}
-        />
-      ))}
-    </span>
-  );
-}
 
 const EXAM_BOX: Record<ExamState, { className: string; icon?: LucideIcon }> = {
   passed: { className: "border-success bg-success/15 text-success", icon: Check },
@@ -88,11 +42,20 @@ export function ExamBox({ state }: { state: ExamState }) {
 }
 
 /**
- * The Training board's view of a subject: a box per lesson, filled once had
- * (all of them once passed), then the exam box, which says whether the
- * portal has the cadet assigned, failed or passed.
+ * A subject on the Training boards: a box per lesson, filled once had (all of
+ * them, green, once passed or the badge is held), then for a classification
+ * subject the exam box, which says whether the portal has the cadet assigned,
+ * failed or passed. Badge theory has no exam on the portal, so no box.
  */
-export function LessonBoxes({ progress, parts }: { progress: SubjectProgress; parts: number }) {
+export function LessonBoxes({
+  progress,
+  parts,
+  exam = true,
+}: {
+  progress: SubjectProgress;
+  parts: number;
+  exam?: boolean;
+}) {
   return (
     <span className="flex items-center gap-1" aria-hidden>
       {Array.from({ length: parts }, (_, i) => (
@@ -108,44 +71,41 @@ export function LessonBoxes({ progress, parts }: { progress: SubjectProgress; pa
           )}
         />
       ))}
-      <span className="ml-1">
-        <ExamBox state={examState(progress)} />
-      </span>
+      {exam && (
+        <span className="ml-1">
+          <ExamBox state={examState(progress)} />
+        </span>
+      )}
     </span>
   );
 }
 
 /**
- * One cadet × subject cell on Theory progress and the Training board. Opens a small menu to tick the
- * lessons they've had, so fixing one missed scan doesn't mean going to the
- * Record tab and re-picking the cadet.
+ * One cadet × subject cell on the Training boards. Opens a small menu to tick
+ * the lessons they've had, so fixing one missed scan doesn't mean opening
+ * "Record a lesson" and re-picking the cadet.
  */
 export function LessonCell({
   cadetName,
   subject,
   progress,
   onChange,
-  boxes = false,
+  exam = false,
 }: {
   cadetName: string;
   subject: TheorySubject;
   progress: SubjectProgress;
   onChange: (part: number | undefined, completed: boolean) => Promise<void>;
-  /** The board's boxes and exam box rather than Theory progress's pips. */
-  boxes?: boolean;
+  /** Show the exam box: classification subjects only. */
+  exam?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
-  const exam = !subject.custom;
   const status =
-    boxes && !progress.passed
+    exam && !progress.passed
       ? `${progressLabel({ ...progress, taught: false }, subject.parts, false)}. ${EXAM_LABELS[examState(progress)]}`
-      : progressLabel(progress, subject.parts, exam);
+      : progressLabel(progress, subject.parts, false);
   const label = `${cadetName}, ${subject.name}: ${status}`;
-  const visual = boxes ? (
-    <LessonBoxes progress={progress} parts={subject.parts} />
-  ) : (
-    <LessonPips progress={progress} parts={subject.parts} exam={exam} />
-  );
+  const visual = <LessonBoxes progress={progress} parts={subject.parts} exam={exam} />;
 
   // Already passed: nothing to record, so no menu to open.
   if (progress.passed) {
