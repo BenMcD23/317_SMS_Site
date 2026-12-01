@@ -22,6 +22,8 @@ export type SubjectProgress = {
   taught: boolean;
   /** The exam passed on the portal, a classification that covers it, or the badge held. */
   passed: boolean;
+  /** The portal's word on an exam not yet passed: assigned, or failed and due a resit. */
+  exam?: "enrolled" | "failed" | null;
 };
 
 export type CadetProgress = {
@@ -99,6 +101,26 @@ export function progressLabel(progress: SubjectProgress, parts: number, exam = t
   if (!progress.lessons.length) return "Not started";
   return parts === 1 ? "Done" : `Lessons ${progress.lessons.join(", ")} of ${parts}`;
 }
+
+/** Classification subjects, which the Training board shows; badge theory and staff's own have no exam there. */
+export const CLASSIFICATION_CATEGORIES = ["Leading", "Senior/Master"];
+
+/** Where a cadet is with a subject's exam, for the board's exam box. */
+export type ExamState = "passed" | "failed" | "enrolled" | "ready" | "none";
+
+export function examState(progress: SubjectProgress): ExamState {
+  if (progress.passed) return "passed";
+  if (progress.exam) return progress.exam;
+  return progress.taught ? "ready" : "none";
+}
+
+export const EXAM_LABELS: Record<ExamState, string> = {
+  passed: "Exam passed",
+  failed: "Exam failed, resit due",
+  enrolled: "Exam assigned",
+  ready: "Ready for the exam, not assigned",
+  none: "Not ready for the exam",
+};
 
 /** "Lesson 2" for a three-lesson subject; badge theory is one session, so just its name. */
 export function lessonLabel(subject: Pick<TheorySubject, "parts">, part: number): string {

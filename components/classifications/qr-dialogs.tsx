@@ -130,12 +130,15 @@ export function SubjectDialog({
   subject,
   sections,
   defaultSection,
+  title,
   onSave,
   onDelete,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subject: CustomSubject | null;
+  /** Heading for a new one; "Add QR codes" unless the page calls it something else. */
+  title?: string;
   /** Sections subjects can go in. */
   sections: TheorySection[];
   defaultSection?: string;
@@ -176,7 +179,9 @@ export function SubjectDialog({
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="sm:max-w-md">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{subject ? `Edit ${subject.name}` : "Add QR codes"}</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>
+            {subject ? `Edit ${subject.name}` : (title ?? "Add QR codes")}
+          </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             One code per lesson, for cadets to scan in. Codes never change once made, so they can go on slides
             straight away.

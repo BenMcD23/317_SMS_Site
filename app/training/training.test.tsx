@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-// The Training area: one sidebar link whose parts (nights, classifications,
-// sessions, catch-ups, theory progress, tasks & kit, QR codes, programme
-// links) are separate pages under one header,
-// staff only, with the old Classifications and Session Planner URLs sent to
-// the right part.
+// The Training area: its own sidebar section whose parts (the classification
+// board, the lesson plan, badge theory progress, QR codes) are separate pages
+// under one header with tabs, staff only, with the old Classifications and
+// Classification Day URLs sent to the right part.
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -25,15 +24,10 @@ function renderAt(pathname: string) {
 }
 
 const TAB_HREFS = {
-  Nights: "/training/nights",
   Classifications: "/training",
-  Sessions: "/training/sessions",
-  "Catch-ups": "/training/catch-ups",
+  "Lesson plan": "/training/plan",
   "Theory progress": "/training/progress",
-  Fieldcraft: "/training/fieldcraft",
-  "Tasks & kit": "/training/tasks",
   "QR codes": "/training/qr-codes",
-  "Programme links": "/training/links",
 };
 
 describe("Training tabs", () => {
@@ -69,10 +63,19 @@ describe("who can open it", () => {
 });
 
 describe("navigation", () => {
-  it("is one sidebar link in place of Classifications and Session Planner", () => {
+  it("is its own sidebar section, a link per part", () => {
+    const section = NAV_SECTIONS.find((s) => s.label === "Training");
+    expect(flattenLinks([section!]).map((l) => l.href)).toEqual(Object.values(TAB_HREFS));
     const hrefs = flattenLinks(NAV_SECTIONS).map((l) => l.href);
-    expect(hrefs).toContain("/training");
     for (const old of [
+      // Taken off for now (sessions, catch-ups, fieldcraft, tasks & kit, programme links).
+      "/training/sessions",
+      "/training/catch-ups",
+      "/training/fieldcraft",
+      "/training/tasks",
+      "/training/links",
+      // Gone for good.
+      "/training/nights",
       "/cadets/classifications",
       "/cadets/theory",
       "/session-planner",
@@ -83,15 +86,12 @@ describe("navigation", () => {
   });
 
   it("names the area in the breadcrumbs on every part", () => {
-    expect(breadcrumbsFor("/training")).toEqual([{ label: "Cadets" }, { label: "Training" }]);
-    expect(breadcrumbsFor("/training/sessions")).toEqual([
-      { label: "Cadets" },
-      { label: "Training", href: "/training" },
-    ]);
+    expect(breadcrumbsFor("/training")).toEqual([{ label: "Training" }, { label: "Classifications" }]);
+    expect(breadcrumbsFor("/training/plan")).toEqual([{ label: "Training" }, { label: "Lesson Plan" }]);
   });
 
   it("lights the phone's Training tab", () => {
-    expect(activeMobileTab("/training/sessions", mobileTabsFor("staff"))?.label).toBe("Training");
+    expect(activeMobileTab("/training/plan", mobileTabsFor("staff"))?.label).toBe("Training");
   });
 });
 
@@ -104,6 +104,14 @@ function redirectFor(pathname: string, query: Record<string, string> = {}): stri
 }
 
 describe("old Classifications links", () => {
+  it("Classification Day goes to the lesson plan, which is what it was", async () => {
+    const { default: config } = await import("@/next.config");
+    const redirects = await config.redirects!();
+    expect(redirects.find((r) => r.source === "/cadets/classification-day")?.destination).toBe(
+      "/training/plan"
+    );
+  });
+
   it.each([
     [{}, "/training"],
     [{ tab: "progress" }, "/training/progress"],

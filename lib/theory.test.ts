@@ -12,6 +12,7 @@ import {
   stillToDo,
   type CadetProgress,
   type TheorySubject,
+  examState,
 } from "@/lib/theory";
 
 const NAV: TheorySubject = { key: "nav", name: "Basic Navigation", category: "Leading", parts: 3 };
@@ -163,5 +164,19 @@ describe("progressLabel for a subject with no exam", () => {
     const done = { lessons: [1, 2], taught: true, passed: false };
     expect(progressLabel(done, 2)).toBe("Taught, exam to sit");
     expect(progressLabel(done, 2, false)).toBe("All lessons had");
+  });
+});
+
+describe("examState", () => {
+  it.each([
+    [{ lessons: [], taught: false, passed: false }, "none"],
+    [{ lessons: [1, 2, 3], taught: true, passed: false }, "ready"],
+    [{ lessons: [1, 2, 3], taught: true, passed: false, exam: "enrolled" as const }, "enrolled"],
+    [{ lessons: [1, 2, 3], taught: true, passed: false, exam: "failed" as const }, "failed"],
+    // The portal can have someone enrolled before the lessons are in here.
+    [{ lessons: [], taught: false, passed: false, exam: "enrolled" as const }, "enrolled"],
+    [{ lessons: [], taught: false, passed: true, exam: null }, "passed"],
+  ])("%o is %s", (progress, state) => {
+    expect(examState(progress)).toBe(state);
   });
 });
