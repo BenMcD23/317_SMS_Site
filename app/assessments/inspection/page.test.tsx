@@ -69,6 +69,11 @@ async function recordCadet(name: RegExp) {
   return user;
 }
 
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 async function recordedList() {
   return (await screen.findByText(/^Recorded \(/)).nextElementSibling as HTMLElement;
 }
@@ -145,6 +150,46 @@ describe("inspection sheet: saving to the server", () => {
     await waitFor(() => expect(calls(fetch, "PUT")).toHaveLength(1));
     const sent = JSON.parse(String(calls(fetch, "PUT")[0][1]!.body));
     expect(sent.data.marks["101"].score).toBe("8");
+  });
+
+  it("two phones marking the same night keep each other's cadets", async () => {
+    // A fake API with a real store that refuses a save built on an old copy,
+    // as the API does.
+    let stored: { data: unknown; saved_at: string } | null = null;
+    const fetch = api();
+    const fallback = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => {
+      if (new URL(url).pathname !== "/assessment-drafts/inspection") return fallback(url, init);
+      const method = init?.method ?? "GET";
+      if (method === "GET") return new Response(JSON.stringify(stored ?? {}), { status: stored ? 200 : 404 });
+      if (method === "DELETE") return new Response("{}");
+      const body = JSON.parse(String(init!.body));
+      if (body.base_saved_at !== (stored?.saved_at ?? null))
+        return new Response(JSON.stringify({ detail: { draft: stored } }), { status: 409 });
+      stored = { data: body.data, saved_at: body.saved_at };
+      return new Response("{}");
+    });
+    renderWithQuery(<InspectionPage />);
+    await waitFor(() => expect(calls(fetch, "GET")).toHaveLength(1));
+
+    // The other phone records Ben Baker after this one loaded.
+    stored = {
+      data: {
+        date: todayIso(),
+        uniform: "blues",
+        marks: { 102: { score: "9", comments: [] } },
+        order: [102],
+      },
+      saved_at: "2099-01-01T00:00:00.000Z",
+    };
+    await recordCadet(/Zoë Ünal/);
+
+    await waitFor(() =>
+      expect(Object.keys((stored!.data as { marks: object }).marks).sort()).toEqual(["101", "102"])
+    );
+    expect(within(await recordedList()).getByText(/Ben Baker/)).toBeInTheDocument();
+    expect(within(await recordedList()).getByText(/Zoë Ünal/)).toBeInTheDocument();
+    expect((stored!.data as { marks: Record<number, { score: string }> }).marks[102].score).toBe("9");
   });
 
   it("removing a cadet saves the sheet without them", async () => {

@@ -1,4 +1,5 @@
 import { apiFetch, errorDetail } from "@/lib/api-fetch";
+import { clearServerDraft, draftKey, type DraftKind } from "@/lib/server-draft";
 
 /**
  * Submissions kept on this device until there is signal to send them.
@@ -32,6 +33,13 @@ export type OutboxItem = {
   queuedAt: string;
   /** Set when the server refused it on a later try; kept so nothing vanishes unseen. */
   error?: string;
+  /**
+   * The assessment draft this sheet came from. Its server copy is kept while
+   * the sheet waits here (so a phone that loses its storage hasn't lost the
+   * work) and cleared once the sheet is sent, unless a newer sheet saved
+   * after `through` has replaced it.
+   */
+  draft?: { kind: DraftKind; through: string };
 };
 
 export type SendResult = { queued: true } | { queued: false; res: Response };
@@ -109,7 +117,7 @@ function send(item: Pick<OutboxItem, "url" | "method" | "body">, token: string):
  * page to handle as it always has.
  */
 export async function sendOrQueue(
-  write: Pick<OutboxItem, "url" | "method" | "body" | "label">,
+  write: Pick<OutboxItem, "url" | "method" | "body" | "label" | "draft">,
   { token, owner }: { token: string; owner: string }
 ): Promise<SendResult> {
   let res: Response;
@@ -164,6 +172,7 @@ async function run(token: string, owner: string): Promise<FlushResult> {
     if (res.ok) {
       result.sent.push(item);
       writeOutbox(readOutbox().filter((i) => i.id !== item.id));
+      if (item.draft) await clearSentDraft(item.draft, token, owner);
       continue;
     }
     const data = await res.json().catch(() => null);
@@ -172,4 +181,20 @@ async function run(token: string, owner: string): Promise<FlushResult> {
     writeOutbox(readOutbox().map((i) => (i.id === item.id ? refused : i)));
   }
   return result;
+}
+
+/** The sheet is on the server now, so its draft goes; if that can't be done
+ *  now, the draft's page does it on its next load (useAssessmentDraft). */
+async function clearSentDraft(
+  { kind, through }: NonNullable<OutboxItem["draft"]>,
+  token: string,
+  owner: string
+) {
+  try {
+    await clearServerDraft(kind, token, { through });
+  } catch {
+    try {
+      localStorage.setItem(`${draftKey(kind, owner)}:clear_pending`, through);
+    } catch {}
+  }
 }

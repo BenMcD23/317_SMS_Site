@@ -43,6 +43,7 @@ import { ThumbsUp, ThumbsDown, X, Loader2, Search, Check, ChevronsUpDown, Trash2
 import { formatDate, todayLocal } from "@/lib/format";
 import { sendOrQueue } from "@/lib/outbox";
 import { DraftSaveStatus } from "@/components/draft-save-status";
+import { mergeInspectionSheets } from "@/lib/inspection-merge";
 
 type Comment = { id: string; region: string; type: "fault" | "positive"; text: string };
 // A comment given before, offered as a one-tap pick (GET /inspections/comments).
@@ -427,7 +428,7 @@ export default function InspectionPage() {
     { date: todayLocal(), marks: {}, uniform: "blues" },
     session?.user?.email,
     (s) => Object.keys(s.marks).length > 0,
-    { token: session?.id_token, serverSave: "auto" }
+    { token: session?.id_token, serverSave: "auto", merge: mergeInspectionSheets }
   );
   const uniform = sheet.uniform ?? "blues";
   const figureSrc = UNIFORMS.find((u) => u.id === uniform)?.figure ?? UNIFORMS[0].figure;

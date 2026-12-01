@@ -302,16 +302,14 @@ describe("useAssessmentDraft on the server", () => {
  * holding, not only what was sent.
  */
 describe("useAssessmentDraft never loses work", () => {
-  type Held = { body: { data: Form; saved_at: string }; release: () => void };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  type Stored = { data: any; saved_at: string | null };
+  type Held = { body: Stored; release: () => void };
 
   /** A draft store like the API's. `hold` keeps each PUT unanswered (and
    *  unapplied) until the test releases it, to reorder arrivals. */
-  function store({
-    hold = false,
-    failPuts = 0,
-    stored = null as null | { data: Form; saved_at: string },
-  } = {}) {
-    const state = { stored, failPuts, held: [] as Held[], puts: [] as RequestInit[] };
+  function store({ hold = false, failPuts = 0, stored = null as null | Stored } = {}) {
+    const state = { stored, failPuts, held: [] as Held[], puts: [] as RequestInit[], conflicts: 0 };
     const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
       const method = init?.method ?? "GET";
       if (method === "GET")
@@ -328,6 +326,11 @@ describe("useAssessmentDraft never loses work", () => {
         throw new TypeError("Failed to fetch");
       }
       const body = JSON.parse(String(init!.body));
+      // As the API: a save built on a copy that has since changed is refused.
+      if ("base_saved_at" in body && body.base_saved_at !== (state.stored?.saved_at ?? null)) {
+        state.conflicts++;
+        return new Response(JSON.stringify({ detail: { draft: state.stored } }), { status: 409 });
+      }
       if (!hold) {
         state.stored = body;
         return new Response("{}");
@@ -509,5 +512,116 @@ describe("useAssessmentDraft never loses work", () => {
     await tick(3000);
     expect(api.stored?.data).toEqual({ notes: "edit 199" });
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ notes: "edit 199" });
+  });
+
+  // ── an old tab or a second phone ───────────────────────────────────────────
+  type Two = { a: string; b: string };
+  const KEY2 = "assessment_draft_leadership_nco@x";
+  const openTwo = () =>
+    renderHook(() =>
+      useAssessmentDraft<Two>("leadership", { a: "", b: "" }, "nco@x", (f) => !!(f.a || f.b), {
+        token: "tok",
+        serverSave: "auto",
+      })
+    );
+  const T1 = "2026-11-04T19:00:00.000Z";
+  const T2 = "2026-11-04T19:10:00.000Z";
+  const T3 = "2026-11-04T19:20:00.000Z";
+
+  it("an old tab can't save over newer work from another phone: both are kept", async () => {
+    const api = store();
+    const { result } = openTwo();
+    await tick();
+    act(() => result.current.setState({ a: "A1", b: "" }));
+    await tick(3000);
+    expect(api.stored?.data).toEqual({ a: "A1", b: "" });
+
+    // Meanwhile another phone carries on with field b.
+    api.stored = { data: { a: "A1", b: "B from the other phone" }, saved_at: "2099-01-01T00:00:00.000Z" };
+    act(() => result.current.setState({ a: "A2", b: "" }));
+    await tick(3000);
+
+    expect(api.conflicts).toBe(1);
+    expect(api.stored?.data).toEqual({ a: "A2", b: "B from the other phone" });
+    expect(result.current.state).toEqual({ a: "A2", b: "B from the other phone" });
+    expect(JSON.parse(localStorage.getItem(KEY2)!)).toEqual({ a: "A2", b: "B from the other phone" });
+    expect(result.current.serverStatus?.state).toBe("saved");
+  });
+
+  it("a server copy cleared elsewhere while this phone had unsent work: the work goes back up", async () => {
+    const api = store();
+    const { result } = openTwo();
+    await tick();
+    act(() => result.current.setState({ a: "A1", b: "" }));
+    await tick(3000);
+    api.stored = null as Stored | null; // cleared on another device
+    act(() => result.current.setState({ a: "A2", b: "" }));
+    await tick(3000);
+    expect(api.conflicts).toBe(1);
+    expect((api.stored as Stored | null)?.data).toEqual({ a: "A2", b: "" });
+  });
+
+  it("on load, work here and work elsewhere since they last agreed are merged and sent up", async () => {
+    // This phone: changed a after its last sync. The server: b changed since.
+    localStorage.setItem(KEY2, JSON.stringify({ a: "A2", b: "" }));
+    localStorage.setItem(`${KEY2}:saved_at`, T2);
+    localStorage.setItem(`${KEY2}:synced`, JSON.stringify({ data: { a: "A1", b: "" }, saved_at: T1 }));
+    const api = store({ stored: { data: { a: "A1", b: "B2" }, saved_at: T3 } });
+    const { result } = openTwo();
+    await tick();
+    expect(result.current.state).toEqual({ a: "A2", b: "B2" });
+    expect(api.stored?.data).toEqual({ a: "A2", b: "B2" });
+    expect(api.conflicts).toBe(0);
+  });
+
+  it("on load, the server's newer copy wins when this phone has nothing unsent, whatever the clocks say", async () => {
+    // The other phone's clock is behind, so its later work has an earlier time.
+    localStorage.setItem(KEY2, JSON.stringify({ a: "A1", b: "" }));
+    localStorage.setItem(`${KEY2}:saved_at`, T2);
+    localStorage.setItem(`${KEY2}:synced`, JSON.stringify({ data: { a: "A1", b: "" }, saved_at: T2 }));
+    store({ stored: { data: { a: "A1", b: "later work" }, saved_at: T1 } });
+    const { result } = openTwo();
+    await tick();
+    expect(result.current.state).toEqual({ a: "A1", b: "later work" });
+    expect(result.current.restoredFromServer).toBe(true);
+  });
+
+  it("on load, a sheet submitted on another phone doesn't come back here", async () => {
+    localStorage.setItem(KEY2, JSON.stringify({ a: "A1", b: "" }));
+    localStorage.setItem(`${KEY2}:saved_at`, T2);
+    localStorage.setItem(`${KEY2}:synced`, JSON.stringify({ data: { a: "A1", b: "" }, saved_at: T2 }));
+    const api = store();
+    const { result } = openTwo();
+    await tick(5000);
+    expect(result.current.state).toEqual({ a: "", b: "" });
+    expect(localStorage.getItem(KEY2)).toBeNull();
+    expect(api.puts).toHaveLength(0);
+  });
+
+  it("on load, unsent work here survives the server's copy having been cleared", async () => {
+    localStorage.setItem(KEY2, JSON.stringify({ a: "A2", b: "" }));
+    localStorage.setItem(`${KEY2}:saved_at`, T2);
+    localStorage.setItem(`${KEY2}:synced`, JSON.stringify({ data: { a: "A1", b: "" }, saved_at: T1 }));
+    const api = store();
+    const { result } = openTwo();
+    await tick();
+    expect(result.current.state).toEqual({ a: "A2", b: "" });
+    expect(api.stored?.data).toEqual({ a: "A2", b: "" });
+  });
+
+  it("released to the outbox, nothing more is sent until new work", async () => {
+    const api = store();
+    const { result, unmount } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "queued" }));
+    await tick(3000);
+    const puts = api.puts.length;
+    act(() => result.current.releaseToOutbox());
+    leave();
+    unmount();
+    await tick(60_000);
+    expect(api.puts).toHaveLength(puts);
+    expect(api.stored?.data).toEqual({ notes: "queued" }); // kept for the outbox
+    expect(localStorage.getItem(KEY)).toBeNull();
   });
 });

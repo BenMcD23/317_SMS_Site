@@ -155,6 +155,8 @@ export default function LeadershipAssessmentPage() {
     state: form,
     setState: setForm,
     clearDraft,
+    outboxTag,
+    releaseToOutbox,
     draftRestored,
     restoredFromServer,
     serverStatus,
@@ -245,11 +247,13 @@ export default function LeadershipAssessmentPage() {
           method: "POST",
           body: payload,
           label: `Leadership assessment — ${form.cadetName}`,
+          draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
       );
       if (sent.queued) {
-        clearDraft();
+        // The server's draft stays until the outbox has sent the sheet.
+        releaseToOutbox();
         setQueued(true);
         setSubmitted(true);
         return;

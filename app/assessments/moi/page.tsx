@@ -190,6 +190,8 @@ export default function MoiAssessmentPage() {
     state: form,
     setState: setForm,
     clearDraft,
+    outboxTag,
+    releaseToOutbox,
     draftRestored,
     restoredFromServer,
     serverStatus,
@@ -310,11 +312,13 @@ export default function MoiAssessmentPage() {
           method: "POST",
           body: payload,
           label: `MOI assessment — ${form.cadetForename} ${form.cadetSurname}`,
+          draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
       );
       if (sent.queued) {
-        clearDraft();
+        // The server's draft stays until the outbox has sent the sheet.
+        releaseToOutbox();
         setQueued(true);
         setSubmitted(true);
         return;
