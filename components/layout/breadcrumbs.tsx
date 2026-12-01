@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 import { breadcrumbsFor } from "@/lib/navigation";
 import { Separator } from "@317/ui-common/components/ui/separator";
@@ -18,7 +19,8 @@ import {
 /** Header trail derived from the nav model: Section › Group › Page. */
 export function HeaderBreadcrumbs() {
   const pathname = usePathname();
-  const crumbs = breadcrumbsFor(pathname);
+  const { data: session } = useSession();
+  const crumbs = breadcrumbsFor(pathname, session?.role);
   if (crumbs.length === 0) return null;
 
   return (

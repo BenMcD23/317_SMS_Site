@@ -17,9 +17,10 @@ const STORAGE_KEY = "sms.sidebar.sections";
 
 export type OpenSections = Record<string, boolean>;
 
-/** The section label the page lives under ("Cadets" for /cadets/1234), if any. */
-export function activeSectionLabel(pathname: string, sectionLabels: string[]): string | null {
-  const first = breadcrumbsFor(pathname)[0]?.label;
+/** The section label the page lives under ("Cadets" for /cadets/1234), if any,
+ *  as this role's menu heads it. */
+export function activeSectionLabel(pathname: string, sectionLabels: string[], role?: string): string | null {
+  const first = breadcrumbsFor(pathname, role)[0]?.label;
   return first && sectionLabels.includes(first) ? first : null;
 }
 
@@ -56,8 +57,8 @@ function writeStored(value: OpenSections) {
   }
 }
 
-export function useOpenSections(pathname: string, sectionLabels: string[]) {
-  const active = activeSectionLabel(pathname, sectionLabels);
+export function useOpenSections(pathname: string, sectionLabels: string[], role?: string) {
+  const active = activeSectionLabel(pathname, sectionLabels, role);
   // Starts empty so the server render and the first client render agree; the
   // stored choices are applied straight after hydration.
   const [stored, setStored] = useState<OpenSections>({});

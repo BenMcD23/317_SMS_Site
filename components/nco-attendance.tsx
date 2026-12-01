@@ -25,7 +25,6 @@ import {
 } from "@317/ui-common/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorAlert } from "@317/ui-common/components/error-alert";
-import { PageHeader } from "@317/ui-common/components/page-header";
 import { Stat, StatGroup } from "@/components/stat";
 import { useApiQuery } from "@/lib/use-api-query";
 import { formatDate, formatShortDate } from "@/lib/format";
@@ -119,7 +118,12 @@ function Turnout({ counts }: { counts: StateCounts }) {
   );
 }
 
-export default function NcoAttendancePage() {
+/**
+ * Each NCO's attendance, night by night, over whichever dates staff pick. One
+ * tab of the NCO dashboard: it used to be its own page off Attendance, and
+ * moved so everything staff check about the NCO team is in one place.
+ */
+export function NcoAttendance() {
   const [{ from, to }, setRange] = useState(() => monthRange());
   const [type, setType] = useState(ALL_TYPES);
   const [selected, setSelected] = useState<Nco | null>(null);
@@ -196,11 +200,10 @@ export default function NcoAttendancePage() {
   if (error) return <ErrorAlert message={error.message} title="Could not load NCO attendance" />;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
-      <PageHeader
-        title="NCO Attendance"
-        description="Night by night for each NCO, over whichever dates you pick. Select an NCO to see their register."
-      />
+    <div className="flex flex-col gap-6">
+      <p className="text-muted-foreground text-sm">
+        Night by night for each NCO, over whichever dates you pick. Select an NCO to see their register.
+      </p>
 
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3">

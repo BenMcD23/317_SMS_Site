@@ -50,6 +50,10 @@ describe("canAccess", () => {
     "/attendance",
     "/attendance/ncos",
     "/attendance/reports/settings",
+    // The adult SNCOs' tools: "SNCO" there is staff, never a cadet SNCO.
+    "/discipline",
+    "/nco-dashboard",
+    "/cadets/inspections",
   ])("keeps NCOs and SNCOs out of %s", (path) => {
     expect(canAccess("nco", path)).toBe(false);
     expect(canAccess("snco", path)).toBe(false);

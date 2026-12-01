@@ -66,6 +66,17 @@ describe("Attendance page", () => {
     );
   });
 
+  it("leaves the NCO team to the NCO dashboard: no NCOs filter and no Per NCO link", async () => {
+    stubApi(() => new Response(JSON.stringify(NIGHT_DETAIL), { status: 200 }));
+    renderWithQuery(<AttendancePage />);
+    await screen.findByRole("button", { name: "8 Oct 2026" });
+    for (const who of ["Everyone", "Cadets", "Staff"]) {
+      expect(screen.getByRole("radio", { name: who })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("radio", { name: "NCOs" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Per NCO/ })).toBeNull();
+  });
+
   it("a night that fails to load says so instead of loading forever", async () => {
     stubApi(() => new Response(JSON.stringify({ detail: "Register not found" }), { status: 404 }));
     renderWithQuery(<AttendancePage />);
