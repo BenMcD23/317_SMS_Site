@@ -20,6 +20,7 @@ import {
   type AppraisalDraft,
   type AppraisalOverview,
 } from "@/lib/nco-appraisals";
+import { useWarnBeforeLeaving } from "@/hooks/useWarnBeforeLeaving";
 
 /** useSearchParams opts the tree into client-side rendering, so Next needs a
  *  Suspense boundary around it — without one the page fails to prerender. */
@@ -43,6 +44,7 @@ function NewAppraisal() {
   // arrives, without an effect that could overwrite a real edit.
   const [edited, setEdited] = useState<AppraisalDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  useWarnBeforeLeaving(edited !== null);
 
   const { data, isLoading, error } = useApiQuery<AppraisalOverview>(["nco-appraisals"], "/nco-appraisals");
   const ncos = useMemo(() => data?.ncos ?? [], [data]);

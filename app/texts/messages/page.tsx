@@ -61,6 +61,7 @@ import { API_BASE } from "@/lib/config";
 import { apiFetch } from "@/lib/api-fetch";
 import { useApiQuery, useSetApiQueryData } from "@/lib/use-api-query";
 import { streamSse } from "@/lib/sse";
+import { useWarnBeforeLeaving } from "@/hooks/useWarnBeforeLeaving";
 
 // `name` is absent on messages sent before recipients were tied to accounts.
 type SendResult = { phone: string; name?: string; status: "sent" | "failed"; error?: string };
@@ -242,6 +243,7 @@ function MessageCard({
     edit.dnco !== message.dnco ||
     edit.main_message !== message.main_message ||
     edit.c_flight_message !== message.c_flight_message;
+  useWarnBeforeLeaving(dirty);
 
   const sent = message.status === "sent";
   const preview = previewText(edit);

@@ -69,6 +69,11 @@ async function recordCadet(name: RegExp) {
   return user;
 }
 
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 async function recordedList() {
   return (await screen.findByText(/^Recorded \(/)).nextElementSibling as HTMLElement;
 }
@@ -117,18 +122,75 @@ describe("inspection sheet: saving to the server", () => {
     ["the server refuses it", { status: 500 }],
     ["there's no signal", "offline"],
   ] as [string, Draft][])(
-    "when %s, it says the sheet is on this phone only and keeps it there",
+    "when %s, it says the sheet is on this phone for now and keeps it there",
     async (_, save) => {
       api({ save });
       renderWithQuery(<InspectionPage />);
       await recordCadet(/Zoë Ünal/);
 
-      expect(await screen.findByText(/Saved on this phone only/)).toBeInTheDocument();
+      expect(await screen.findByText(/Saved on this phone for now/)).toBeInTheDocument();
       await waitFor(() =>
         expect(JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}").marks).toHaveProperty("101")
       );
     }
   );
+
+  it("a score typed and then the page refreshed reaches the server and the phone", async () => {
+    // The night we lost every score: work not yet "submitted" for a cadet,
+    // then a refresh. A refresh never unmounts React, so only pagehide saves it.
+    const fetch = api();
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("combobox", { name: /Search cadet/ }));
+    await user.click(await screen.findByRole("option", { name: /Zoë Ünal/ }));
+    await user.type(screen.getByLabelText("Score"), "8");
+    window.dispatchEvent(new Event("pagehide"));
+
+    expect(JSON.parse(localStorage.getItem(LOCAL_KEY)!).marks["101"].score).toBe("8");
+    await waitFor(() => expect(calls(fetch, "PUT")).toHaveLength(1));
+    const sent = JSON.parse(String(calls(fetch, "PUT")[0][1]!.body));
+    expect(sent.data.marks["101"].score).toBe("8");
+  });
+
+  it("two phones marking the same night keep each other's cadets", async () => {
+    // A fake API with a real store that refuses a save built on an old copy,
+    // as the API does.
+    let stored: { data: unknown; saved_at: string } | null = null;
+    const fetch = api();
+    const fallback = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => {
+      if (new URL(url).pathname !== "/assessment-drafts/inspection") return fallback(url, init);
+      const method = init?.method ?? "GET";
+      if (method === "GET") return new Response(JSON.stringify(stored ?? {}), { status: stored ? 200 : 404 });
+      if (method === "DELETE") return new Response("{}");
+      const body = JSON.parse(String(init!.body));
+      if (body.base_saved_at !== (stored?.saved_at ?? null))
+        return new Response(JSON.stringify({ detail: { draft: stored } }), { status: 409 });
+      stored = { data: body.data, saved_at: body.saved_at };
+      return new Response("{}");
+    });
+    renderWithQuery(<InspectionPage />);
+    await waitFor(() => expect(calls(fetch, "GET")).toHaveLength(1));
+
+    // The other phone records Ben Baker after this one loaded.
+    stored = {
+      data: {
+        date: todayIso(),
+        uniform: "blues",
+        marks: { 102: { score: "9", comments: [] } },
+        order: [102],
+      },
+      saved_at: "2099-01-01T00:00:00.000Z",
+    };
+    await recordCadet(/Zoë Ünal/);
+
+    await waitFor(() =>
+      expect(Object.keys((stored!.data as { marks: object }).marks).sort()).toEqual(["101", "102"])
+    );
+    expect(within(await recordedList()).getByText(/Ben Baker/)).toBeInTheDocument();
+    expect(within(await recordedList()).getByText(/Zoë Ünal/)).toBeInTheDocument();
+    expect((stored!.data as { marks: Record<number, { score: string }> }).marks[102].score).toBe("9");
+  });
 
   it("removing a cadet saves the sheet without them", async () => {
     const fetch = api();
@@ -232,8 +294,12 @@ describe("inspection sheet: restoring after a reload", () => {
     renderWithQuery(<InspectionPage />);
 
     await waitFor(() => expect(calls(fetch, "GET")).toHaveLength(1));
-    expect(await screen.findByText("Restored your unsaved marking session.")).toBeInTheDocument();
     expect(within(await recordedList()).getByText(/Ben Baker/)).toBeInTheDocument();
+    // ...and sent up, so the server stops holding the older sheet.
+    await waitFor(() => expect(calls(fetch, "PUT")).toHaveLength(1));
+    const sent = JSON.parse(String(calls(fetch, "PUT")[0][1]!.body));
+    expect(Object.keys(sent.data.marks)).toEqual(["102"]);
+    expect(sent.saved_at).toBe("2026-11-04T19:50:00.000Z");
     expect(within(await recordedList()).queryByText(/Zoë Ünal/)).not.toBeInTheDocument();
   });
 

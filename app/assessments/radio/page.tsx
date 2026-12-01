@@ -109,6 +109,8 @@ export default function RadioAssessmentPage() {
     state: form,
     setState: setForm,
     clearDraft,
+    outboxTag,
+    releaseToOutbox,
     draftRestored,
     restoredFromServer,
     serverStatus,
@@ -195,11 +197,13 @@ export default function RadioAssessmentPage() {
           method: "POST",
           body: payload,
           label: `Radio assessment — ${form.cadetName}`,
+          draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
       );
       if (sent.queued) {
-        clearDraft();
+        // The server's draft stays until the outbox has sent the sheet.
+        releaseToOutbox();
         setQueued(true);
         setSubmitted(true);
         return;

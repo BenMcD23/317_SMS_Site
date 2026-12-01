@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import RadioAssessmentPage from "@/app/assessments/radio/page";
-import { readOutbox } from "@/lib/outbox";
+import { flushOutbox, readOutbox } from "@/lib/outbox";
 import { renderWithQuery } from "@/tests/render-with-query";
 
 const DRAFT_KEY = "assessment_draft_radio_nco@317atc.co.uk";
@@ -156,14 +156,75 @@ describe("radio assessment: the draft on the server", () => {
     expect(screen.getByDisplayValue("Started on the other phone")).toBeInTheDocument();
   });
 
-  it.each([
-    ["sending it", async () => new Response(JSON.stringify({ assessment_id: 42 }), { status: 201 })],
-    ["keeping it on the phone to send later", () => Promise.reject(new TypeError("Failed to fetch"))],
-  ])("submitting clears the server's copy as well, when %s", async (_, submit) => {
+  it("submitting clears the server's copy as well", async () => {
     // Left on the server, it would come back as a draft and invite a duplicate.
-    const fetch = api(submit);
+    const fetch = api(async () => new Response(JSON.stringify({ assessment_id: 42 }), { status: 201 }));
     await submitSheet();
     await screen.findByRole("heading", { name: /Saved/ });
     expect(draftCalls(fetch, "DELETE")).toHaveLength(1);
+  });
+
+  it("a sheet kept on the phone to send later keeps its server copy until the outbox has sent it", async () => {
+    // The outbox lives in this phone's storage only. Until it has sent the
+    // sheet, the server's draft is the copy that survives the phone losing it.
+    const offline = api(() => Promise.reject(new TypeError("Failed to fetch")));
+    await submitSheet();
+    await screen.findByRole("heading", { name: "Saved on this phone" });
+    expect(draftCalls(offline, "DELETE")).toHaveLength(0);
+    const [item] = readOutbox();
+    expect(item.draft).toEqual({ kind: "radio", through: expect.any(String) });
+
+    // Opening the page again while it waits: the server's copy isn't offered
+    // back as a draft to carry on, which would invite sending it twice.
+    cleanup();
+    localStorage.removeItem(DRAFT_KEY);
+    // No record of the server's copy (as on the first load after this
+    // shipped), so only the outbox tells the page the sheet is spoken for.
+    localStorage.removeItem(`${DRAFT_KEY}:synced`);
+    const waiting = api(() => Promise.reject(new TypeError("Failed to fetch")));
+    waiting.mockImplementation(async (url, init) => {
+      const path = new URL(url).pathname;
+      if (path === "/assessment-drafts/radio" && (init?.method ?? "GET") === "GET")
+        return new Response(
+          JSON.stringify({
+            data: { ...(item.body as object), cadetCin: 1234 },
+            saved_at: item.draft!.through,
+          })
+        );
+      return new Response(JSON.stringify([]));
+    });
+    renderWithQuery(<RadioAssessmentPage />);
+    await waitFor(() => expect(draftCalls(waiting, "GET")).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/Draft restored/)).not.toBeInTheDocument();
+
+    // Back in signal: the outbox sends it, then clears the draft up to that sheet.
+    const online = api(async () => new Response(JSON.stringify({ assessment_id: 42 }), { status: 201 }));
+    await flushOutbox("tok", "nco@317atc.co.uk");
+    expect(readOutbox()).toEqual([]);
+    const [[url]] = draftCalls(online, "DELETE");
+    expect(new URL(url).searchParams.get("through")).toBe(item.draft!.through);
+  });
+
+  it("when the draft can't be cleared after the outbox sends, the page clears it next time", async () => {
+    api(() => Promise.reject(new TypeError("Failed to fetch")));
+    await submitSheet();
+    await screen.findByRole("heading", { name: "Saved on this phone" });
+    const [item] = readOutbox();
+    const flaky = api(async () => new Response(JSON.stringify({ assessment_id: 42 }), { status: 201 }));
+    flaky.mockImplementation(async (url, init) => {
+      if (new URL(url).pathname === "/assessment-drafts/radio" && init?.method === "DELETE")
+        throw new TypeError("Failed to fetch");
+      return new Response(JSON.stringify({ assessment_id: 42 }), { status: 201 });
+    });
+    await flushOutbox("tok", "nco@317atc.co.uk");
+    expect(localStorage.getItem(`${DRAFT_KEY}:clear_pending`)).toBe(item.draft!.through);
+
+    cleanup();
+    const later = api(async () => new Response("{}"));
+    renderWithQuery(<RadioAssessmentPage />);
+    await waitFor(() => expect(draftCalls(later, "DELETE")).toHaveLength(1));
+    expect(new URL(draftCalls(later, "DELETE")[0][0]).searchParams.get("through")).toBe(item.draft!.through);
+    await waitFor(() => expect(localStorage.getItem(`${DRAFT_KEY}:clear_pending`)).toBeNull());
   });
 });

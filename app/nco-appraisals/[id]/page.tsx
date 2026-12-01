@@ -39,6 +39,7 @@ import {
   type Appraisal,
   type AppraisalDraft,
 } from "@/lib/nco-appraisals";
+import { useWarnBeforeLeaving } from "@/hooks/useWarnBeforeLeaving";
 
 export default function AppraisalDetailPage() {
   const params = useParams<{ id: string }>();
@@ -55,6 +56,7 @@ export default function AppraisalDetailPage() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<AppraisalDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  useWarnBeforeLeaving(editing);
   const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
 
   const [emailOpen, setEmailOpen] = useState(false);
