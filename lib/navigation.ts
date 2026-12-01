@@ -10,6 +10,7 @@ import {
   CalendarOff,
   CalendarRange,
   ChartColumn,
+  ChartColumnIncreasing,
   ChartLine,
   ChartNoAxesColumn,
   ClipboardCheck,
@@ -24,6 +25,7 @@ import {
   FileSearch,
   FileText,
   Footprints,
+  Gavel,
   GraduationCap,
   LayoutDashboard,
   LayoutGrid,
@@ -51,6 +53,7 @@ import {
   UserPlus,
   UserRoundPlus,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import { canAccess } from "@/lib/access";
@@ -78,6 +81,9 @@ export type NavLink = {
   /** Highlight only on this exact path — for a group's landing page (/oc)
    *  whose siblings (/oc/leaving) live underneath it. */
   exact?: boolean;
+  /** Left out of staff's menu: a cadet's own way in to something staff reach
+   *  from elsewhere (NCOs book holidays here; staff see them on the NCO dashboard). */
+  hideForStaff?: boolean;
 };
 
 /** A collapsible parent with its own children (Stores › Uniform › Stock). */
@@ -92,6 +98,9 @@ export type NavItem = NavLink | NavGroup;
 
 export type NavSection = {
   label?: string;
+  /** What cadet NCOs and SNCOs see as the heading instead, where `label` names
+   *  something that isn't them (the adult SNCOs' section, of which NCOs reach only Drill). */
+  cadetLabel?: string;
   ownerOnly?: boolean;
   ocOnly?: boolean;
   items: NavItem[];
@@ -179,14 +188,6 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: UserPlus,
         keywords: ["joining form", "new cadets", "3822a", "3822h", "consent", "health declaration", "enrol"],
       },
-      { label: "Inspections", href: "/cadets/inspections", icon: Shirt, keywords: ["inspection history"] },
-      // Every NCO can see it (lib/access.ts); staff and SNCOs sign off.
-      {
-        label: "Drill",
-        href: "/drill",
-        icon: Footprints,
-        keywords: ["drill syllabus", "5x5", "drill test", "marching", "squad drill", "progressive drill"],
-      },
       { label: "Events", href: "/cadets/events", icon: Calendar },
       // Staff-only (see lib/access.ts).
       {
@@ -259,6 +260,49 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "MOI", href: "/assessments/moi", icon: BookOpen, keywords: ["method of instruction"] },
     ],
   },
+  // The adult SNCOs' tools: they sign in as staff, so everything here but Drill
+  // is staff-only (lib/access.ts). Cadet SNCOs are a different thing: they and
+  // the NCOs see only Drill here, headed "Training" (`cadetLabel`).
+  {
+    label: "SNCO",
+    cadetLabel: "Training",
+    items: [
+      {
+        label: "NCO Dashboard",
+        href: "/nco-dashboard",
+        icon: UsersRound,
+        keywords: ["nco attendance", "per nco", "nco holidays", "leave", "who's off", "nco team"],
+      },
+      {
+        label: "Discipline Log",
+        href: "/discipline",
+        icon: Gavel,
+        keywords: ["discipline", "behaviour", "incident", "warning", "conduct", "sanction"],
+      },
+      {
+        label: "Inspection Scores",
+        href: "/cadets/inspections",
+        icon: ChartColumnIncreasing,
+        keywords: ["inspection history", "inspection dashboard", "inspections", "turnout scores"],
+      },
+      // The NCO gets their copy by email.
+      { label: "Appraisals", href: "/nco-appraisals", icon: UserCheck, keywords: ["nco appraisals"] },
+      // Staff's own notes about the NCOs, which the appraisals draw on.
+      {
+        label: "Staff Notes",
+        href: "/nco-notes",
+        icon: MessageSquareText,
+        keywords: ["nco notes", "observations", "voice note", "appraisal notes"],
+      },
+      // Every NCO can see it (lib/access.ts); staff and cadet SNCOs sign off.
+      {
+        label: "Drill",
+        href: "/drill",
+        icon: Footprints,
+        keywords: ["drill syllabus", "5x5", "drill test", "marching", "squad drill", "progressive drill"],
+      },
+    ],
+  },
   {
     label: "NCO Team",
     items: [
@@ -269,15 +313,13 @@ export const NAV_SECTIONS: NavSection[] = [
         keywords: ["door", "tonight", "who's in", "qr code", "nfc", "register", "head count"],
       },
       { label: "Session Plans", href: "/session-plans", icon: ClipboardList },
-      { label: "Holidays", href: "/nco-holidays", icon: CalendarOff, keywords: ["nco holidays", "leave"] },
-      // Staff-only (see lib/access.ts); the NCO gets their copy by email.
-      { label: "Appraisals", href: "/nco-appraisals", icon: UserCheck, keywords: ["nco appraisals"] },
-      // Staff-only too: staff's own notes about the NCOs, which the appraisals draw on.
+      // Staff see holidays on the NCO dashboard instead.
       {
-        label: "Staff Notes",
-        href: "/nco-notes",
-        icon: MessageSquareText,
-        keywords: ["nco notes", "observations", "voice note", "appraisal notes"],
+        label: "Holidays",
+        href: "/nco-holidays",
+        icon: CalendarOff,
+        keywords: ["nco holidays", "leave"],
+        hideForStaff: true,
       },
       { label: "Comments", href: "/nco-comments", icon: MessageSquare, keywords: ["nco comments", "notes"] },
       // SNCOs and NCOs see the link; the API decides whether they're on the list.
@@ -287,8 +329,6 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: CalendarCheck,
         keywords: ["attendance report", "absent", "register", "who was missing", "parade night"],
       },
-      // Per-NCO attendance isn't listed here; it's reached from the Squadron
-      // attendance page's "Per NCO" button.
     ],
   },
   {
@@ -580,9 +620,10 @@ export function visibleSections(
   const isOwner = (email ?? "").toLowerCase() === OWNER_EMAIL.toLowerCase();
   const canSee = (item: { ownerOnly?: boolean; ocOnly?: boolean }) =>
     (!item.ownerOnly || isOwner) && (!item.ocOnly || oc);
-  const keepLink = (l: NavLink) => canSee(l) && canAccess(role, l.href);
+  const keepLink = (l: NavLink) =>
+    canSee(l) && canAccess(role, l.href) && !(l.hideForStaff && role === "staff");
 
-  return NAV_SECTIONS.filter(canSee)
+  return labelledFor(role, NAV_SECTIONS.filter(canSee))
     .map((section) => ({
       ...section,
       items: section.items.flatMap<NavItem>((item) => {
@@ -594,6 +635,12 @@ export function visibleSections(
       }),
     }))
     .filter((s) => s.items.length > 0);
+}
+
+/** The sections with each heading as this role reads it (`cadetLabel` for cadets). */
+function labelledFor(role: string | undefined, sections: NavSection[]): NavSection[] {
+  if (role === "staff") return sections;
+  return sections.map((s) => (s.cadetLabel ? { ...s, label: s.cadetLabel } : s));
 }
 
 /** Every reachable link flattened, with the section/group path it lives under — for the palette. */
@@ -628,9 +675,9 @@ const DETAIL_PARENTS: Array<[prefix: string, listHref: string]> = [
  * current path. Pages deeper than any nav link (e.g. /cadets/1234) get the
  * nearest ancestor and a trailing "…" the page itself replaces with a title.
  */
-export function breadcrumbsFor(pathname: string): Crumb[] {
+export function breadcrumbsFor(pathname: string, role?: string): Crumb[] {
   let best: { crumbs: Crumb[]; len: number } | null = null;
-  for (const link of flattenLinks(NAV_SECTIONS)) {
+  for (const link of flattenLinks(labelledFor(role ?? "staff", NAV_SECTIONS))) {
     if (!isLinkActive(pathname, link.href) || link.href.length <= (best?.len ?? -1)) continue;
     const crumbs: Crumb[] = [
       ...link.path.map((label) => ({ label })),
@@ -643,7 +690,7 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
     if (label) return [{ label }];
     const parent = DETAIL_PARENTS.find(([prefix]) => pathname.startsWith(prefix));
     // Recurse on the list page; with a trailing segment it comes back linked.
-    return parent ? breadcrumbsFor(`${parent[1]}/_`) : [];
+    return parent ? breadcrumbsFor(`${parent[1]}/_`, role) : [];
   }
   const exact = best.crumbs[best.crumbs.length - 1].href === pathname;
   return exact ? best.crumbs.map((c, i, a) => (i === a.length - 1 ? { label: c.label } : c)) : best.crumbs;

@@ -11,6 +11,12 @@ describe("activeSectionLabel", () => {
     expect(activeSectionLabel("/stores/uniform/orders", LABELS)).toBe("Stores");
   });
 
+  it("opens the section an NCO's menu shows Drill under, not staff's", () => {
+    // Staff find Drill under SNCO; an NCO's menu heads the same section Training.
+    expect(activeSectionLabel("/drill", ["SNCO", "NCO Team"], "staff")).toBe("SNCO");
+    expect(activeSectionLabel("/drill", ["Training", "NCO Team"], "nco")).toBe("Training");
+  });
+
   it("is null for pages outside any heading, or a section the user can't see", () => {
     expect(activeSectionLabel("/", LABELS)).toBeNull();
     expect(activeSectionLabel("/settings", LABELS)).toBeNull();
