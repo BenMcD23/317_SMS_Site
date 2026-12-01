@@ -14,7 +14,10 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   ClipboardList,
+  BookOpenCheck,
+  CalendarDays,
   ListChecks,
+  QrCode,
   Contact,
   DatabaseBackup,
   DatabaseZap,
@@ -178,36 +181,6 @@ export const NAV_SECTIONS: NavSection[] = [
         keywords: ["joining form", "new cadets", "3822a", "3822h", "consent", "health declaration", "enrol"],
       },
       { label: "Inspections", href: "/cadets/inspections", icon: Shirt, keywords: ["inspection history"] },
-      // Staff-only (see lib/access.ts). Training nights, classification
-      // lessons, practical sessions, catch-ups, theory progress, the task
-      // bank, the lesson QR codes and programme links.
-      {
-        label: "Training",
-        href: "/training",
-        icon: GraduationCap,
-        keywords: [
-          "classifications",
-          "classification day",
-          "exams",
-          "theory",
-          "lessons",
-          "lesson plan",
-          "qr code",
-          "session planner",
-          "sessions",
-          "leadership tasks",
-          "command tasks",
-          "task bank",
-          "kit list",
-          "rotation",
-          "stands",
-          "training night",
-          "groups",
-          "catch-ups",
-          "missed lessons",
-          "programme links",
-        ],
-      },
       // Every NCO can see it (lib/access.ts); staff and SNCOs sign off.
       {
         label: "Drill",
@@ -242,6 +215,39 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: BookUser,
         keywords: ["parents", "next of kin", "phone numbers", "emails", "contact details", "guardian"],
       },
+    ],
+  },
+  // Staff-only (see lib/access.ts). One link per Training page; the page's
+  // own tabs move between them on a phone.
+  {
+    label: "Training",
+    items: [
+      {
+        label: "Classifications",
+        href: "/training",
+        icon: GraduationCap,
+        exact: true,
+        keywords: ["classification board", "exams", "resits", "leading", "senior", "master", "lessons"],
+      },
+      {
+        label: "Lesson Plan",
+        href: "/training/plan",
+        icon: ListChecks,
+        keywords: ["classification day", "tonight's lessons", "who's on which lesson"],
+      },
+      {
+        label: "Training Nights",
+        href: "/training/nights",
+        icon: CalendarDays,
+        keywords: ["training night", "groups", "sessions"],
+      },
+      {
+        label: "Theory Progress",
+        href: "/training/progress",
+        icon: BookOpenCheck,
+        keywords: ["theory", "badges"],
+      },
+      { label: "QR Codes", href: "/training/qr-codes", icon: QrCode, keywords: ["lesson qr", "check in"] },
     ],
   },
   {
