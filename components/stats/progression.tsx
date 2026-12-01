@@ -128,7 +128,8 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
       <CardHeader>
         <CardTitle className="text-base">Intake retention</CardTitle>
         <CardDescription>
-          Cadets by the month they first appeared, and how many were still coming 6 and 12 months later
+          Cadets by intake, and how many were still coming 3, 6 and 12 months later. Leavers are only known
+          since per-cadet tracking began, so earlier intakes are left out
         </CardDescription>
         <CardAction>
           <CsvButton
@@ -136,8 +137,9 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
             label="Download retention as CSV"
             rows={() =>
               rows.map((r) => ({
-                intake: r.intake,
+                intake: r.label,
                 joined: r.joined,
+                "after 3 months": r["3m"],
                 "after 6 months": r["6m"],
                 "after 12 months": r["12m"],
                 "still on strength": r.still_on_strength,
@@ -150,7 +152,7 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No intakes yet. Each cadet is recorded weekly, so new joiners show up here from their first week,
-            and the 6 and 12 month columns fill in as they pass.
+            and the 3, 6 and 12 month columns fill in as they pass.
           </p>
         ) : (
           <Table>
@@ -158,6 +160,7 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
               <TableRow>
                 <TableHead>Intake</TableHead>
                 <TableHead className="text-right">Joined</TableHead>
+                <TableHead className="text-right">3 months</TableHead>
                 <TableHead className="text-right">6 months</TableHead>
                 <TableHead className="text-right">12 months</TableHead>
                 <TableHead className="text-right">Still here</TableHead>
@@ -166,8 +169,11 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
             <TableBody>
               {rows.map((r) => (
                 <TableRow key={r.intake}>
-                  <TableCell>{formatMonth(r.intake)}</TableCell>
+                  <TableCell>
+                    {r.label} <span className="text-muted-foreground">({formatMonth(r.intake)})</span>
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">{r.joined}</TableCell>
+                  <TableCell className="text-right tabular-nums">{pct(r["3m"], r.joined)}</TableCell>
                   <TableCell className="text-right tabular-nums">{pct(r["6m"], r.joined)}</TableCell>
                   <TableCell className="text-right tabular-nums">{pct(r["12m"], r.joined)}</TableCell>
                   <TableCell className="text-right tabular-nums">

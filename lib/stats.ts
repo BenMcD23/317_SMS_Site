@@ -546,9 +546,13 @@ export interface Funnel {
 }
 
 export interface RetentionRow {
+  /** Start month of the intake, "YYYY-MM". */
   intake: string;
+  /** "2026 intake 2": joiners within 3 months of each other are one intake. */
+  label: string;
   joined: number;
   still_on_strength: number;
+  "3m": number | null;
   "6m": number | null;
   "12m": number | null;
 }

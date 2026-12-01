@@ -623,15 +623,27 @@ describe("classification funnel", () => {
 describe("intake retention", () => {
   it("shows each intake with shares still coming, and dashes until a mark is reached", async () => {
     stubApi({
-      "/stats/retention": [[{ intake: "2026-04", joined: 4, still_on_strength: 3, "6m": 3, "12m": null }]],
+      "/stats/retention": [
+        [
+          {
+            intake: "2026-04",
+            label: "2026 intake 1",
+            joined: 4,
+            still_on_strength: 3,
+            "3m": 4,
+            "6m": 3,
+            "12m": null,
+          },
+        ],
+      ],
     });
     await renderStats();
-    const row = screen.getByText("Apr 2026").closest("tr")!;
+    const row = screen.getByText(/2026 intake 1/).closest("tr")!;
     expect(
       within(row)
         .getAllByRole("cell")
         .map((c) => c.textContent)
-    ).toEqual(["Apr 2026", "4", "3 (75%)", "—", "3 (75%)"]);
+    ).toEqual(["2026 intake 1 (Apr 2026)", "4", "4 (100%)", "3 (75%)", "—", "3 (75%)"]);
   });
 
   it("explains an empty history", async () => {
