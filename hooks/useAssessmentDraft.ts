@@ -277,7 +277,14 @@ export function useAssessmentDraft<T extends object>(
           await saveServerDraft(type, t, sheet, savedAt, { keepalive, base: synced?.saved_at ?? null });
         else await clearServerDraft(type, t);
       } catch (e) {
-        if (e instanceof DraftConflict) return resolveConflict(e.server as ServerDraft<T> | null);
+        if (e instanceof DraftConflict) {
+          try {
+            return resolveConflict(e.server as ServerDraft<T> | null);
+          } catch {
+            // A copy the merge can't read: this phone's stays as it is, and
+            // the save is tried again like any other failure.
+          }
+        }
         if (!mountedRef.current) return;
         setServerStatus({ state: "failed" });
         // The phone keeps its copy meanwhile; keep trying until one gets through.
@@ -332,9 +339,12 @@ export function useAssessmentDraft<T extends object>(
         }
         setRestoredFromServer(true);
       } else if (serverChanged && !server && !localUnsent && localMeaningful) {
-        // Submitted or cleared on another device, and nothing new here.
-        adopt(initial, null);
-        setDraftRestored(false);
+        // The server's copy has gone: submitted or cleared on another
+        // device, or lost (a database failover or restore). This phone's copy
+        // may be the only one left, so it stays, offered back as a draft to
+        // clear or carry on; it isn't sent back up unless there's new work.
+        setSynced({ data: local, saved_at: savedAtRef.current });
+        return;
       }
     }
     setSynced(server);

@@ -2,7 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useAssessmentDraft } from "@/hooks/useAssessmentDraft";
+import { RETRY_MS, useAssessmentDraft } from "@/hooks/useAssessmentDraft";
 
 type Form = { notes: string };
 const meaningful = (s: Form) => s.notes.trim() !== "";
@@ -586,16 +586,56 @@ describe("useAssessmentDraft never loses work", () => {
     expect(result.current.restoredFromServer).toBe(true);
   });
 
-  it("on load, a sheet submitted on another phone doesn't come back here", async () => {
+  it("a merge that can't read the server's copy keeps this phone's and keeps trying", async () => {
+    const api = store();
+    const { result } = renderHook(() =>
+      useAssessmentDraft<Two>("leadership", { a: "", b: "" }, "nco@x", (f) => !!(f.a || f.b), {
+        token: "tok",
+        serverSave: "auto",
+        merge: () => {
+          throw new Error("unreadable");
+        },
+      })
+    );
+    await tick();
+    act(() => result.current.setState({ a: "A1", b: "" }));
+    await tick(3000);
+    api.stored = { data: { a: "x", b: "y" }, saved_at: "2099-01-01T00:00:00.000Z" };
+    act(() => result.current.setState({ a: "A2", b: "" }));
+    await tick(3000);
+    expect(result.current.state).toEqual({ a: "A2", b: "" });
+    expect(result.current.serverStatus).toEqual({ state: "failed" });
+    await tick(RETRY_MS);
+    expect(api.conflicts).toBe(2); // tried again
+    expect(JSON.parse(localStorage.getItem(KEY2)!)).toEqual({ a: "A2", b: "" });
+  });
+
+  it("on load, a server copy that has gone leaves this phone's copy alone", async () => {
+    // Submitted on another phone, or lost in a database failover: this phone
+    // can't tell which, and its copy may be the only one left. It stays
+    // (offered back as a draft), and isn't sent back up until there's new work.
     localStorage.setItem(KEY2, JSON.stringify({ a: "A1", b: "" }));
     localStorage.setItem(`${KEY2}:saved_at`, T2);
     localStorage.setItem(`${KEY2}:synced`, JSON.stringify({ data: { a: "A1", b: "" }, saved_at: T2 }));
     const api = store();
-    const { result } = openTwo();
+    const first = openTwo();
     await tick(5000);
-    expect(result.current.state).toEqual({ a: "", b: "" });
-    expect(localStorage.getItem(KEY2)).toBeNull();
+    expect(first.result.current.state).toEqual({ a: "A1", b: "" });
+    expect(first.result.current.draftRestored).toBe(true);
+    expect(JSON.parse(localStorage.getItem(KEY2)!)).toEqual({ a: "A1", b: "" });
     expect(api.puts).toHaveLength(0);
+    first.unmount();
+
+    // Still there, and still not sent, after another refresh.
+    const second = openTwo();
+    await tick(5000);
+    expect(second.result.current.state).toEqual({ a: "A1", b: "" });
+    expect(api.puts).toHaveLength(0);
+
+    // Carrying on with it puts it back on the server.
+    act(() => second.result.current.setState({ a: "A1", b: "more" }));
+    await tick(3000);
+    expect(api.stored?.data).toEqual({ a: "A1", b: "more" });
   });
 
   it("on load, unsent work here survives the server's copy having been cleared", async () => {
