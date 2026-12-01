@@ -10,14 +10,7 @@ import { cn } from "@317/ui-common/lib/utils";
  * failed save is never silent: the assessor knows the work is on the phone
  * only until the next save gets through.
  */
-export function DraftSaveStatus({
-  status,
-  nextSave = "your next change",
-}: {
-  status: ServerSaveStatus | null;
-  /** What triggers the next save, for the failure message. */
-  nextSave?: string;
-}) {
+export function DraftSaveStatus({ status }: { status: ServerSaveStatus | null }) {
   if (!status) return null;
   return (
     <p
@@ -27,7 +20,7 @@ export function DraftSaveStatus({
       {status.state === "saving" && "Saving to the server…"}
       {status.state === "saved" && `Saved to the server at ${formatTime(status.at)}`}
       {status.state === "failed" &&
-        `Couldn't reach the server. Saved on this phone only; it saves again with ${nextSave}.`}
+        "Couldn't reach the server. Saved on this phone for now; it keeps trying."}
     </p>
   );
 }

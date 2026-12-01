@@ -117,18 +117,35 @@ describe("inspection sheet: saving to the server", () => {
     ["the server refuses it", { status: 500 }],
     ["there's no signal", "offline"],
   ] as [string, Draft][])(
-    "when %s, it says the sheet is on this phone only and keeps it there",
+    "when %s, it says the sheet is on this phone for now and keeps it there",
     async (_, save) => {
       api({ save });
       renderWithQuery(<InspectionPage />);
       await recordCadet(/Zoë Ünal/);
 
-      expect(await screen.findByText(/Saved on this phone only/)).toBeInTheDocument();
+      expect(await screen.findByText(/Saved on this phone for now/)).toBeInTheDocument();
       await waitFor(() =>
         expect(JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}").marks).toHaveProperty("101")
       );
     }
   );
+
+  it("a score typed and then the page refreshed reaches the server and the phone", async () => {
+    // The night we lost every score: work not yet "submitted" for a cadet,
+    // then a refresh. A refresh never unmounts React, so only pagehide saves it.
+    const fetch = api();
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("combobox", { name: /Search cadet/ }));
+    await user.click(await screen.findByRole("option", { name: /Zoë Ünal/ }));
+    await user.type(screen.getByLabelText("Score"), "8");
+    window.dispatchEvent(new Event("pagehide"));
+
+    expect(JSON.parse(localStorage.getItem(LOCAL_KEY)!).marks["101"].score).toBe("8");
+    await waitFor(() => expect(calls(fetch, "PUT")).toHaveLength(1));
+    const sent = JSON.parse(String(calls(fetch, "PUT")[0][1]!.body));
+    expect(sent.data.marks["101"].score).toBe("8");
+  });
 
   it("removing a cadet saves the sheet without them", async () => {
     const fetch = api();
@@ -232,8 +249,12 @@ describe("inspection sheet: restoring after a reload", () => {
     renderWithQuery(<InspectionPage />);
 
     await waitFor(() => expect(calls(fetch, "GET")).toHaveLength(1));
-    expect(await screen.findByText("Restored your unsaved marking session.")).toBeInTheDocument();
     expect(within(await recordedList()).getByText(/Ben Baker/)).toBeInTheDocument();
+    // ...and sent up, so the server stops holding the older sheet.
+    await waitFor(() => expect(calls(fetch, "PUT")).toHaveLength(1));
+    const sent = JSON.parse(String(calls(fetch, "PUT")[0][1]!.body));
+    expect(Object.keys(sent.data.marks)).toEqual(["102"]);
+    expect(sent.saved_at).toBe("2026-11-04T19:50:00.000Z");
     expect(within(await recordedList()).queryByText(/Zoë Ünal/)).not.toBeInTheDocument();
   });
 

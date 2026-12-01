@@ -91,6 +91,16 @@ describe("saveServerDraft / clearServerDraft", () => {
     expect(JSON.parse(String(init!.body))).toEqual({ data: { marks: {} }, saved_at: EARLY });
   });
 
+  it("keepalive only for a sheet small enough for the browser to allow it", async () => {
+    // Browsers refuse a keepalive body over 64KB outright, so a big sheet (a
+    // drawn signature) goes as a normal request instead of not at all.
+    const fetch = stubFetch(() => new Response("{}"));
+    await saveServerDraft("moi", "tok", { notes: "short" }, EARLY, { keepalive: true });
+    await saveServerDraft("moi", "tok", { sig: "x".repeat(70_000) }, EARLY, { keepalive: true });
+    await saveServerDraft("moi", "tok", { notes: "short" }, EARLY);
+    expect(fetch.mock.calls.map(([, init]) => init!.keepalive)).toEqual([true, false, false]);
+  });
+
   it("a refused save throws so the page can say it's only on the phone", async () => {
     stubFetch(() => new Response(JSON.stringify({ detail: "x" }), { status: 413 }));
     await expect(saveServerDraft("radio", "tok", {}, EARLY)).rejects.toThrow("413");

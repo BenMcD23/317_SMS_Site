@@ -411,8 +411,9 @@ export default function InspectionPage() {
   const { data: session } = useSession();
   const { data: cadets = [], isLoading, error: cadetsError } = useApiQuery<Cadet[]>(["cadets"], "/cadets");
 
-  // Saved to the server as each cadet is recorded or removed (not on every
-  // keystroke), so a reload or another phone picks the night up again.
+  // Saved to the server a few seconds after each change, and at once as each
+  // cadet is recorded or removed, so a reload or another phone picks the
+  // night up again, including the cadet being marked.
   const {
     state: sheet,
     setState: setSheet,
@@ -426,7 +427,7 @@ export default function InspectionPage() {
     { date: todayLocal(), marks: {}, uniform: "blues" },
     session?.user?.email,
     (s) => Object.keys(s.marks).length > 0,
-    { token: session?.id_token, serverSave: "manual" }
+    { token: session?.id_token, serverSave: "auto" }
   );
   const uniform = sheet.uniform ?? "blues";
   const figureSrc = UNIFORMS.find((u) => u.id === uniform)?.figure ?? UNIFORMS[0].figure;
@@ -670,7 +671,7 @@ export default function InspectionPage() {
             : "Restored your unsaved marking session."}
         </p>
       )}
-      <DraftSaveStatus status={serverStatus} nextSave="the next cadet" />
+      <DraftSaveStatus status={serverStatus} />
 
       {flightScores && (
         <Card>

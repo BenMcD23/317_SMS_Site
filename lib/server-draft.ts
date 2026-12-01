@@ -12,6 +12,8 @@ import { API_BASE } from "@/lib/config";
 export type DraftKind = "inspection" | "leadership" | "radio" | "space" | "moi";
 export type ServerDraft<T> = { data: T; saved_at: string | null };
 
+const KEEPALIVE_MAX_BYTES = 60_000;
+
 const url = (kind: DraftKind) => `${API_BASE}/assessment-drafts/${kind}`;
 
 /** The server's copy, or null when it has none. Throws when it couldn't be
@@ -30,12 +32,17 @@ export async function saveServerDraft<T>(
   kind: DraftKind,
   token: string,
   data: T,
-  savedAt: string
+  savedAt: string,
+  { keepalive = false } = {}
 ): Promise<void> {
+  const body = JSON.stringify({ data, saved_at: savedAt });
   const res = await apiFetch(url(kind), {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ data, saved_at: savedAt }),
+    body,
+    // keepalive lets a save sent as the page closes finish, but browsers cap
+    // it at 64KB; a bigger sheet (a drawn signature) goes as a normal request.
+    keepalive: keepalive && body.length < KEEPALIVE_MAX_BYTES,
   });
   if (!res.ok) throw new Error(`Couldn't save to the server (${res.status})`);
 }

@@ -295,3 +295,219 @@ describe("useAssessmentDraft on the server", () => {
     expect(localStorage.getItem(`${KEY}:clear_pending`)).toBeNull();
   });
 });
+
+/**
+ * Stress: the ways a sheet in progress has gone missing, or could. A fake API
+ * with a real store behind it, so each test checks what the server ends up
+ * holding, not only what was sent.
+ */
+describe("useAssessmentDraft never loses work", () => {
+  type Held = { body: { data: Form; saved_at: string }; release: () => void };
+
+  /** A draft store like the API's. `hold` keeps each PUT unanswered (and
+   *  unapplied) until the test releases it, to reorder arrivals. */
+  function store({
+    hold = false,
+    failPuts = 0,
+    stored = null as null | { data: Form; saved_at: string },
+  } = {}) {
+    const state = { stored, failPuts, held: [] as Held[], puts: [] as RequestInit[] };
+    const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      if (method === "GET")
+        return state.stored
+          ? new Response(JSON.stringify(state.stored))
+          : new Response("{}", { status: 404 });
+      if (method === "DELETE") {
+        state.stored = null;
+        return new Response("{}");
+      }
+      state.puts.push(init!);
+      if (state.failPuts > 0) {
+        state.failPuts--;
+        throw new TypeError("Failed to fetch");
+      }
+      const body = JSON.parse(String(init!.body));
+      if (!hold) {
+        state.stored = body;
+        return new Response("{}");
+      }
+      return new Promise<Response>((resolve) =>
+        state.held.push({
+          body,
+          release: () => {
+            state.stored = body;
+            resolve(new Response("{}"));
+          },
+        })
+      );
+    });
+    vi.stubGlobal("fetch", fetch);
+    return state;
+  }
+
+  const tick = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  const open = (serverSave: "auto" | "manual" = "auto") =>
+    renderHook(() =>
+      useAssessmentDraft<Form>("radio", { notes: "" }, "nco@x", meaningful, { token: "tok", serverSave })
+    );
+  const leave = () => act(() => void window.dispatchEvent(new Event("pagehide")));
+
+  it("a refresh straight after typing keeps the last keystroke on the phone", async () => {
+    // A browser refresh doesn't unmount React, so only pagehide can save it.
+    store();
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "last word" }));
+    leave();
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ notes: "last word" });
+  });
+
+  it("a refresh before the auto-save timer still sends the sheet to the server", async () => {
+    const api = store();
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "sent on the way out" }));
+    leave();
+    await tick();
+    expect(api.stored?.data).toEqual({ notes: "sent on the way out" });
+    // keepalive lets the request outlive the page.
+    expect(api.puts.at(-1)!.keepalive).toBe(true);
+  });
+
+  it("leaving for another page before the auto-save still sends the sheet", async () => {
+    const api = store();
+    const { result, unmount } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "navigated away" }));
+    unmount();
+    await tick();
+    expect(api.stored?.data).toEqual({ notes: "navigated away" });
+  });
+
+  it("a save that failed is tried again by itself, without another change", async () => {
+    const api = store({ failPuts: 2 });
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "bad signal" }));
+    await tick(3000);
+    expect(result.current.serverStatus).toEqual({ state: "failed" });
+    await tick(60_000);
+    expect(api.stored?.data).toEqual({ notes: "bad signal" });
+    expect(result.current.serverStatus?.state).toBe("saved");
+  });
+
+  it("coming back online sends what the server is missing", async () => {
+    const api = store({ failPuts: 1 });
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "offline work" }));
+    await tick(3000);
+    expect(api.stored).toBeNull();
+    act(() => void window.dispatchEvent(new Event("online")));
+    await tick();
+    expect(api.stored?.data).toEqual({ notes: "offline work" });
+  });
+
+  it("on load, a phone copy newer than the server's is sent up without waiting for a change", async () => {
+    // Marked offline, then refreshed: the server must catch up, or another
+    // device (or a lost phone cache) gets the old sheet.
+    localStorage.setItem(KEY, JSON.stringify({ notes: "newer on phone" }));
+    localStorage.setItem(`${KEY}:saved_at`, "2026-11-04T19:30:00.000Z");
+    const api = store({ stored: { data: { notes: "older" }, saved_at: "2026-11-04T19:00:00.000Z" } });
+    open();
+    await tick();
+    expect(api.stored?.data).toEqual({ notes: "newer on phone" });
+  });
+
+  it("a slow save landing after a newer one can't put the older sheet back", async () => {
+    const api = store({ hold: true });
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "first" }));
+    await tick(3000);
+    act(() => result.current.setState({ notes: "second" }));
+    await tick(3000);
+    // Answer every save sent so far newest first, as a flaky connection can,
+    // until nothing is left waiting.
+    for (let round = 0; round < 5 && api.held.length; round++) {
+      const waiting = api.held.splice(0);
+      for (const h of waiting.reverse()) await act(async () => h.release());
+      await tick(3000);
+    }
+    expect(api.stored?.data).toEqual({ notes: "second" });
+  });
+
+  it("work on a phone whose clock is behind still beats the copy it loaded", async () => {
+    // The server's copy came from a phone whose clock was ahead. New work
+    // here must be stamped later, or a refresh with a failed save hands the
+    // older server copy back over it.
+    const ahead = new Date(Date.now() + 60 * 60_000).toISOString();
+    store({ stored: { data: { notes: "from fast phone" }, saved_at: ahead } });
+    const first = open();
+    await tick();
+    expect(first.result.current.state).toEqual({ notes: "from fast phone" });
+    act(() => first.result.current.setState({ notes: "carried on here" }));
+    await tick(500);
+    expect(Date.parse(localStorage.getItem(`${KEY}:saved_at`)!)).toBeGreaterThan(Date.parse(ahead));
+  });
+
+  it("a manual sheet still sends unsent changes when the page is left", async () => {
+    const api = store();
+    const { result } = open("manual");
+    await tick();
+    act(() => result.current.setState({ notes: "mid-cadet" }));
+    leave();
+    await tick();
+    expect(api.stored?.data).toEqual({ notes: "mid-cadet" });
+  });
+
+  it("an emptied sheet isn't sent on leaving, so a refresh can't wipe the server's copy", async () => {
+    const api = store({ stored: { data: { notes: "keep me" }, saved_at: "2026-11-04T19:00:00.000Z" } });
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "" })); // a form resetting itself
+    leave();
+    await tick(10_000);
+    expect(api.stored?.data).toEqual({ notes: "keep me" });
+  });
+
+  it("after leaving, a save that failed on the way out doesn't keep retrying", async () => {
+    const api = store({ failPuts: 99 });
+    const { result, unmount } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "x" }));
+    unmount();
+    await tick(10 * 60_000);
+    expect(api.puts).toHaveLength(1);
+  });
+
+  it("a clear sent while a save is still on its way stays cleared", async () => {
+    const api = store({ hold: true });
+    const { result } = open();
+    await tick();
+    act(() => result.current.setState({ notes: "submitted" }));
+    await tick(3000);
+    let cleared: Promise<boolean>;
+    act(() => {
+      result.current.setState({ notes: "" });
+      cleared = result.current.clearDraft();
+    });
+    await act(async () => api.held.splice(0).forEach((h) => h.release()));
+    expect(await cleared!).toBe(true);
+    expect(api.stored).toBeNull();
+  });
+
+  it("two hundred quick edits end with the last one on the server and the phone", async () => {
+    const api = store();
+    const { result } = open();
+    await tick();
+    for (let i = 0; i < 200; i++) {
+      act(() => result.current.setState({ notes: `edit ${i}` }));
+      await tick(i % 7 === 0 ? 3100 : 40);
+    }
+    await tick(3000);
+    expect(api.stored?.data).toEqual({ notes: "edit 199" });
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ notes: "edit 199" });
+  });
+});
