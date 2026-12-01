@@ -48,9 +48,9 @@ export function ClassificationFunnel({
       <CardHeader>
         <CardTitle className="text-base">Classification funnel</CardTitle>
         <CardDescription>
-          Bars: cadets on strength at their current classification. Under each: how many of those who
-          reached the step before have since moved up to this one (recent joiners haven&apos;t had time
-          yet), and the median time it took them
+          Bars: cadets on strength at their current classification. Under each: how many of those who reached
+          the step before have since moved up to this one (recent joiners haven&apos;t had time yet), and the
+          median time it took them
         </CardDescription>
         <CardAction>
           <CsvButton
