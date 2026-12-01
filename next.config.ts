@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
       ...CLASSIFICATIONS_REDIRECTS,
       { source: "/cadets/classification-day", destination: "/training", permanent: false },
       { source: "/cadets/theory", destination: "/training/progress", permanent: false },
+      // Per-NCO attendance moved off the Attendance page into the NCO dashboard.
+      { source: "/attendance/ncos", destination: "/nco-dashboard", permanent: false },
     ];
   },
   experimental: {

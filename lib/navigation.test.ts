@@ -47,12 +47,53 @@ describe("visibleSections", () => {
   });
 
   it("gives staff more than SNCOs, and SNCOs more than NCOs", () => {
+    // A cadet's own way in to something staff reach elsewhere (holidays, which
+    // staff see on the NCO dashboard) is the one thing a cadet has that staff don't.
+    const cadetOnly = ALL_LINKS.filter((l) => l.hideForStaff).map((l) => l.href);
     const staff = hrefs("staff");
     const snco = hrefs("snco");
     const nco = hrefs("nco");
     expect(nco.every((h) => snco.includes(h))).toBe(true);
-    expect(snco.every((h) => staff.includes(h))).toBe(true);
+    expect(snco.filter((h) => !cadetOnly.includes(h)).every((h) => staff.includes(h))).toBe(true);
     expect(staff.length).toBeGreaterThan(snco.length);
+  });
+
+  it("puts the adult SNCOs' tools together in an SNCO section for staff", () => {
+    const snco = visibleSections("staff", "someone@317atc.co.uk").find((s) => s.label === "SNCO");
+    expect(snco?.items.map((i) => (isGroup(i) ? i.label : i.href))).toEqual([
+      "/nco-dashboard",
+      "/discipline",
+      "/cadets/inspections",
+      "/nco-appraisals",
+      "/nco-notes",
+      "/drill",
+    ]);
+  });
+
+  it.each(["snco", "nco"])(
+    "a cadet %s gets Drill alone from that section, headed Training rather than SNCO",
+    (role) => {
+      const sections = visibleSections(role, "c@317atc.co.uk");
+      expect(sections.some((s) => s.label === "SNCO")).toBe(false);
+      const training = sections.find((s) => s.label === "Training");
+      expect(training?.items.map((i) => (isGroup(i) ? i.label : i.href))).toEqual(["/drill"]);
+      expect(breadcrumbsFor("/drill", role).map((c) => c.label)).toEqual(["Training", "Drill"]);
+    }
+  );
+
+  it("keeps the discipline log and NCO dashboard from every cadet", () => {
+    for (const role of ["snco", "nco", undefined]) {
+      expect(hrefs(role)).not.toContain("/discipline");
+      expect(hrefs(role)).not.toContain("/nco-dashboard");
+      expect(hrefs(role)).not.toContain("/cadets/inspections");
+    }
+  });
+
+  it("lists holidays for the NCOs who book them, and leaves staff to the NCO dashboard", () => {
+    expect(hrefs("nco")).toContain("/nco-holidays");
+    expect(hrefs("snco")).toContain("/nco-holidays");
+    expect(hrefs("staff")).not.toContain("/nco-holidays");
+    expect(hrefs("staff")).toContain("/nco-dashboard");
   });
 
   it("lists the Catalogue under Stores for staff and nobody else", () => {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, ChevronRight, FileText, ShieldUser, Users, UserCog } from "lucide-react";
+import { CalendarCheck, ChevronRight, FileText, Users, UserCog } from "lucide-react";
 
 import { TrendBarChart } from "@/components/charts/lazy";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -48,9 +48,6 @@ type Night = {
   date: string; // "YYYY-MM-DD"
   registerType: string | null;
   cadets: StateCounts;
-  // The NCO team, a subset of `cadets`. Optional so a backend that predates it
-  // leaves the NCO filter empty rather than breaking the page.
-  ncos?: StateCounts;
   staff: StateCounts;
 };
 
@@ -58,7 +55,6 @@ type Person = {
   cin: number;
   name: string;
   rank: string | null;
-  isNco: boolean; // set by the backend, which owns the rank rule
   status: string | null;
   state: AttendanceState;
   registerType: string | null;
@@ -71,16 +67,14 @@ type NightDetail = {
   staff: Person[];
 };
 
-type Group = "all" | "cadets" | "ncos" | "staff";
+// The NCO team's attendance lives on the NCO dashboard (/nco-dashboard), not here.
+type Group = "all" | "cadets" | "staff";
 
 const ALL_TYPES = "__all__";
 const ROW_LIMIT = 200;
 
 function countsFor(night: Night, group: Group): StateCounts {
   if (group === "cadets") return night.cadets;
-  // NCOs are picked out by rank on the backend, so the one definition of the NCO
-  // team serves this page and the appraisals page alike.
-  if (group === "ncos") return night.ncos ?? EMPTY_COUNTS;
   if (group === "staff") return night.staff;
   return addCounts(night.cadets, night.staff);
 }
@@ -228,20 +222,12 @@ export default function AttendancePage() {
         title="Attendance"
         description="Turnout per night across the squadron. Select a night to see who was on the register."
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/attendance/reports">
-                <FileText className="h-4 w-4" />
-                Parade reports
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/attendance/ncos">
-                <ShieldUser className="h-4 w-4" />
-                Per NCO
-              </Link>
-            </Button>
-          </>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/attendance/reports">
+              <FileText className="h-4 w-4" />
+              Parade reports
+            </Link>
+          </Button>
         }
       />
 
@@ -299,9 +285,6 @@ export default function AttendancePage() {
                 </ToggleGroupItem>
                 <ToggleGroupItem value="cadets" className="px-3">
                   Cadets
-                </ToggleGroupItem>
-                <ToggleGroupItem value="ncos" className="px-3">
-                  NCOs
                 </ToggleGroupItem>
                 <ToggleGroupItem value="staff" className="px-3">
                   Staff
@@ -386,9 +369,7 @@ export default function AttendancePage() {
                         <TableRow>
                           <TableHead className="pl-6">Date</TableHead>
                           <TableHead>Register</TableHead>
-                          {/* The cadet column follows the filter, so "NCOs only"
-                              reads as the NCO turnout rather than the whole flight. */}
-                          <TableHead>{group === "ncos" ? "NCOs" : "Cadets"}</TableHead>
+                          <TableHead>Cadets</TableHead>
                           <TableHead>Staff</TableHead>
                           <TableHead className="text-right">Turnout</TableHead>
                           <TableHead className="w-8" />
@@ -414,7 +395,7 @@ export default function AttendancePage() {
                                 {night.registerType ?? "—"}
                               </TableCell>
                               <TableCell>
-                                <HeadCount counts={countsFor(night, group === "ncos" ? "ncos" : "cadets")} />
+                                <HeadCount counts={night.cadets} />
                               </TableCell>
                               <TableCell>
                                 <HeadCount counts={night.staff} />
@@ -460,14 +441,8 @@ export default function AttendancePage() {
             </div>
           ) : (
             <div className="flex flex-col gap-5">
-              {group === "ncos" ? (
-                <RosterList people={detail.cadets.filter((p) => p.isNco)} icon={ShieldUser} title="NCOs" />
-              ) : (
-                <>
-                  {group !== "staff" && <RosterList people={detail.cadets} icon={Users} title="Cadets" />}
-                  {group !== "cadets" && <RosterList people={detail.staff} icon={UserCog} title="Staff" />}
-                </>
-              )}
+              {group !== "staff" && <RosterList people={detail.cadets} icon={Users} title="Cadets" />}
+              {group !== "cadets" && <RosterList people={detail.staff} icon={UserCog} title="Staff" />}
             </div>
           )}
         </ResponsiveDialogContent>
