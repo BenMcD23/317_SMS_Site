@@ -205,7 +205,7 @@ export const STATUS_STYLE: Record<SessionPlanStatus, { variant: BadgeVariant; cl
 };
 
 export const ATTACHMENT_ACCEPT = "image/png,image/jpeg,image/webp,application/pdf";
-export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
 /** Strip a detail response down to just the editable content. */
 export function contentOf(plan: SessionPlanDetail): SessionPlanContent {
