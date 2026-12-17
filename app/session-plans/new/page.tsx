@@ -41,7 +41,7 @@ export default function NewSessionPlanPage() {
     const picked = Array.from(chosen);
     const tooBig = picked.find((f) => f.size > MAX_ATTACHMENT_BYTES);
     if (tooBig) {
-      toast.error(`${tooBig.name}: each file must be under 5 MB.`);
+      toast.error(`${tooBig.name}: each file must be under 10 MB.`);
       return;
     }
     setFiles((current) => [...current, ...picked]);
@@ -102,7 +102,7 @@ export default function NewSessionPlanPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Attachments</CardTitle>
           <p className="text-muted-foreground text-sm">
-            A map, a diagram, anything else staff should see. PNG, JPEG, WebP or PDF, up to 5 MB each.
+            A map, a diagram, anything else staff should see. PNG, JPEG, WebP or PDF, up to 10 MB each.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">

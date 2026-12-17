@@ -105,3 +105,50 @@ describe("settings: assessor name", () => {
     await vi.waitFor(() => expect(client.getQueryState(ASSESSOR_NAME_KEY)?.isInvalidated).toBe(true));
   });
 });
+
+describe("settings: signature image size", () => {
+  const MB = 1024 * 1024;
+
+  /** An image that reports the given size without holding that many bytes. */
+  function imageOf(name: string, size: number) {
+    const f = new File(["png"], name, { type: "image/png" });
+    Object.defineProperty(f, "size", { value: size });
+    return f;
+  }
+
+  async function pickSignature(file: File) {
+    respond();
+    // jsdom has no object URLs or canvas drawing; the page needs both to switch
+    // to upload mode and preview the picked image.
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = () => "blob:preview";
+      }
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      clearRect: () => {},
+    } as unknown as CanvasRenderingContext2D);
+    renderWithQuery(<SettingsPage />);
+    await userEvent.click(await screen.findByRole("radio", { name: "Upload" }));
+    const input = document.querySelector<HTMLInputElement>(
+      'input[type="file"][accept="image/png,image/jpeg"]'
+    )!;
+    await userEvent.upload(input, file);
+  }
+
+  it("takes a 3 MB scan, which the old 2 MB limit refused", async () => {
+    const { toast } = await import("sonner");
+    await pickSignature(imageOf("scan.png", 3 * MB));
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(screen.getByText("scan.png")).toBeInTheDocument();
+    expect(screen.getByText("PNG or JPEG · max 5 MB")).toBeInTheDocument();
+  });
+
+  it("refuses an image over 5 MB and keeps the upload prompt", async () => {
+    const { toast } = await import("sonner");
+    await pickSignature(imageOf("huge.png", 5 * MB + 1));
+    expect(toast.error).toHaveBeenCalledWith("Image must be under 5 MB.");
+    expect(screen.queryByText("huge.png")).not.toBeInTheDocument();
+  });
+});

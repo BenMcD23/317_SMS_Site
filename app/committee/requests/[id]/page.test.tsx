@@ -120,3 +120,38 @@ describe("committee request page", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   });
 });
+
+describe("receipt size limit", () => {
+  const APPROVED = { ...REQ, status: "approved", is_requester: true, can_approve: false };
+  const MB = 1024 * 1024;
+
+  /** A file that reports the given size without holding that many bytes. */
+  function fileOf(name: string, size: number) {
+    const f = new File(["%PDF"], name, { type: "application/pdf" });
+    Object.defineProperty(f, "size", { value: size });
+    return f;
+  }
+
+  function pick(file: File) {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [file] } });
+  }
+
+  it("sends a 7 MB phone photo of a receipt, which the old 5 MB limit refused", async () => {
+    const fetch = stubApi(APPROVED);
+    await renderPage();
+    await act(async () => pick(fileOf("receipt.pdf", 7 * MB)));
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(
+      fetch.mock.calls.some(([url, init]) => String(url).endsWith("/receipts") && init?.method === "POST")
+    ).toBe(true);
+  });
+
+  it("refuses a receipt over 10 MB before uploading it, and says the limit", async () => {
+    const fetch = stubApi(APPROVED);
+    await renderPage();
+    await act(async () => pick(fileOf("huge.pdf", 10 * MB + 1)));
+    expect(toast.error).toHaveBeenCalledWith("huge.pdf: each receipt must be under 10 MB.");
+    expect(fetch.mock.calls.some(([url]) => String(url).endsWith("/receipts"))).toBe(false);
+  });
+});
