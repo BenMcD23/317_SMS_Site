@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SESSION = {
   data: { id_token: "tok", role: "snco", user: { email: "snco@317atc.co.uk", name: "Dev SNCO" } },
@@ -28,9 +28,14 @@ const PAST_COMMENTS: Record<Uniform, unknown[]> = {
     { region: "Shoes", type: "fault", text: "Uppers", count: 5 },
     { region: "Shoes", type: "positive", text: "Well bulled", count: 1 },
     { region: "Trousers", type: "fault", text: "Press", count: 3 },
+    { region: "Trousers", type: "fault", text: "Creases not sharp", count: 2 },
   ],
   mtp: [{ region: "Trousers", type: "fault", text: "Pockets undone", count: 2 }],
 };
+
+const TIDY = [
+  { region: "Shoes", type: "fault", into: "Uppers", merge: ["upers!"], count: 6, source: "rules" },
+];
 
 type Draft = { status: number; body?: unknown } | "offline";
 
@@ -46,6 +51,10 @@ function api({ draft = { status: 404 } as Draft, save = { status: 200 } as Draft
       return new Response(JSON.stringify(answer.body ?? {}), { status: answer.status });
     }
     if (path === "/cadets") return new Response(JSON.stringify(CADETS));
+    if (path === "/inspections/comments/tidy")
+      return new Response(JSON.stringify({ suggestions: TIDY, model: null, ai_error: null }));
+    if (path === "/inspections/comments/merge")
+      return new Response(JSON.stringify({ changed: 1, sheets: 1 }));
     if (path === "/inspections/comments")
       return new Response(JSON.stringify(PAST_COMMENTS[new URL(url).searchParams.get("uniform") as Uniform]));
     return new Response(JSON.stringify([]));
@@ -236,6 +245,10 @@ describe("inspection sheet: saving to the server", () => {
       if (path === "/assessment-drafts/inspection" && (init?.method ?? "GET") === "GET")
         return new Response("{}", { status: 404 });
       if (path === "/cadets") return new Response(JSON.stringify(CADETS));
+      if (path === "/inspections/comments/tidy")
+        return new Response(JSON.stringify({ suggestions: TIDY, model: null, ai_error: null }));
+      if (path === "/inspections/comments/merge")
+        return new Response(JSON.stringify({ changed: 1, sheets: 1 }));
       if (path === "/inspections/comments")
         return new Response(
           JSON.stringify(PAST_COMMENTS[new URL(url).searchParams.get("uniform") as Uniform])
@@ -392,5 +405,102 @@ describe("inspection sheet: comment quick picks", () => {
         .getAllByRole("button")
         .map((b) => b.textContent)
     ).toEqual(["Scuffed toecaps"]);
+  });
+
+  it("a typo still finds the past fault, and is saved as it", async () => {
+    api();
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    const pop = await openRegion(user, /Zoë Ünal/, "Trousers");
+    await user.type(within(pop).getByRole("textbox"), "creases not sahrp");
+    const picks = within(pop).getByRole("group", { name: "Quick picks" });
+    expect(
+      within(picks)
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+    ).toEqual(["Creases not sharp"]);
+
+    // Typed out in full and added, it's kept in the list's spelling.
+    await user.click(within(pop).getByRole("button", { name: "Add" }));
+    expect(within(pop).getByText("Creases not sharp").closest("li")).not.toBeNull();
+    expect(within(pop).queryByText("creases not sahrp")).toBeNull();
+  });
+
+  it("a different fault that only looks alike is kept as typed", async () => {
+    api();
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    const pop = await openRegion(user, /Zoë Ünal/, "Trousers");
+    await user.type(within(pop).getByRole("textbox"), "Creases not straight");
+    await user.click(within(pop).getByRole("button", { name: "Add" }));
+    expect(within(pop).getByText("Creases not straight").closest("li")).not.toBeNull();
+  });
+
+  it("a typo of tonight's comment counts towards it rather than being a new pick", async () => {
+    api();
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    let pop = await openRegion(user, /Zoë Ünal/, "Shoes");
+    await user.type(within(pop).getByRole("textbox"), "Scuffed toecaps");
+    await user.click(within(pop).getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Submit cadet" }));
+
+    pop = await openRegion(user, /Ben Baker/, "Shoes");
+    await user.type(within(pop).getByRole("textbox"), "Scufed toecaps.");
+    await user.click(within(pop).getByRole("button", { name: "Add" }));
+    expect(within(pop).getByText("Scuffed toecaps").closest("li")).not.toBeNull();
+    // Only Uppers is left to offer: there is one toecaps pick, and Ben has it.
+    expect(
+      within(within(pop).getByRole("group", { name: "Quick picks" }))
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+    ).toEqual(["Uppers"]);
+  });
+});
+
+describe("inspection sheet: tidying the comment list", () => {
+  afterEach(() => {
+    SESSION.data.role = "snco";
+  });
+
+  it("is for staff only: SNCOs mark sheets but don't rewrite saved ones", async () => {
+    api();
+    renderWithQuery(<InspectionPage />);
+    await screen.findByText("Search for a cadet above to start marking.");
+    expect(screen.queryByRole("button", { name: "Tidy up list" })).toBeNull();
+  });
+
+  it("a merge tidies tonight's unsent sheet too", async () => {
+    SESSION.data.role = "staff";
+    api({
+      draft: {
+        status: 200,
+        body: {
+          data: {
+            date: "2026-11-04",
+            uniform: "blues",
+            marks: {
+              101: {
+                score: "",
+                comments: [{ id: "c1", region: "Shoes", type: "fault", text: "upers!" }],
+              },
+            },
+          },
+        },
+      },
+    });
+    renderWithQuery(<InspectionPage />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Tidy up list" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(await within(dialog).findByRole("button", { name: "Merge 1" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await user.click(await screen.findByRole("combobox", { name: /Search cadet/ }));
+    await user.click(await screen.findByRole("option", { name: /Zoë Ünal/ }));
+    await user.click(screen.getByTitle("Shoes"));
+    const pop = await screen.findByRole("dialog");
+    expect(within(pop).getByText("Uppers").closest("li")).not.toBeNull();
+    expect(within(pop).queryByText("upers!")).toBeNull();
   });
 });
