@@ -44,6 +44,8 @@ import { formatDate, todayLocal } from "@/lib/format";
 import { sendOrQueue } from "@/lib/outbox";
 import { DraftSaveStatus } from "@/components/draft-save-status";
 import { mergeInspectionSheets } from "@/lib/inspection-merge";
+import { normaliseComment, pickMatchesTyped, sameComment } from "@/lib/comment-text";
+import { InspectionCommentTidy, type CommentMerge } from "@/components/inspection-comment-tidy";
 
 type Comment = { id: string; region: string; type: "fault" | "positive"; text: string };
 // A comment given before, offered as a one-tap pick (GET /inspections/comments).
@@ -97,18 +99,41 @@ const REGIONS_BY_UNIFORM: Record<Uniform, { id: string; top: number; height: num
 
 const emptyMark = (): Mark => ({ score: "", comments: [] });
 
-const pickKey = (c: Omit<Comment, "id">) => `${c.region}|${c.type}|${c.text.trim().toLowerCase()}`;
+const pickKey = (c: Omit<Comment, "id">) => `${c.region}|${c.type}|${normaliseComment(c.text)}`;
+
+/** The pick a comment is a spelling of (same region and type, and the same
+ * words give or take case, punctuation, order or a typo), if there is one. */
+function samePick(picks: QuickPick[], c: Omit<Comment, "id">): QuickPick | undefined {
+  return picks.find((p) => p.region === c.region && p.type === c.type && sameComment(p.text, c.text));
+}
 
 /** Comments from submitted sheets plus any typed on tonight's sheet, so a new
- * one is a tap away for the next cadet before the sheet is sent. Most used first. */
+ * one is a tap away for the next cadet before the sheet is sent. A typo of a
+ * pick counts towards it rather than becoming a pick of its own, the same rule
+ * the API groups the list by. Most used first. */
 function mergeQuickPicks(past: QuickPick[], tonight: Comment[]): QuickPick[] {
-  const byKey = new Map(past.map((p) => [pickKey(p), { ...p }]));
+  const picks = past.map((p) => ({ ...p }));
   for (const c of tonight) {
-    const hit = byKey.get(pickKey(c));
+    const hit = samePick(picks, c);
     if (hit) hit.count += 1;
-    else byKey.set(pickKey(c), { region: c.region, type: c.type, text: c.text.trim(), count: 1 });
+    else picks.push({ region: c.region, type: c.type, text: c.text.trim(), count: 1 });
   }
-  return [...byKey.values()].sort((a, b) => b.count - a.count);
+  return picks.sort((a, b) => b.count - a.count);
+}
+
+/** Tonight's comments with a tidy-up's merges applied, so the sheet still to
+ * be sent agrees with the saved ones. Same matching as the API's merge. */
+function applyMerges(marks: Record<number, Mark>, merges: CommentMerge[]): Record<number, Mark> {
+  const into = new Map<string, string>();
+  for (const m of merges)
+    for (const t of [m.into, ...m.merge])
+      into.set(pickKey({ region: m.region, type: m.type, text: t }), m.into);
+  return Object.fromEntries(
+    Object.entries(marks).map(([cin, m]) => [
+      cin,
+      { ...m, comments: m.comments.map((c) => ({ ...c, text: into.get(pickKey(c)) ?? c.text })) },
+    ])
+  );
 }
 
 function InspectionFigure({
@@ -182,24 +207,23 @@ function RegionButton({
   const [text, setText] = useState("");
   const [type, setType] = useState<Comment["type"]>("fault");
 
-  // This region's picks for the chosen type, narrowed by what's typed, minus
-  // any this cadet already has.
-  const given = new Set(regionComments.map(pickKey));
-  const typed = text.trim().toLowerCase();
-  const picks = quickPicks
+  // This region's picks for the chosen type, narrowed by what's typed (a typo
+  // still finds its pick), minus any this cadet already has.
+  const regionPicks = quickPicks.filter((p) => p.region === region.id && p.type === type);
+  const picks = regionPicks
     .filter(
       (p) =>
-        p.region === region.id &&
-        p.type === type &&
-        !given.has(pickKey(p)) &&
-        p.text.toLowerCase().includes(typed)
+        !regionComments.some((c) => c.type === p.type && sameComment(c.text, p.text)) &&
+        pickMatchesTyped(p.text, text)
     )
     .slice(0, 8);
 
   function submit() {
     const t = text.trim();
     if (!t) return;
-    onAdd(region.id, type, t);
+    // A typo or re-punctuation of a pick is saved as the pick, so the list
+    // and the cadet's history keep one spelling.
+    onAdd(region.id, type, samePick(regionPicks, { region: region.id, type, text: t })?.text ?? t);
     setText("");
     setType("fault");
     setOpen(false);
@@ -434,6 +458,7 @@ export default function InspectionPage() {
   const figureSrc = UNIFORMS.find((u) => u.id === uniform)?.figure ?? UNIFORMS[0].figure;
   const regions = REGIONS_BY_UNIFORM[uniform];
 
+  const isStaff = session?.role === "staff";
   const { data: pastComments = [], refetch: refetchQuickPicks } = useApiQuery<QuickPick[]>(
     // Only this sheet's order of dress: MTP nights get MTP comments, Blues get Blues.
     ["inspection-comments", uniform],
@@ -636,6 +661,17 @@ export default function InspectionPage() {
               className="w-40"
             />
             <DateShortcuts value={sheet.date} onChange={(d) => setSheet((s) => ({ ...s, date: d }))} />
+            {/* Staff only: merging rewrites saved sheets, which SNCOs can't see. */}
+            {isStaff && (
+              <InspectionCommentTidy
+                uniform={uniform}
+                token={session?.id_token}
+                onMerged={(merges) => {
+                  setSheet((s) => ({ ...s, marks: applyMerges(s.marks, merges) }));
+                  void refetchQuickPicks();
+                }}
+              />
+            )}
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" disabled={Object.keys(sheet.marks).length === 0}>
