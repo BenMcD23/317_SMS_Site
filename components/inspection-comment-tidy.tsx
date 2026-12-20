@@ -36,7 +36,7 @@ const keyOf = (s: Suggestion) => `${s.region}|${s.type}|${s.into}|${s.merge.join
 /**
  * "Tidy up" for the inspection sheet's quick-pick list (staff only). Typos and
  * punctuation are already folded together as comments are typed; this merges
- * them on the saved sheets too, so the cadet histories agree, and on request
+ * them in the list for good (completed sheets are never changed), and on request
  * asks the AI for the same fault in different words ("not bulled" and "shoes
  * need polishing"). Nothing changes until the staff member picks the merges
  * they agree with: the AI's groups are suggestions, never applied unseen.
@@ -97,15 +97,12 @@ export function InspectionCommentTidy({
     if (!merges.length) return;
     setBusy("merge");
     try {
-      const res = await apiRequest<{ changed: number; sheets: number }>(
-        token,
-        `${API_BASE}/inspections/comments/merge`,
-        { method: "POST", body: { uniform, merges } }
-      );
+      const res = await apiRequest<{ saved: number }>(token, `${API_BASE}/inspections/comments/merge`, {
+        method: "POST",
+        body: { uniform, merges },
+      });
       toast.success(
-        res.changed
-          ? `Merged ${res.changed} comment${res.changed === 1 ? "" : "s"} on ${res.sheets} sheet${res.sheets === 1 ? "" : "s"}`
-          : "List tidied"
+        res.saved ? `Tidied ${res.saved} comment${res.saved === 1 ? "" : "s"} in the list` : "List tidied"
       );
       onMerged(merges);
       setOpen(false);
@@ -142,8 +139,8 @@ export function InspectionCommentTidy({
             <ResponsiveDialogTitle>Tidy up the comment list</ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
               {uniform === "mtp" ? "MTP" : "Blues"} comments that are the same fault written differently.
-              Ticked ones become the wording in bold on every saved sheet; tap another spelling to keep that
-              instead.
+              Ticked ones are offered as the wording in bold from now on; sheets already completed keep what
+              was typed. Tap another spelling to keep that instead.
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
