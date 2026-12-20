@@ -51,7 +51,7 @@ import { usePrivateText } from "@/components/private";
 import { EditCommitteeRequestDialog } from "@/components/committee/edit-request-dialog";
 
 const RECEIPT_ACCEPT = "image/png,image/jpeg,application/pdf";
-const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 
 interface BankProfile {
   bank_account_name: string;
@@ -164,7 +164,7 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
     const chosen = Array.from(files);
     for (const f of chosen) {
       if (f.size > MAX_RECEIPT_BYTES) {
-        toast.error(`${f.name}: each receipt must be under 5 MB.`);
+        toast.error(`${f.name}: each receipt must be under 10 MB.`);
         return;
       }
     }

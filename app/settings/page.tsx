@@ -201,8 +201,8 @@ export default function SettingsPage() {
       toast.error("Please upload a PNG or JPEG image.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5 MB.");
       return;
     }
     setSignatureFile(file);
@@ -611,7 +611,7 @@ export default function SettingsPage() {
                     <span className="font-medium">
                       {signatureFile ? signatureFile.name : "Click to upload signature"}
                     </span>
-                    <span className="text-xs">PNG or JPEG · max 2 MB</span>
+                    <span className="text-xs">PNG or JPEG · max 5 MB</span>
                   </div>
                 )}
 

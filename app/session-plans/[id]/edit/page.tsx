@@ -82,7 +82,7 @@ export default function EditSessionPlanPage({ params }: { params: Promise<{ id: 
     const chosen = Array.from(files);
     const tooBig = chosen.find((f) => f.size > MAX_ATTACHMENT_BYTES);
     if (tooBig) {
-      toast.error(`${tooBig.name}: each file must be under 5 MB.`);
+      toast.error(`${tooBig.name}: each file must be under 10 MB.`);
       return;
     }
     setBusy("upload");
@@ -183,7 +183,7 @@ export default function EditSessionPlanPage({ params }: { params: Promise<{ id: 
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Attachments</CardTitle>
           <p className="text-muted-foreground text-sm">
-            A map, a diagram, anything else staff should see. PNG, JPEG, WebP or PDF, up to 5 MB each.
+            A map, a diagram, anything else staff should see. PNG, JPEG, WebP or PDF, up to 10 MB each.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
