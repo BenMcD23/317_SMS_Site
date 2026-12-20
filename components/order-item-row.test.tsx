@@ -3,7 +3,13 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { ItemCount, OrderItemList, OrderItemRow, type ItemAction } from "@/components/order-item-row";
+import {
+  ItemCount,
+  itemNames,
+  OrderItemList,
+  OrderItemRow,
+  type ItemAction,
+} from "@/components/order-item-row";
 
 type Props = React.ComponentProps<typeof OrderItemRow>;
 const BASE: Props = {
@@ -262,5 +268,22 @@ describe("ItemCount", () => {
   it("is one badge, so an order's header stays on a phone's width", () => {
     const { container } = render(<ItemCount items={items(1, 1)} completed={false} />);
     expect(container.childElementCount).toBe(1);
+  });
+});
+
+describe("itemNames", () => {
+  it("names what's in an order so it can be read without opening it", () => {
+    expect(itemNames([{ itemType: "Beret" }, { itemType: "Jumper" }, { itemType: "Belt" }])).toBe(
+      "Beret, Jumper and Belt"
+    );
+  });
+
+  it("names a type ordered twice (two sizes) once", () => {
+    expect(itemNames([{ itemType: "Slacks" }, { itemType: "Slacks" }])).toBe("Slacks");
+  });
+
+  it("is empty for an order with no items, rather than a stray 'and'", () => {
+    expect(itemNames([])).toBe("");
+    expect(itemNames([{ itemType: "  " }])).toBe("");
   });
 });

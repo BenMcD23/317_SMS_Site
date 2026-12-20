@@ -129,6 +129,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("an order's header", () => {
+  it("says what's in a closed order, so stores staff needn't open each one", async () => {
+    stubApi();
+    await renderPage();
+    expect(within(card("Alex Smith")).getByText("Beret, Tie and Belt")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expand order for Alex Smith" })).toBeInTheDocument();
+  });
+});
+
 describe("acting on an item doesn't reload the page", () => {
   it("Ready to collect, from the item's menu, updates it in place from the API's answer", async () => {
     const fetch = stubApi({

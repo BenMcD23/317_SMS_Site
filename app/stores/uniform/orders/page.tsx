@@ -50,6 +50,7 @@ import { SizingDetailsDisplay } from "./components/sizing-details";
 import { TieLengthDialog } from "./components/tie-length-dialog";
 import {
   ItemCount,
+  itemNames,
   OrderItemList,
   OrderItemRow,
   type ItemAction,
@@ -728,7 +729,17 @@ export default function OrdersPage() {
                       )}
                     </>
                   }
-                  meta={activeTab !== "kitting" ? formatTimestamp(order.timestamp) : undefined}
+                  meta={
+                    <>
+                      <span className="text-foreground/80">{itemNames(order.items)}</span>
+                      {activeTab !== "kitting" && (
+                        <>
+                          {" · "}
+                          <span className="whitespace-nowrap">{formatTimestamp(order.timestamp)}</span>
+                        </>
+                      )}
+                    </>
+                  }
                   aside={
                     <>
                       <PreviousSizesPopover

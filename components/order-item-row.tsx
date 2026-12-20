@@ -339,6 +339,17 @@ export function OrderItemList({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * What's in an order, for its header: "Beret, Jumper and Belt". Stores staff
+ * see what they're handing out before opening each order, as cadets do on
+ * the portal. A type ordered twice (two sizes) is named once.
+ */
+export function itemNames(items: { itemType: string }[]): string {
+  const names = [...new Set(items.map((i) => i.itemType.trim()).filter(Boolean))];
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
  * An order's item count for its header, which becomes its hand-out progress
  * once something has been given: "3 items", then "1 of 3 given", then "All
  * given" when it's ready to complete. One badge, so the header stays on a
