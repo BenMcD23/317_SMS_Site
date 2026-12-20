@@ -35,7 +35,7 @@ type Answer = { status?: number; body: unknown } | "offline";
 function api({
   rules = { body: { suggestions: [TYPO], model: null, ai_error: null } } as Answer,
   ai = { body: { suggestions: [SAME_MEANING, TYPO], model: "m", ai_error: null } } as Answer,
-  merge = { body: { changed: 4, sheets: 2 } } as Answer,
+  merge = { body: { saved: 4 } } as Answer,
 } = {}) {
   const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url, init) => {
     const path = new URL(url).pathname;
@@ -95,7 +95,7 @@ describe("tidying the inspection comment list", () => {
     const merge = { region: "Shoes", type: "fault", into: "Not bulled", merge: SAME_MEANING.merge };
     await waitFor(() => expect(onMerged).toHaveBeenCalledWith([merge]));
     expect(sent(fetch, "/inspections/comments/merge")).toEqual([{ uniform: "blues", merges: [merge] }]);
-    expect(toast.success).toHaveBeenCalledWith("Merged 4 comments on 2 sheets");
+    expect(toast.success).toHaveBeenCalledWith("Tidied 4 comments in the list");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
