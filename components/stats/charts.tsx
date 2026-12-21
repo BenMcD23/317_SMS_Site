@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import { Badge } from "@317/ui-common/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@317/ui-common/components/ui/card";
 import type { BadgeHistoryPoint } from "@/lib/badge-history";
@@ -185,9 +185,9 @@ export function StrengthChart({
           Strength over time{flights.length === 1 && ` · ${flightLabel(flights[0])}`}
         </CardTitle>
         <CardAction>
-          <CsvButton
-            filename="strength-over-time.csv"
-            label="Download strength as CSV"
+          <StatDownloads
+            name="strength-over-time"
+            what="strength"
             rows={() =>
               data.map((p) => ({
                 date: String(p.date).slice(0, 10),
@@ -261,14 +261,14 @@ function CountBarChart({
   data,
   fill,
   barSize,
-  csvName,
+  fileName,
   onBarClick,
 }: {
   title: string;
   data: { name: string; count: number; full?: string }[];
   fill: string;
   barSize: number;
-  csvName: string;
+  fileName: string;
   onBarClick?: (full: string) => void;
 }) {
   return (
@@ -276,9 +276,9 @@ function CountBarChart({
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
         <CardAction>
-          <CsvButton
-            filename={csvName}
-            label={`Download ${title.toLowerCase()} as CSV`}
+          <StatDownloads
+            name={fileName}
+            what={title.toLowerCase()}
             rows={() => data.map((d) => ({ [title]: d.full ?? d.name, cadets: d.count }))}
           />
         </CardAction>
@@ -322,13 +322,7 @@ export function AgeChart({ byAge }: { byAge: Record<string, number> }) {
     .sort(([a], [b]) => Number(a) - Number(b))
     .map(([name, count]) => ({ name, count }));
   return (
-    <CountBarChart
-      title="Age distribution"
-      data={data}
-      fill="var(--chart-1)"
-      barSize={22}
-      csvName="ages.csv"
-    />
+    <CountBarChart title="Age distribution" data={data} fill="var(--chart-1)" barSize={22} fileName="ages" />
   );
 }
 
@@ -353,7 +347,7 @@ export function ServiceChart({ service, onDrill }: { service: Record<string, num
       data={data}
       fill="var(--chart-3)"
       barSize={30}
-      csvName="time-at-317.csv"
+      fileName="time-at-317"
       onBarClick={
         onDrill ? (band) => onDrill({ service: band }, `At 317 for ${band.toLowerCase()}`) : undefined
       }
@@ -393,7 +387,7 @@ export function ClassificationChart({
       data={data}
       fill="var(--chart-2)"
       barSize={36}
-      csvName="classifications.csv"
+      fileName="classifications"
       onBarClick={onDrill ? (full) => onDrill({ classification: full }, full) : undefined}
     />
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { type DrillDown } from "@/components/stats/charts";
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import {
   Card,
   CardAction,
@@ -71,9 +71,9 @@ export function BlueFlyingCard({ progress, onDrill }: { progress: TrainingProgre
           ground school, Blue PTT, then a flight in a Tutor or Viking.
         </CardDescription>
         <CardAction>
-          <CsvButton
-            filename="blue-flying.csv"
-            label="Download Blue Flying as CSV"
+          <StatDownloads
+            name="blue-flying"
+            what="Blue Flying"
             rows={() => BLUE_FLYING_STATES.map((s) => ({ stage: s.label, cadets: counts[s.key] ?? 0 }))}
           />
         </CardAction>
@@ -129,9 +129,9 @@ export function ClassificationExamsCard({
           How many of the cadets who still need each exam have passed it. Click a bar for who hasn&apos;t.
         </CardDescription>
         <CardAction>
-          <CsvButton
-            filename="classification-exams.csv"
-            label="Download classification exams as CSV"
+          <StatDownloads
+            name="classification-exams"
+            what="classification exams"
             rows={() =>
               progress.exams.map((e) => ({
                 exam: e.name,

@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 
-import { downloadCsv, filenameFromDisposition, saveResponseAsFile, toCsv } from "@/lib/download";
+import { downloadCsv, downloadPng, filenameFromDisposition, saveResponseAsFile, toCsv } from "@/lib/download";
+
+// jsdom can't draw, so the renderer is the edge we stub.
+const domToBlob = vi.hoisted(() => vi.fn());
+vi.mock("modern-screenshot", () => ({ domToBlob }));
 
 describe("filenameFromDisposition", () => {
   it.each([
@@ -89,5 +93,86 @@ describe("downloadCsv", () => {
     const bytes = new Uint8Array(await blob!.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(new TextDecoder().decode(bytes.slice(3))).toBe("name\r\nZoë");
+  });
+});
+
+describe("downloadPng", () => {
+  const sized = (el: HTMLElement, width: number, height: number, scrollHeight = height) => {
+    const sizes = { offsetWidth: width, offsetHeight: height, clientHeight: height, scrollHeight };
+    for (const [key, value] of Object.entries(sizes)) Object.defineProperty(el, key, { value });
+    return el;
+  };
+  const stubSave = () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    return vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  };
+  const card = () => {
+    const el = document.createElement("div");
+    el.style.backgroundColor = "rgb(255, 255, 255)";
+    return el;
+  };
+
+  it("saves the picture under the given name, at twice the size on the card's own colour", async () => {
+    domToBlob.mockResolvedValue(new Blob(["png"], { type: "image/png" }));
+    const click = stubSave();
+    await downloadPng("ages.png", sized(card(), 400, 300));
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("ages.png");
+    expect(domToBlob.mock.lastCall![1]).toMatchObject({
+      width: 400,
+      height: 300,
+      scale: 2,
+      backgroundColor: "rgb(255, 255, 255)",
+    });
+  });
+
+  it("draws a scrolling list at its full length", async () => {
+    domToBlob.mockResolvedValue(new Blob(["png"]));
+    stubSave();
+    await downloadPng("list.png", sized(card(), 400, 300, 1800));
+    expect(domToBlob.mock.lastCall![1]).toMatchObject({ height: 1800, style: { maxHeight: "none" } });
+  });
+
+  it("gives a section with no colour of its own the page's and a margin", async () => {
+    document.body.style.backgroundColor = "rgb(1, 2, 3)";
+    domToBlob.mockResolvedValue(new Blob(["png"]));
+    stubSave();
+    await downloadPng("s.png", sized(document.createElement("section"), 400, 300));
+    expect(domToBlob.mock.lastCall![1]).toMatchObject({
+      width: 448,
+      height: 348,
+      backgroundColor: "rgb(1, 2, 3)",
+    });
+  });
+
+  it("shrinks a huge section to what an iPhone can draw", async () => {
+    domToBlob.mockResolvedValue(new Blob(["png"]));
+    stubSave();
+    await downloadPng("big.png", sized(card(), 1000, 10_000));
+    const { width, height, scale } = domToBlob.mock.lastCall![1];
+    expect(width * height * scale * scale).toBeLessThanOrEqual(16_000_001);
+  });
+
+  it("leaves out buttons and a dialog's close, and keeps everything else", async () => {
+    domToBlob.mockResolvedValue(new Blob(["png"]));
+    stubSave();
+    await downloadPng("x.png", sized(card(), 10, 10));
+    const { filter } = domToBlob.mock.lastCall![1];
+    const el = (html: string) => {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      return box.firstChild!;
+    };
+    expect(filter(el('<div class="no-print"></div>'))).toBe(false);
+    expect(filter(el('<button data-slot="dialog-close"></button>'))).toBe(false);
+    expect(filter(el("<p>Strength</p>"))).toBe(true);
+    expect(filter(el("text"))).toBe(true);
+  });
+
+  it("fails rather than saving nothing when the browser gives no image", async () => {
+    domToBlob.mockResolvedValue(null);
+    const click = stubSave();
+    await expect(downloadPng("x.png", sized(card(), 10, 10))).rejects.toThrow();
+    expect(click).not.toHaveBeenCalled();
   });
 });

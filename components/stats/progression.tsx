@@ -1,7 +1,7 @@
 "use client";
 
 import { type DrillDown } from "@/components/stats/charts";
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import {
   Card,
   CardAction,
@@ -53,9 +53,9 @@ export function ClassificationFunnel({
           median time it took them
         </CardDescription>
         <CardAction>
-          <CsvButton
-            filename="classification-funnel.csv"
-            label="Download the funnel as CSV"
+          <StatDownloads
+            name="classification-funnel"
+            what="the funnel"
             rows={() =>
               steps.map((s, i) => ({
                 step: s.name,
@@ -137,9 +137,9 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
           since per-cadet tracking began, so earlier intakes are left out
         </CardDescription>
         <CardAction>
-          <CsvButton
-            filename="intake-retention.csv"
-            label="Download retention as CSV"
+          <StatDownloads
+            name="intake-retention"
+            what="retention"
             rows={() =>
               rows.map((r) => ({
                 intake: r.label,

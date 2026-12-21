@@ -809,6 +809,19 @@ describe("CSV downloads", () => {
   });
 });
 
+describe("PNG downloads", () => {
+  it("every statistic with a CSV also has a PNG", async () => {
+    stubApi();
+    await renderStats();
+    const named = (format: string) =>
+      screen
+        .getAllByRole("button", { name: new RegExp(`^Download .* as ${format}$`) })
+        .map((b) => b.getAttribute("aria-label")!.replace(` as ${format}`, ""));
+    expect(named("CSV").length).toBeGreaterThan(5);
+    expect(named("PNG")).toEqual(named("CSV"));
+  });
+});
+
 describe("training progress", () => {
   const progress = {
     total: 10,

@@ -64,3 +64,45 @@ export function toCsv(rows: Record<string, unknown>[]): string {
 export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
   saveBlob(new Blob(["\uFEFF" + toCsv(rows)], { type: "text/csv;charset=utf-8" }), filename);
 }
+
+/** Safari on iPhone gives back a blank canvas above about 16.7 million pixels. */
+const MAX_PNG_PIXELS = 16_000_000;
+
+/**
+ * Save part of the page as a .png, looking as it does on screen (theme,
+ * filters and all) but without its buttons: anything `no-print` is left out,
+ * as is a dialog's close button. A dialog that scrolls is drawn at full length.
+ */
+export async function downloadPng(filename: string, node: HTMLElement) {
+  // Loaded on the first click, so pages don't carry it for people who never do.
+  const { domToBlob } = await import("modern-screenshot");
+  // A card has its own colour, which also fills behind its rounded corners. A
+  // section has none and runs edge to edge, so it gets the page's and a margin.
+  const own = getComputedStyle(node).backgroundColor;
+  const bare = !own || own === "transparent" || own === "rgba(0, 0, 0, 0)";
+  const margin = bare ? 24 : 0;
+  const width = node.offsetWidth + 2 * margin;
+  const height = node.scrollHeight + node.offsetHeight - node.clientHeight + 2 * margin;
+  const blob = await domToBlob(node, {
+    type: "image/png",
+    width,
+    height,
+    // Twice the size so it stays sharp on a slide, less for a very long section.
+    scale: Math.min(2, Math.sqrt(MAX_PNG_PIXELS / Math.max(1, width * height))),
+    backgroundColor: bare ? getComputedStyle(document.body).backgroundColor : own,
+    style: {
+      maxWidth: "none",
+      maxHeight: "none",
+      overflow: "visible",
+      // Dialogs are centred on the screen with these, which would push them out of the picture.
+      position: "static",
+      transform: "none",
+      translate: "none",
+      ...(bare ? { padding: `${margin}px`, boxSizing: "border-box" } : {}),
+    },
+    filter: (el) =>
+      !(el instanceof Element && (el.matches(".no-print") || el.matches('[data-slot="dialog-close"]'))),
+  });
+  if (!blob) throw new Error("The browser returned no image");
+  saveBlob(blob, filename);
+}
