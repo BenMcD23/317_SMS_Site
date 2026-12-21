@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import {
   Dialog,
   DialogContent,
@@ -51,9 +51,9 @@ export function CadetDrilldown({
           <div className="flex items-center justify-between gap-3 pr-6">
             <DialogTitle>{drill?.title}</DialogTitle>
             {cadets.length > 0 && (
-              <CsvButton
-                filename={`${(drill?.title ?? "cadets").replace(/[^\w-]+/g, "-").toLowerCase()}.csv`}
-                label="Download this list as CSV"
+              <StatDownloads
+                name={(drill?.title ?? "cadets").replace(/[^\w-]+/g, "-").toLowerCase()}
+                what="this list"
                 rows={() =>
                   cadets.map((c) => ({
                     name: c.name,

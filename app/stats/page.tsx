@@ -19,7 +19,7 @@ import {
   StrengthChart,
   TargetsSection,
 } from "@/components/charts/lazy";
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import { SquadronKpis } from "@/components/stats/kpis";
 import { ClassificationFunnel, IntakeRetention } from "@/components/stats/progression";
 import { ExpiringQuals, RecentAwards } from "@/components/stats/qual-lists";
@@ -371,9 +371,9 @@ function Stats() {
                 <CardHeader>
                   <CardTitle className="text-base">Badges at a glance</CardTitle>
                   <CardAction>
-                    <CsvButton
-                      filename="badges-at-a-glance.csv"
-                      label="Download badges at a glance as CSV"
+                    <StatDownloads
+                      name="badges-at-a-glance"
+                      what="badges at a glance"
                       rows={() =>
                         order.map((k) => ({
                           badge: badgeLabel(k),
@@ -397,9 +397,9 @@ function Stats() {
                   <CardHeader>
                     <CardTitle className="text-base">Badges gained</CardTitle>
                     <CardAction>
-                      <CsvButton
-                        filename="badges-gained.csv"
-                        label="Download badges gained as CSV"
+                      <StatDownloads
+                        name="badges-gained"
+                        what="badges gained"
                         rows={() =>
                           awards.map((a) => ({
                             date: a.date,
@@ -420,9 +420,9 @@ function Stats() {
                   <CardHeader>
                     <CardTitle className="text-base">Expiring in the next 3 months</CardTitle>
                     <CardAction>
-                      <CsvButton
-                        filename="expiring-qualifications.csv"
-                        label="Download expiring qualifications as CSV"
+                      <StatDownloads
+                        name="expiring-qualifications"
+                        what="expiring qualifications"
                         rows={() =>
                           expiring.map((q) => ({
                             name: q.name,
@@ -452,9 +452,9 @@ function Stats() {
                 }
                 actions={
                   <div className="flex items-center gap-1">
-                    <CsvButton
-                      filename="badge-progression.csv"
-                      label="Download badge progression as CSV"
+                    <StatDownloads
+                      name="badge-progression"
+                      what="badge progression"
                       // Long format, one row per date, badge and level: easy to pivot.
                       rows={() =>
                         badgeHistory.flatMap((p) =>
@@ -474,7 +474,7 @@ function Stats() {
                       type="single"
                       variant="outline"
                       aria-label="Sort badges"
-                      className="w-fit flex-wrap"
+                      className="no-print w-fit flex-wrap"
                       value={sort}
                       onValueChange={(v) => v && set({ sort: v === "catalogue" ? null : v })}
                     >

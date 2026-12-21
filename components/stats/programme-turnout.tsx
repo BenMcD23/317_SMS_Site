@@ -18,7 +18,7 @@ import { CalendarRange } from "lucide-react";
 import { EmptyState } from "@317/ui-common/components/empty-state";
 import { ErrorAlert } from "@317/ui-common/components/error-alert";
 import { SectionHeading } from "@317/ui-common/components/section-heading";
-import { CsvButton } from "@/components/stats/csv-button";
+import { StatDownloads } from "@/components/stats/stat-downloads";
 import {
   Card,
   CardAction,
@@ -103,9 +103,9 @@ function ProgrammeCharts({ stats }: { stats: ProgrammeStats }) {
               Lowest first. The line is turnout across every night ({pct(overall)}).
             </CardDescription>
             <CardAction>
-              <CsvButton
-                filename="turnout-by-kind-of-night.csv"
-                label="Download turnout by kind of night as CSV"
+              <StatDownloads
+                name="turnout-by-kind-of-night"
+                what="turnout by kind of night"
                 rows={() =>
                   kinds.map((k) => ({
                     kind: k.label,
@@ -168,9 +168,9 @@ function ProgrammeCharts({ stats }: { stats: ProgrammeStats }) {
             <CardTitle className="text-base">Night by night</CardTitle>
             <CardDescription>Turnout each parade night; hover or tap a point for what ran.</CardDescription>
             <CardAction>
-              <CsvButton
-                filename="turnout-by-night.csv"
-                label="Download turnout by night as CSV"
+              <StatDownloads
+                name="turnout-by-night"
+                what="turnout by night"
                 rows={() =>
                   stats.nights.map((n) => ({
                     date: n.date,

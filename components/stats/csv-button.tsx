@@ -23,7 +23,7 @@ export function CsvButton({
     <Button
       variant="ghost"
       size="icon"
-      className="no-print text-muted-foreground size-7"
+      className="no-print text-muted-foreground size-8"
       aria-label={label}
       title={label}
       onClick={() => downloadCsv(filename, rows())}
