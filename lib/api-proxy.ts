@@ -92,7 +92,7 @@ export async function proxyToApiRaw(path: string): Promise<NextResponse> {
     return NextResponse.json(data ?? { error: res.statusText }, { status: res.status });
   }
   const headers = new Headers();
-  for (const name of ["Content-Type", "Content-Disposition"]) {
+  for (const name of ["Content-Type", "Content-Disposition", "Cache-Control"]) {
     const value = res.headers.get(name);
     if (value) headers.set(name, value);
   }

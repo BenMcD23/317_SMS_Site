@@ -92,12 +92,13 @@ describe("proxyToApi", () => {
 });
 
 describe("proxyToApiRaw", () => {
-  it("streams the file through with only its type and filename headers", async () => {
+  it("streams the file through with only its type, filename and caching headers", async () => {
     backend(
       new Response("%PDF-1.4", {
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `attachment; filename="Plan.pdf"; filename*=UTF-8''Plan.pdf`,
+          "Cache-Control": "private, max-age=86400",
           "Set-Cookie": "leak=1",
         },
       })
@@ -107,6 +108,7 @@ describe("proxyToApiRaw", () => {
     expect(await res.text()).toBe("%PDF-1.4");
     expect(res.headers.get("content-type")).toBe("application/pdf");
     expect(res.headers.get("content-disposition")).toContain("filename*=");
+    expect(res.headers.get("cache-control")).toBe("private, max-age=86400");
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 

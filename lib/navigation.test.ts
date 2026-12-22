@@ -125,7 +125,13 @@ describe("visibleSections", () => {
   it("puts the OC dashboard and leaving process together under an OC group", () => {
     const groups = visibleSections("staff", "oc@317atc.co.uk", true).flatMap((s) => s.items.filter(isGroup));
     const oc = groups.find((g) => g.label === "OC");
-    expect(oc?.links.map((l) => l.href)).toEqual(["/oc", "/oc/custom", "/oc/leaving", "/staff/overview"]);
+    expect(oc?.links.map((l) => l.href)).toEqual([
+      "/oc",
+      "/oc/custom",
+      "/oc/nco-chart",
+      "/oc/leaving",
+      "/staff/overview",
+    ]);
     // Nobody else gets an empty OC group.
     const others = visibleSections("staff", "other@317atc.co.uk").flatMap((s) => s.items.filter(isGroup));
     expect(others.some((g) => g.label === "OC")).toBe(false);

@@ -36,6 +36,7 @@ import {
   SquareUser,
   Newspaper,
   Orbit,
+  Network,
   Package,
   Plane,
   Radio,
@@ -158,6 +159,14 @@ export const NAV_SECTIONS: NavSection[] = [
             icon: LayoutGrid,
             ocOnly: true,
             keywords: ["grafana", "panels", "query", "charts", "build your own"],
+          },
+          {
+            // Shorter than the page's own title, which the sidebar cuts off.
+            label: "NCO Org Chart",
+            href: "/oc/nco-chart",
+            icon: Network,
+            ocOnly: true,
+            keywords: ["organisation chart", "structure", "flights", "corporal", "sergeant", "photos"],
           },
           {
             label: "Leaving Process",

@@ -192,6 +192,14 @@
   @page {
     margin: 1.5cm;
   }
+
+  /* The NCO organisation chart has to fit one sheet: its page works out
+     --print-zoom as it prints. Its rank tabs are white on navy, so they need
+     their colour even with the browser's "background graphics" off. */
+  .nco-chart {
+    print-color-adjust: exact;
+    zoom: var(--print-zoom, 1);
+  }
 }
 
 /* Shown only when printing (see .print-only above). */
