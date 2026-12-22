@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useState, type Ref } from "react";
-import { Award, Pencil, Star } from "lucide-react";
+import { Pencil } from "lucide-react";
 
-import { RankInsignia } from "@/components/oc/rank-insignia";
+import { ClassificationBadge, RankBadge } from "@/components/oc/insignia";
 import { cadetInitials } from "@/lib/cadet-format";
 import { chartColumns, chartPhotoUrl, type ChartNco, type NcoChartData } from "@/lib/nco-chart";
 import { cn } from "@317/ui-common/lib/utils";
-
-const UNIT = "317 (Failsworth & Newton Heath)";
 
 /**
  * The NCO organisation chart: flights side by side, each running down from its
@@ -43,8 +41,8 @@ export function NcoChart({
             {column.ranks.map(({ rank, ncos }, i) => (
               <div key={rank} className="flex w-full flex-col items-center">
                 {i > 0 && <span aria-hidden className="bg-border h-5 w-px" />}
-                <h3 className="bg-primary text-primary-foreground mb-2 flex h-8 items-center gap-2 rounded-md px-3 text-xs font-semibold uppercase">
-                  <RankInsignia rank={rank} />
+                <h3 className="bg-primary text-primary-foreground mb-2 flex h-8 items-center gap-2 rounded-md pr-3 pl-1 text-xs font-semibold uppercase">
+                  <RankBadge rank={rank} className="size-6" />
                   {rank}
                 </h3>
                 <ul className="flex flex-wrap justify-center gap-2">
@@ -66,20 +64,16 @@ export function NcoChart({
 function NcoCard({ nco, onEdit }: { nco: ChartNco; onEdit?: (nco: ChartNco) => void }) {
   const name = `${nco.last_name}, ${nco.first_name} (${nco.rank})`;
   const classification = nco.classification || "Junior Cadet";
-  const ClassificationIcon = classification === "Master Air Cadet" ? Award : Star;
   const body = (
     <>
-      <span className="bg-primary text-primary-foreground absolute top-1.5 left-1.5 z-10 flex min-h-6 w-6 items-center justify-center rounded-sm py-1">
-        <RankInsignia rank={nco.rank} className="scale-90" />
-      </span>
+      <RankBadge rank={nco.rank} className="absolute top-1.5 left-1.5 z-10 size-7" />
       {onEdit && (
         <Pencil aria-hidden className="no-print text-muted-foreground absolute top-2 right-1.5 size-3" />
       )}
       <NcoPhoto nco={nco} key={nco.photo?.version} />
       <span className="text-xs leading-tight font-semibold wrap-anywhere">{name}</span>
-      <span className="text-muted-foreground text-[11px] leading-tight">{UNIT}</span>
-      <span className="mt-auto flex items-center gap-1 text-[11px] leading-tight font-medium">
-        <ClassificationIcon aria-hidden className="text-primary size-3.5 shrink-0" />
+      <span className="mt-auto flex items-center gap-1.5 text-left text-[11px] leading-tight font-medium">
+        <ClassificationBadge classification={classification} className="size-6" />
         {classification}
       </span>
     </>
