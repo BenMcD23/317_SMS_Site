@@ -19,7 +19,7 @@ import { Label } from "@317/ui-common/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@317/ui-common/components/ui/card";
 import { Skeleton } from "@317/ui-common/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ShieldAlert, GraduationCap, Check, LayoutList, Printer, RotateCcw } from "lucide-react";
+import { ShieldAlert, GraduationCap, Check, LayoutList, Network, Printer, RotateCcw } from "lucide-react";
 import {
   type CommitteeRequestSummary,
   type CommitteeRequestStatus,
@@ -666,6 +666,12 @@ export default function OcDashboardPage() {
               </>
             ) : (
               <>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/oc/nco-chart">
+                    <Network />
+                    NCO chart
+                  </Link>
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"

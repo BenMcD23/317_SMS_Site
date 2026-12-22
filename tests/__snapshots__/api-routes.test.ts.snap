@@ -5,6 +5,7 @@ exports[`app/api route handlers > matches the pinned list of backend routes 1`] 
   "GET /api/attendance/nights -> /attendance/nights",
   "GET /api/attendance/nights/[date] -> /attendance/nights/:date",
   "GET /api/cadets/[cin]/attendance -> /cadets/:cin/attendance",
+  "GET /api/oc/nco-chart/[cin]/photo -> RAW /oc/nco-chart/:cin/photo",
   "GET /api/parade-reports -> /parade-reports",
   "POST /api/parade-reports -> /parade-reports",
   "GET /api/parade-reports/[date] -> /parade-reports/:date",
