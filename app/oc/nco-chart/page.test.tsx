@@ -123,7 +123,13 @@ describe("NCO organisation chart", () => {
     expect(a.getByRole("heading", { name: "FS" })).toBeInTheDocument();
     const card = a.getByRole("link", { name: /Able, Fay \(FS\).*Master Air Cadet/ });
     expect(card).toHaveAttribute("href", "/cadets/2");
-    expect(card.querySelector("img")).toHaveAttribute("src", "/api/oc/nco-chart/2/photo?v=v1");
+    const pictures = [...card.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+    expect(pictures).toEqual([
+      "/insignia/fs.png",
+      "/api/oc/nco-chart/2/photo?v=v1",
+      "/insignia/master-air-cadet.png",
+    ]);
+    expect(card).not.toHaveTextContent("317");
     const nco = within(screen.getByRole("region", { name: "NCO" }));
     expect(nco.getByRole("link", { name: /Top, Cy \(CWO\)/ })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "C Flight" })).getByText("No NCOs")).toBeInTheDocument();
@@ -134,7 +140,9 @@ describe("NCO organisation chart", () => {
     renderPage();
     expect(await screen.findByText("BK")).toBeInTheDocument();
     expect(screen.queryByText("FA")).not.toBeInTheDocument();
-    fireEvent.error(screen.getByRole("link", { name: /Able, Fay/ }).querySelector("img")!);
+    fireEvent.error(
+      screen.getByRole("link", { name: /Able, Fay/ }).querySelector('img[src^="/api/oc/nco-chart/"]')!
+    );
     expect(screen.getByText("FA")).toBeInTheDocument();
   });
 
