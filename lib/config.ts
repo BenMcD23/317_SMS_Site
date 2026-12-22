@@ -20,7 +20,7 @@ export const devSignInBuild = () =>
 export const OWNER_EMAIL = "ci.mcdonald@317atc.co.uk";
 
 /** Officer Commanding — gates the OC dashboard and the sidebar's OC-only links.
- * The API's OC_EMAIL is the only list: auth.ts asks GET /oc/me at sign-in and on
+ * The API's OC_EMAIL is the only list: auth.ts asks GET /access/me at sign-in and on
  * each token renewal. A cosmetic gate only; the API's require_oc enforces it. */
 export function isOc(session?: { is_oc?: boolean } | null): boolean {
   return !!session?.is_oc;

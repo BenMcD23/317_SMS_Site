@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { LogOut, Menu, Pin, Search, Settings } from "lucide-react";
 
 import {
@@ -15,6 +15,7 @@ import {
 import { Button } from "@317/ui-common/components/ui/button";
 import { Input } from "@317/ui-common/components/ui/input";
 import { Label } from "@317/ui-common/components/ui/label";
+import { useSignOut } from "@/components/layout/use-sign-out";
 import { pinLabel, searchPages, type PageLink } from "@/lib/mobile-pins";
 import { useQuickPages } from "@/lib/quick-pages";
 import { cn } from "@317/ui-common/lib/utils";
@@ -36,6 +37,7 @@ export function MobileTabBar() {
   // app shell records recent pages.
   const { pages, pins, recent, here, togglePin } = useQuickPages();
   const [open, setOpen] = useState(false);
+  const { requestSignOut, signOutDialog } = useSignOut();
   const byHref = new Map(pages.map((p) => [p.href, p]));
   const strip = useRef<HTMLUListElement>(null);
   const crowded = pins.length > 4;
@@ -104,7 +106,9 @@ export function MobileTabBar() {
         pins={pins}
         recent={recent.filter((h) => h !== here?.href)}
         onTogglePin={togglePin}
+        onSignOut={requestSignOut}
       />
+      {signOutDialog}
     </>
   );
 }
@@ -158,6 +162,7 @@ function QuickMenu({
   pins,
   recent,
   onTogglePin,
+  onSignOut,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -165,6 +170,7 @@ function QuickMenu({
   pins: string[];
   recent: string[];
   onTogglePin: (href: string) => void;
+  onSignOut: () => void;
 }) {
   const [query, setQuery] = useState("");
   const byHref = new Map(pages.map((p) => [p.href, p]));
@@ -260,7 +266,11 @@ function QuickMenu({
                 </Link>
                 <button
                   type="button"
-                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  onClick={() => {
+                    // Close first, so the confirm isn't stacked on this sheet.
+                    close();
+                    onSignOut();
+                  }}
                   className="text-destructive hover:bg-muted/50 flex min-h-12 items-center gap-3 rounded-md px-2 text-left text-sm font-medium"
                 >
                   <LogOut className="size-5" aria-hidden />

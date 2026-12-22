@@ -8,17 +8,29 @@ const authorized = authConfig.callbacks!.authorized as unknown as Authorized;
 
 function visit(path: string, auth: unknown) {
   const out = authorized({ auth, request: { nextUrl: new URL(`https://sms.test${path}`) } });
-  return out instanceof Response ? `redirect:${new URL(out.headers.get("location")!).pathname}` : out;
+  if (!(out instanceof Response)) return out;
+  const to = new URL(out.headers.get("location")!);
+  return `redirect:${to.pathname}${to.search}`;
 }
 
 const user = (role?: string) => ({ user: { email: "x@317atc.co.uk" }, role });
 
 describe("middleware authorized()", () => {
   it("sends signed-out visitors to /login, and signed-in ones away from it", () => {
-    expect(visit("/cadets", null)).toBe("redirect:/login");
+    expect(visit("/cadets", null)).toBe("redirect:/login?callbackUrl=%2Fcadets");
     expect(visit("/", {})).toBe("redirect:/login");
     expect(visit("/login", null)).toBe(true);
     expect(visit("/login", user("staff"))).toBe("redirect:/");
+  });
+
+  it("remembers the page a signed-out visitor wanted, query and all", () => {
+    expect(visit("/stats?range=1y&flight=A", null)).toBe(
+      "redirect:/login?callbackUrl=%2Fstats%3Frange%3D1y%26flight%3DA"
+    );
+    // Signing in goes to the dashboard anyway, and nobody wants to come back
+    // to "Not authorised".
+    expect(visit("/", null)).toBe("redirect:/login");
+    expect(visit("/unauthorized", null)).toBe("redirect:/login");
   });
 
   it("sends a signed-in user with no role to /unauthorized, and lets them see it", () => {
@@ -27,14 +39,14 @@ describe("middleware authorized()", () => {
   });
 
   it.each([
-    ["signed out", null, "redirect:/login"],
+    ["signed out", null, "redirect:/login?callbackUrl=%2Fstats"],
     ["no role", user(), "redirect:/unauthorized"],
     ["nco", user("nco"), true],
     ["snco", user("snco"), true],
     ["staff", user("staff"), true],
   ])("the stats page for %s", (_who, auth, expected) => {
     expect(visit("/stats", auth)).toBe(expected);
-    expect(visit("/stats?range=1y&flight=A", auth)).toBe(expected);
+    if (auth) expect(visit("/stats?range=1y&flight=A", auth)).toBe(expected);
   });
 
   it("applies the shared access rules", () => {

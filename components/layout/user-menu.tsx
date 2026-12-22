@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@317/ui-common/components/ui/avatar";
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@317/ui-common/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@317/ui-common/components/ui/sidebar";
+import { useSignOut } from "@/components/layout/use-sign-out";
 import { Private } from "@/components/private";
 
 function initials(name: string | null | undefined): string {
@@ -35,6 +36,7 @@ const ROLE_LABELS: Record<string, string> = { staff: "Staff", snco: "SNCO", nco:
 export function UserMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { data: session } = useSession();
   const user = session?.user;
+  const { requestSignOut, signOutDialog } = useSignOut();
 
   return (
     <SidebarMenu>
@@ -75,13 +77,14 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
                   Settings
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onClick={() => signOut({ callbackUrl: "/login" })}>
+              <DropdownMenuItem variant="destructive" onClick={requestSignOut}>
                 <LogOut />
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+        {signOutDialog}
       </SidebarMenuItem>
     </SidebarMenu>
   );

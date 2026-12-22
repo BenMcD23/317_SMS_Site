@@ -5,6 +5,7 @@ import { ChevronRight, ClipboardList, ScanLine } from "lucide-react";
 
 import { DividedGrid } from "@/components/divided-grid";
 import { SectionHeading } from "@317/ui-common/components/section-heading";
+import { cn } from "@317/ui-common/lib/utils";
 import type { DoorList } from "@/lib/check-ins";
 import { todayLocal } from "@/lib/format";
 import { useApiQuery } from "@/lib/use-api-query";
@@ -43,7 +44,7 @@ export function Tonight() {
   return (
     <section aria-labelledby="tonight-heading" className="flex flex-col gap-3">
       <SectionHeading title={<span id="tonight-heading">Tonight</span>} />
-      <DividedGrid as="ul" className="grid-cols-1 sm:grid-cols-2">
+      <DividedGrid as="ul" className={cn("grid-cols-1", plans.length > 0 && "sm:grid-cols-2")}>
         <li>
           <TonightLink
             href="/check-in"

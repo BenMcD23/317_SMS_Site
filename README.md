@@ -39,7 +39,7 @@ node scripts/screenshot.mjs --full --theme light /stores/uniform/orders
 ### Against a real API
 
 ```bash
-cp .env.local.tmpl .env.local   # fill in Google OAuth + service account
+cp .env.local.tmpl .env.local   # fill in Google OAuth
 npm install
 npm run dev                     # http://localhost:3000
 ```

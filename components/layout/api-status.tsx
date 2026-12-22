@@ -42,7 +42,7 @@ export function useApiStatus(): ApiStatus {
     // a request proving it. RefreshTokenExpired means only the consent screen
     // can mint a new grant; a silent re-auth would strand the session again.
     if (sessionError) {
-      void reauth(window.location.pathname, { consent: sessionError === "RefreshTokenExpired" });
+      void reauth(undefined, { consent: sessionError === "RefreshTokenExpired" });
       return;
     }
 
@@ -54,7 +54,7 @@ export function useApiStatus(): ApiStatus {
           setStatus("ok");
           clearReauthMark();
         } else if (res.status === 401) {
-          void reauth("/");
+          void reauth();
         } else if (res.status === 403) {
           setStatus("auth-error");
         } else {
@@ -86,7 +86,7 @@ export function ApiStatusBadge({ status }: { status: ApiStatus }) {
         type="button"
         // force: an explicit click is always honoured, even inside the
         // cooldown that stops automatic re-auth from looping.
-        onClick={() => void reauth(window.location.pathname, { force: true })}
+        onClick={() => void reauth(undefined, { force: true })}
         className="underline underline-offset-2"
       >
         sign in again

@@ -20,6 +20,9 @@ export type DevRole = keyof typeof DEV_USERS;
  *  DEV_FAKE_AUTH outside ENV=dev. */
 export const devBypassEnabled = () => process.env.AUTH_DEV_BYPASS === "1" && devSignInBuild();
 
+/** Named here so auth.ts and the middleware can't disagree on it. */
+export const SESSION_COOKIE = "sms.session-token";
+
 export const authConfig: NextAuthConfig = {
   session: {
     // Rolling — every session read re-signs the cookie for another full year,
@@ -40,7 +43,7 @@ export const authConfig: NextAuthConfig = {
   },
   cookies: {
     sessionToken: {
-      name: "sms.session-token",
+      name: SESSION_COOKIE,
       options: {
         httpOnly: true,
         sameSite: "lax" as const,
@@ -151,7 +154,14 @@ export const authConfig: NextAuthConfig = {
         return true;
       }
 
-      if (!isLoggedIn) return Response.redirect(new URL("/login", nextUrl));
+      if (!isLoggedIn) {
+        // Remember where they were going, so a link in an email or a
+        // notification opens its page after signing in, not the dashboard.
+        const login = new URL("/login", nextUrl);
+        const target = nextUrl.pathname + nextUrl.search;
+        if (target !== "/" && !isUnauthorizedPage) login.searchParams.set("callbackUrl", target);
+        return Response.redirect(login);
+      }
 
       // Always allow the unauthorized page for logged-in users
       if (isUnauthorizedPage) return true;
