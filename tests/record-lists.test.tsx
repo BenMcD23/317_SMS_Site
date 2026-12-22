@@ -135,7 +135,7 @@ describe("committee requests list", () => {
   it("an API error is an error, not an empty list", async () => {
     stubApi({ detail: "Boom" }, 500);
     await show(<CommitteeRequestsPage />);
-    expect(await screen.findByText("Could not load requests")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load requests")).toBeInTheDocument();
   });
 });
 

@@ -242,7 +242,7 @@ function Stats() {
       />
       {/* Only rendered on paper: gives the printout a heading, date and the view it shows. */}
       <div className="print-only mb-2">
-        <h1 className="text-xl font-semibold">317 Squadron — Stats</h1>
+        <h1 className="text-xl font-semibold">317 Squadron: Stats</h1>
         <p className="text-muted-foreground text-sm">
           {sliceLabel} · {rangeLabel(range)} · printed {formatDate(new Date().toISOString())}
         </p>
@@ -369,11 +369,11 @@ function Stats() {
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Badges at a glance</CardTitle>
+                  <CardTitle className="text-base">Badge summary</CardTitle>
                   <CardAction>
                     <StatDownloads
                       name="badges-at-a-glance"
-                      what="badges at a glance"
+                      what="badge summary"
                       rows={() =>
                         order.map((k) => ({
                           badge: badgeLabel(k),

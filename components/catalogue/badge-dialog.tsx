@@ -209,7 +209,7 @@ function BadgeDialogBody({
             </div>
             <p className="text-muted-foreground text-sm text-pretty">
               {badge.inUse > 0
-                ? `${badge.inUse} badge orders and stock entries use these badges, so it can be retired but not deleted. A retired category leaves the forms; nothing recorded against it changes.`
+                ? `${badge.inUse} badge orders and stock entries use these badges, so you can retire it but not delete it. Retiring it takes it off the forms and keeps everything already recorded.`
                 : "Not used anywhere yet, so it can be deleted."}
             </p>
           </div>

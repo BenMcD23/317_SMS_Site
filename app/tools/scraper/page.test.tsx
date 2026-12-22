@@ -106,7 +106,7 @@ describe("scraper settings tabs", () => {
       "/scraper-schedules": () => Response.json({ detail: "Schedules are down" }, { status: 500 }),
     });
     await open("Schedule");
-    expect(await screen.findByText("Could not load schedules")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load schedules")).toBeTruthy();
     expect(screen.getByText("Schedules are down")).toBeTruthy();
   });
 
@@ -125,6 +125,6 @@ describe("scraper settings tabs", () => {
   it("says the attachment checks couldn't be loaded, instead of crashing, when the API errors", async () => {
     renderWith({ "/attachment-check-quals": () => Response.json({ detail: "Nope" }, { status: 500 }) });
     await open("Attachment Checks");
-    expect(await screen.findByText("Could not load attachment checks")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load attachment checks")).toBeTruthy();
   });
 });

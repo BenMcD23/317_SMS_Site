@@ -52,7 +52,7 @@ export default function NewSessionPlanPage() {
   // approval request, so a half-finished plan is never lost either way.
   const create = async (thenSubmit: boolean) => {
     if (!token) {
-      toast.error("No session token. Please sign in again.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
     setBusy(thenSubmit ? "submit" : "draft");
@@ -69,14 +69,14 @@ export default function NewSessionPlanPage() {
       }
       if (thenSubmit) {
         await submitPlan(token, created.id);
-        toast.success("Session plan submitted — staff have been emailed.");
+        toast.success("Session plan submitted. Staff have been emailed.");
       } else {
         toast.success("Draft saved.");
       }
       queryClient.invalidateQueries({ queryKey: ["session-plans"] });
       router.push(`/session-plans/${created.id}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to save the plan.");
+      toast.error(e instanceof Error ? e.message : "Couldn't save the plan.");
     } finally {
       setBusy(null);
     }

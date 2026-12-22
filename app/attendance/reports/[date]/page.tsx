@@ -61,7 +61,7 @@ export default function ParadeReportPage() {
         <PageHeader title={title} />
         <ErrorAlert
           message={error?.message ?? "No report for that night."}
-          title="Could not load this report"
+          title="Couldn't load this report"
         />
       </div>
     );

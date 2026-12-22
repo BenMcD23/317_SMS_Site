@@ -81,7 +81,7 @@ export function ApiStatusBadge({ status }: { status: ApiStatus }) {
       className="bg-warning/15 text-warning flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
     >
       <AlertTriangle className="size-3.5" />
-      <span className="hidden sm:inline">Session expired —&nbsp;</span>
+      <span className="hidden sm:inline">Session expired:&nbsp;</span>
       <button
         type="button"
         // force: an explicit click is always honoured, even inside the

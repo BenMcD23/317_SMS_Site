@@ -244,7 +244,7 @@ describe("ParentEmailsCard", () => {
     expect(url.searchParams.get("bcc")).toBe("mum@x.co,dad@x.co");
     expect(url.searchParams.get("su")).toContain("Zoë Ó Briain");
     expect(url.searchParams.get("body")).toContain(
-      "Zoë Ó Briain's attendance has dropped — they've been to 0 of the last 8 parade nights"
+      "Zoë Ó Briain's attendance has dropped. They've been to 0 of the last 8 parade nights"
     );
     expect(url.searchParams.get("body")).not.toContain("{{");
     expect(link.getAttribute("target")).toBe("_blank");

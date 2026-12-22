@@ -195,7 +195,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
                   size="sm"
                   disabled={busy !== null || missing.length > 0}
                   onClick={() =>
-                    run("submit", () => submitPlan(token!, planId), "Submitted — staff have been emailed.")
+                    run("submit", () => submitPlan(token!, planId), "Submitted. Staff have been emailed.")
                   }
                 >
                   {busy === "submit" ? <Loader2 className="animate-spin" /> : <Send />}
@@ -205,7 +205,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
             )}
             {plan.status === "submitted" && (
               <p className="text-muted-foreground text-sm">
-                With staff for review — you&apos;ll be emailed when they approve it or ask for changes.
+                Staff are reviewing this. You&apos;ll get an email when they approve it or ask for changes.
               </p>
             )}
 
@@ -267,7 +267,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
                 id="review-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Required when sending back for amendment; optional when approving."
+                placeholder="You need a note or a section comment to send it back. You don't need one to approve it."
                 rows={3}
               />
             </div>
@@ -279,7 +279,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
                   run(
                     "approve",
                     () => reviewPlan(token!, planId, "approve", reviewBody),
-                    `Approved — ${plan.author_name} has been emailed.`
+                    `Approved. ${plan.author_name} has been emailed.`
                   )
                 }
               >
@@ -309,7 +309,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
                         const ok = await run(
                           "amend",
                           () => reviewPlan(token!, planId, "request-amendments", reviewBody),
-                          `Sent back — ${plan.author_name} has been emailed.`
+                          `Sent back. ${plan.author_name} has been emailed.`
                         );
                         if (ok) setAmendOpen(false);
                       }}
@@ -413,7 +413,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
             )}
             {plan.attachments.length > 0 && (
               <div className="space-y-2">
-                <p className="text-muted-foreground text-xs">Attachments — click one to preview it here</p>
+                <p className="text-muted-foreground text-xs">Attachments. Click one to see it here.</p>
                 <AttachmentList planId={planId} token={token} attachments={plan.attachments} />
               </div>
             )}
@@ -427,7 +427,7 @@ export default function SessionPlanDetailPage({ params }: { params: Promise<{ id
           <CardTitle className="text-base">Comments</CardTitle>
           <p className="text-muted-foreground text-sm">
             Notes from anyone who can see this plan. They don&apos;t change its status or email{" "}
-            {plan.author_name} — staff use the review box above for that.
+            {plan.author_name}. Staff use the review box above for that.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

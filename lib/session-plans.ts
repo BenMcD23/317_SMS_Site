@@ -148,7 +148,7 @@ export const PLAN_SECTIONS: {
   {
     key: "execution",
     label: "Execution",
-    hint: "Explain how the task will be carried out, including key steps, roles and boundaries. This is the main bit — detail how it all comes together.",
+    hint: "Explain how the task will be carried out, including key steps, roles and boundaries. This is the main bit, so go into detail.",
   },
   {
     key: "any_questions",
@@ -158,7 +158,7 @@ export const PLAN_SECTIONS: {
   {
     key: "check_understanding",
     label: "Check Understanding",
-    hint: "Confirm everyone understands the task — ask them to explain it back or demonstrate key points.",
+    hint: "Confirm everyone understands the task. Ask them to explain it back or demonstrate key points.",
   },
 ];
 

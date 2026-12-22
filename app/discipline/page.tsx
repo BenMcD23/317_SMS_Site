@@ -107,7 +107,7 @@ export default function DisciplinePage() {
       {isLoading ? (
         <ListSkeleton rows={4} className="h-24" />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load the discipline log" />
+        <ErrorAlert message={error.message} title="Couldn't load the discipline log" />
       ) : shown.length === 0 ? (
         <EmptyState
           icon={Gavel}

@@ -225,7 +225,7 @@ describe("acting on an item doesn't reload the page", () => {
     await openMenu("Beret");
     await userEvent.click(screen.getByRole("menuitem", { name: "Ready to collect" }));
 
-    expect(await screen.findByText("Failed to mark as ready to collect")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't mark as ready to collect")).toBeInTheDocument();
     expect(within(card("Alex Smith")).queryByText("Ready to collect")).toBeNull();
   });
 
@@ -234,7 +234,7 @@ describe("acting on an item doesn't reload the page", () => {
     await renderPage();
     await expand("Alex Smith");
     await act(async () => tick("Beret").click());
-    expect(await screen.findByText("Failed to mark as given")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't mark as given")).toBeInTheDocument();
     expect(tick("Beret")).toHaveAttribute("aria-checked", "false");
     expect(toast).not.toHaveBeenCalled();
   });
@@ -393,7 +393,7 @@ describe("each item offers the step it needs next", () => {
     await userEvent.type(screen.getByLabelText("Sizing Details"), "chest 96cm");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Failed to update order")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't update order")).toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Size & Sizing Details" })).toBeInTheDocument();
     expect(screen.getByLabelText("Sizing Details")).toHaveValue("chest 96cm");
   });
@@ -468,7 +468,7 @@ describe("orders leaving the list", () => {
     await act(async () => screen.getByRole("button", { name: "Delete Order" }).click());
     await confirmDialog();
 
-    expect(await screen.findByText("Failed to delete order")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't delete order")).toBeInTheDocument();
     expect(card("Alex Smith")).toHaveClass("grid-rows-[1fr]");
   });
 
@@ -514,7 +514,7 @@ describe("orders leaving the list", () => {
     await act(async () => screen.getByRole("button", { name: "Complete Order" }).click());
     await confirmDialog();
 
-    expect(await screen.findByText("Failed to update order")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't update order")).toBeInTheDocument();
     expect(card("Alex Smith")).toHaveClass("grid-rows-[1fr]");
   });
 });
@@ -673,7 +673,7 @@ describe("QM notes", () => {
     await userEvent.type(alex.getByRole("textbox", { name: "QM note on Beret" }), "Try a 57");
     await userEvent.click(alex.getByRole("button", { name: "Save Note" }));
 
-    expect(await screen.findByText("Failed to update order")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't update order")).toBeInTheDocument();
     expect(alex.getByRole("textbox", { name: "QM note on Beret" })).toHaveValue("Try a 57");
   });
 });
@@ -730,7 +730,7 @@ describe("taking an item off the logs form", () => {
     await expand("Alex Smith");
     await openMenu("Beret");
     await userEvent.click(screen.getByRole("menuitem", { name: "Take off logs form" }));
-    expect(await screen.findByText("Failed to remove entry")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't remove entry")).toBeInTheDocument();
     expect(within(card("Alex Smith")).getByText("On logs form")).toBeInTheDocument();
   });
 });

@@ -153,19 +153,19 @@ export default function RadioAssessmentPage() {
 
   const handleSubmit = async () => {
     if (!form.cadetCin) {
-      setError("Please select a cadet from the search results.");
+      setError("Select a cadet from the search results.");
       return;
     }
     if (!form.cyberSecDate) {
-      setError("Please enter the Cyber Security video date.");
+      setError("Enter the Cyber Security video date.");
       return;
     }
     if (!effectiveSignature) {
-      setError("A signature is required. Please draw or use your saved signature.");
+      setError("Add your signature. Draw one or use your saved one.");
       return;
     }
     if (!form.assessorName) {
-      setError("Please enter the assessor name.");
+      setError("Enter the assessor name.");
       return;
     }
 
@@ -196,7 +196,7 @@ export default function RadioAssessmentPage() {
           url: `${API_BASE}/assessments/radio/add-assessment`,
           method: "POST",
           body: payload,
-          label: `Radio assessment — ${form.cadetName}`,
+          label: `Radio assessment: ${form.cadetName}`,
           draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
@@ -212,7 +212,7 @@ export default function RadioAssessmentPage() {
 
       if (!res.ok) {
         const detail = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(detail?.detail || "Failed to save assessment");
+        throw new Error(detail?.detail || "Couldn't save assessment");
       }
 
       const result = await res.json();
@@ -229,7 +229,7 @@ export default function RadioAssessmentPage() {
   if (submitted) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-        <SectionHeading title="Radio Assessment" description="Blue Badge — Basic Radio Operator Award" />
+        <SectionHeading title="Radio Assessment" description="Blue Badge: Basic Radio Operator Award" />
 
         <div className="border-success/30 bg-success/10 flex flex-col items-center gap-6 rounded-xl border px-8 py-12 text-center">
           <SavedHeading
@@ -283,7 +283,7 @@ export default function RadioAssessmentPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-      <SectionHeading title="Radio Assessment" description="Blue Badge — Basic Radio Operator Award" />
+      <SectionHeading title="Radio Assessment" description="Blue Badge: Basic Radio Operator Award" />
 
       {(draftRestored || restoredFromServer) && !draftBannerDismissed && (
         <div className="border-warning/30 bg-warning/10 flex items-center justify-between rounded-lg border px-4 py-3 text-sm">
@@ -449,11 +449,11 @@ export default function RadioAssessmentPage() {
               >
                 {allChecked ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4" /> PASS — All {CRITERIA.length} criteria initialled
+                    <CheckCircle2 className="h-4 w-4" /> PASS. All {CRITERIA.length} criteria initialled
                   </>
                 ) : (
                   <>
-                    <XCircle className="h-4 w-4" /> FAIL — {CRITERIA.length - checkedCount} criteria remaining
+                    <XCircle className="h-4 w-4" /> FAIL. {CRITERIA.length - checkedCount} criteria remaining
                   </>
                 )}
               </div>

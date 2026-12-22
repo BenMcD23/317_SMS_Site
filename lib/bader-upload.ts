@@ -144,7 +144,7 @@ export function useBaderUploads(token: string | null, onUploaded: () => void) {
         return true;
       } catch (e) {
         setStatus(key, "failed");
-        toast.error(`Upload failed — ${label}`, {
+        toast.error(`Upload failed: ${label}`, {
           id: toastId,
           description: e instanceof Error ? e.message : "Upload failed",
           duration: 8000,

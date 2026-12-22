@@ -30,7 +30,7 @@ export default function ProgrammeUpdaterPage() {
 
   const handleUpdate = async () => {
     if (!session?.id_token) {
-      toast.error("No ID token found. Please log out and back in.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
 
@@ -46,12 +46,12 @@ export default function ProgrammeUpdaterPage() {
       const data = await resp.json();
 
       if (!resp.ok) {
-        toast.error(data.detail || "Failed to update programme.");
+        toast.error(data.detail || "Couldn't update programme.");
         return;
       }
 
       setResult(data);
-      toast.success("Programme updated — Vercel will redeploy shortly.");
+      toast.success("Programme updated. The website updates in a minute or two.");
     } catch {
       toast.error("Server unreachable.");
     } finally {
@@ -85,7 +85,7 @@ export default function ProgrammeUpdaterPage() {
                 <AlertTitle>Update successful</AlertTitle>
                 <AlertDescription>
                   <span className="font-mono">{result.pdf}</span> · {result.pages_converted} page
-                  {result.pages_converted !== 1 ? "s" : ""} converted. Vercel will redeploy automatically.
+                  {result.pages_converted !== 1 ? "s" : ""} converted. The website updates by itself.
                 </AlertDescription>
               </Alert>
             )}

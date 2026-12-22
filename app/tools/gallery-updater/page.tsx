@@ -80,7 +80,7 @@ export default function GalleryUpdaterPage() {
 
   async function handleUpload() {
     if (!idToken) {
-      toast.error("No ID token found. Please log out and back in.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
     const name = section === NEW_SECTION ? newSection.trim() : section;
@@ -93,7 +93,7 @@ export default function GalleryUpdaterPage() {
       return;
     }
     if (picked.some((p) => !p.alt.trim())) {
-      toast.error("Describe every photo — it's read out to visitors who can't see it.");
+      toast.error("Describe every photo. The description is read out to visitors who can't see it.");
       return;
     }
 
@@ -117,7 +117,7 @@ export default function GalleryUpdaterPage() {
         return;
       }
       toast.success(
-        `Added ${data.added.length} photo${data.added.length !== 1 ? "s" : ""} to ${data.section}. The site will redeploy shortly.`
+        `Added ${data.added.length} photo${data.added.length !== 1 ? "s" : ""} to ${data.section}. The website updates in a minute or two.`
       );
       picked.forEach((p) => URL.revokeObjectURL(p.url));
       setPicked([]);
@@ -141,13 +141,13 @@ export default function GalleryUpdaterPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || "Failed to delete photo");
+        throw new Error(data.detail || "Couldn't delete photo");
       }
       setPhotos((prev) => prev?.filter((p) => p.file !== file));
       setDeleteConfirm(null);
-      toast.success("Photo removed. The site will redeploy shortly.");
+      toast.success("Photo removed. The website updates in a minute or two.");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to delete photo");
+      toast.error(e instanceof Error ? e.message : "Couldn't delete photo");
     } finally {
       setDeleting(null);
     }
@@ -264,7 +264,7 @@ export default function GalleryUpdaterPage() {
         </CardContent>
       </Card>
 
-      <ErrorAlert message={error} title="Could not load the gallery" />
+      <ErrorAlert message={error} title="Couldn't load the gallery" />
 
       {loading && <ListSkeleton rows={4} className="h-20" />}
 
@@ -322,8 +322,7 @@ export default function GalleryUpdaterPage() {
         ))}
 
       <p className="text-muted-foreground text-center text-xs">
-        Changes are committed to GitHub and the website redeploys automatically — allow a minute or two to go
-        live.
+        Changes take a minute or two to show on the website.
       </p>
     </div>
   );

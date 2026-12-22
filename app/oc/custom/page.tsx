@@ -117,7 +117,7 @@ function CustomDashboardBody() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
       <PageHeader
         title="Custom Dashboard"
-        description="Build your own panels from squadron data, and arrange them how you like."
+        description="Make your own charts and tables from the squadron's data."
         actions={
           ready && (
             <div className="flex flex-wrap items-center gap-2">

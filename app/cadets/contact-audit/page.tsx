@@ -99,7 +99,7 @@ export default function ContactAuditPage() {
         }
       />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load the contact audit" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load the contact audit" />
 
       {isLoading && <OrderListSkeleton rows={6} />}
 

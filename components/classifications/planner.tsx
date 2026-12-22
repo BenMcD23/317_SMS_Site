@@ -80,7 +80,7 @@ function LessonsRunning({
         ))}
         {selected.length > 0 && (
           <Button variant="ghost" size="sm" onClick={() => onChange([])}>
-            Clear — any lesson
+            Clear (any lesson)
           </Button>
         )}
       </PopoverContent>
@@ -184,7 +184,7 @@ function CadetRow({
         )}
         {cadet.awaiting && (
           <p className="text-primary text-xs">
-            All exams for {cadet.awaiting} passed — classification not on record yet
+            All exams for {cadet.awaiting} passed, but the classification isn&apos;t on record yet
           </p>
         )}
         {flags.length > 0 && (
@@ -274,7 +274,7 @@ export function ClassificationPlanner() {
   async function copy() {
     try {
       await navigator.clipboard.writeText(planToTsv(groups, subjects));
-      toast.success("Copied — paste it into the classification sheet.");
+      toast.success("Copied. Paste it into the classification sheet.");
     } catch {
       toast.error("Couldn't copy to the clipboard.");
     }

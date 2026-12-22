@@ -224,7 +224,7 @@ export default function BadgeOrdersPage() {
     const undo = async () => {
       setUndoingGiven(item.id);
       try {
-        return await giveCall(order.id, item.id, "undo-given", "Failed to undo");
+        return await giveCall(order.id, item.id, "undo-given", "Couldn't undo");
       } finally {
         setUndoingGiven(null);
       }
@@ -235,7 +235,7 @@ export default function BadgeOrdersPage() {
     }
     setMarkingAsGiven(item.id);
     try {
-      if (await giveCall(order.id, item.id, "mark-given", "Failed to mark as given")) {
+      if (await giveCall(order.id, item.id, "mark-given", "Couldn't mark as given")) {
         toast(`${item.badgeName} given to ${order.cadetName}`, {
           action: { label: "Undo", onClick: () => void undo() },
         });
@@ -541,7 +541,7 @@ export default function BadgeOrdersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderItemId: item.id, by: currentUser }),
     });
-    if (!res.ok) throw new Error("Failed to add to order list");
+    if (!res.ok) throw new Error("Couldn't add to order list");
     return res.json();
   }
 
@@ -551,7 +551,7 @@ export default function BadgeOrdersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ by: currentUser }),
     });
-    if (!res.ok) throw new Error("Failed to mark as ordered");
+    if (!res.ok) throw new Error("Couldn't mark as ordered");
     return res.json();
   }
 
@@ -561,7 +561,7 @@ export default function BadgeOrdersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ by: currentUser }),
     });
-    if (!res.ok) throw new Error("Failed to mark as received");
+    if (!res.ok) throw new Error("Couldn't mark as received");
     return res.json();
   }
 
@@ -580,7 +580,7 @@ export default function BadgeOrdersPage() {
   async function handleRemoveOrderListEntry(entryId: string) {
     try {
       const res = await fetch(`/api/stores/badges/order-lists/entries/${entryId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to remove entry");
+      if (!res.ok) throw new Error("Couldn't remove entry");
       await refreshOrderListEntries();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -609,7 +609,7 @@ export default function BadgeOrdersPage() {
         token ?? "",
         `/api/stores/badges/order-lists/mark-${step}`,
         { method: "POST", body: { entryIds, by: currentUser } },
-        `Failed to mark as ${step}`
+        `Couldn't mark as ${step}`
       );
       const byId = new Map(moved.map((e) => [e.id, e]));
       setOrderList((prev) => prev?.map((e) => byId.get(e.id) ?? e));
@@ -695,7 +695,7 @@ export default function BadgeOrdersPage() {
       runListUndo(
         item.id,
         () => fetch(`/api/stores/badges/order-lists/entries/${entry.id}`, { method: "DELETE" }),
-        "Failed to take it off the order list"
+        "Couldn't take it off the order list"
       );
     if (!entry.orderedAt) return void remove();
     openConfirm(
@@ -705,13 +705,13 @@ export default function BadgeOrdersPage() {
   }
 
   function handleUndoOrdered(item: BadgeOrderItem, entry: BadgeOrderListEntry) {
-    const undo = () => runListUndo(item.id, listStepPost(entry.id, "undo-ordered"), "Failed to undo ordered");
+    const undo = () => runListUndo(item.id, listStepPost(entry.id, "undo-ordered"), "Couldn't undo ordered");
     if (!entry.receivedAt) return void undo();
     openConfirm(`Undo ordered for ${item.badgeName}? It has been received, so that is undone too.`, undo);
   }
 
   function handleUndoReceived(item: BadgeOrderItem, entry: BadgeOrderListEntry) {
-    void runListUndo(item.id, listStepPost(entry.id, "undo-received"), "Failed to undo received");
+    void runListUndo(item.id, listStepPost(entry.id, "undo-received"), "Couldn't undo received");
   }
 
   async function handleAddToOrder(orderId: string) {
@@ -1007,7 +1007,7 @@ export default function BadgeOrdersPage() {
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Can&apos;t complete — {completeBlockers.join(", ")}
+                              Can&apos;t complete: {completeBlockers.join(", ")}
                             </TooltipContent>
                           </Tooltip>
                         ) : (

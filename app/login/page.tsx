@@ -73,10 +73,10 @@ function Login() {
             Squadron Management System
           </p>
           <p className="text-sidebar-foreground/70 text-sm leading-relaxed">
-            Marking sheets, stores and the parade-night tools, all in one place for the staff and NCO teams.
+            Marking sheets, stores and parade night tools for staff and NCOs.
           </p>
         </div>
-        <p className="text-sidebar-foreground/50 relative text-xs">For authorised staff and NCOs only.</p>
+        <p className="text-sidebar-foreground/50 relative text-xs">For 317 staff and NCOs.</p>
       </div>
 
       <div className="flex items-center justify-center p-6">
@@ -111,7 +111,7 @@ function Login() {
           </Button>
 
           <p className="text-muted-foreground text-center text-xs lg:text-left">
-            Access is restricted to members of the 317 staff and NCO teams.
+            Only 317 staff and NCOs can sign in.
           </p>
 
           {/* ponytail: dev-only role picker for the fake login. The credentials

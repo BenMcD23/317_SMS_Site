@@ -136,10 +136,10 @@ export function AttendanceCard({ baseUrl }: Props) {
           </div>
         ) : error ? (
           // A failed lookup isn't "no attendance": say which it is.
-          <ErrorAlert message={error} title="Could not load attendance" />
+          <ErrorAlert message={error} title="Couldn't load attendance" />
         ) : records.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No attendance recorded. It is pulled in by the cadet/staff scraper.
+            No attendance recorded. It comes in when the cadet or staff scraper runs.
           </p>
         ) : (
           <>
@@ -263,7 +263,7 @@ export function AttendanceCard({ baseUrl }: Props) {
                 </div>
                 {filtered.length > ROW_LIMIT && (
                   <p className="text-muted-foreground text-xs">
-                    Showing the {ROW_LIMIT} most recent of {filtered.length} records — narrow the dates to see
+                    Showing the {ROW_LIMIT} most recent of {filtered.length} records. Narrow the dates to see
                     older ones. The stats above cover the whole range.
                   </p>
                 )}

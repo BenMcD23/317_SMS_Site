@@ -79,7 +79,7 @@ export default function StockPage() {
   async function handleDeleteItem(id: string) {
     try {
       const res = await fetch(`/api/stores/stock/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete item");
+      if (!res.ok) throw new Error("Couldn't delete item");
       setStock((prev) => prev.filter((i) => i.id !== id));
       setDeleteItemConfirm(null);
     } catch (e: unknown) {
@@ -94,7 +94,7 @@ export default function StockPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete-box", box: label }),
       });
-      if (!res.ok) throw new Error("Failed to delete box");
+      if (!res.ok) throw new Error("Couldn't delete box");
       setShelfStructure(await res.json());
       setStock((prev) => prev.filter((i) => i.box !== label));
     } catch (e: unknown) {
@@ -111,7 +111,7 @@ export default function StockPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rename-box", box: label, newLabel: name }),
       });
-      if (!res.ok) throw new Error("Failed to rename box");
+      if (!res.ok) throw new Error("Couldn't rename box");
       setShelfStructure(await res.json());
       setStock((prev) => prev.map((i) => (i.box === label ? { ...i, box: name } : i)));
     } catch (e: unknown) {
@@ -128,7 +128,7 @@ export default function StockPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: addBoxAreaType === "box" ? "add-box" : "add-area", box: name }),
       });
-      if (!res.ok) throw new Error(`Failed to add ${addBoxAreaType}`);
+      if (!res.ok) throw new Error(`Couldn't add ${addBoxAreaType}`);
       setShelfStructure(await res.json());
       setAddBoxAreaOpen(false);
       setNewBoxAreaName("");

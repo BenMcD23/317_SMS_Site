@@ -107,7 +107,7 @@ describe("AddStockDialog", () => {
     await user.click(screen.getByRole("button", { name: "55" }));
 
     expect(screen.getByLabelText("Size")).toHaveValue("55");
-    expect(screen.getByText(/existing stock for this item and size/)).toBeInTheDocument();
+    expect(screen.getByText(/already kept here/)).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Box" })).toHaveTextContent("A");
     expect(screen.getByRole("combobox", { name: "Section" })).toHaveTextContent("2");
   });

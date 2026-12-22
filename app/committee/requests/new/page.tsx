@@ -34,7 +34,7 @@ export default function NewCommitteeRequestPage() {
 
   const submit = form.handleSubmit(async (values) => {
     if (!session?.id_token) {
-      toast.error("No session token. Please sign in again.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
     try {
@@ -42,13 +42,13 @@ export default function NewCommitteeRequestPage() {
         session.id_token,
         `${API_BASE}/committee-requests`,
         { method: "POST", body: formToPayload(values) },
-        "Failed to submit request."
+        "Couldn't submit request."
       );
       queryClient.invalidateQueries({ queryKey: ["committee-requests"] });
-      toast.success(`Request ${created.reference} submitted — the OC has been notified.`);
+      toast.success(`Request ${created.reference} submitted. The OC has been told.`);
       router.push(`/committee/requests/${created.id}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to submit request.");
+      toast.error(e instanceof Error ? e.message : "Couldn't submit request.");
     }
   });
 
@@ -57,7 +57,7 @@ export default function NewCommitteeRequestPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
       <PageHeader
         title="New Committee Request"
-        description="Submit a purchase request — the OC is emailed a PDF for approval"
+        description="Ask to buy something. The OC gets a PDF by email to approve."
         actions={
           <Button asChild variant="ghost" size="sm">
             <Link href="/committee/requests">

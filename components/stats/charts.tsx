@@ -455,7 +455,7 @@ export function BadgeTrendCard({
                 <button
                   type="button"
                   className="hover:text-primary flex items-center gap-1.5 text-xs underline-offset-2 hover:underline"
-                  aria-label={`${level}: ${count} — show these cadets`}
+                  aria-label={`${level}: ${count}, show these cadets`}
                   onClick={() =>
                     onDrill(
                       { badge: badgeKey, level },

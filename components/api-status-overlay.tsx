@@ -43,7 +43,7 @@ async function probeStatus(): Promise<Status> {
 }
 
 /**
- * Global "API is down" warning. Polls the same-origin /api/status and only
+ * Global "The server is down" warning. Polls the same-origin /api/status and only
  * warns after several consecutive failed checks a few seconds apart, so one
  * dropped request or a phone waking up doesn't raise a false alarm. A confirmed
  * API outage shows a full-screen popup (dismissable to a persistent red
@@ -154,7 +154,7 @@ export function ApiStatusOverlay() {
         className="bg-background text-muted-foreground fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2 text-sm shadow-lg"
       >
         <WifiOff className="text-warning size-4 shrink-0" />
-        <span>You&apos;re offline — retrying…</span>
+        <span>You&apos;re offline. Trying again…</span>
       </div>
     );
   }
@@ -163,7 +163,7 @@ export function ApiStatusOverlay() {
     return (
       <div className="bg-destructive fixed inset-x-0 top-0 z-[100] flex items-center justify-center gap-3 px-4 py-2 text-sm font-medium text-white">
         <AlertTriangle className="size-4 shrink-0" />
-        <span>The API is down — data can&apos;t be loaded or saved right now.</span>
+        <span>The server is down, so nothing will load or save right now.</span>
         <Button
           size="sm"
           variant="outline"
@@ -190,11 +190,11 @@ export function ApiStatusOverlay() {
           <AlertTriangle className="text-destructive size-9" />
         </div>
         <h2 id="api-down-title" className="text-destructive text-2xl font-bold">
-          API is down
+          The server is down
         </h2>
         <p className="text-muted-foreground mt-3 text-sm">
-          The backend can&apos;t be reached, so nothing can be loaded or saved. This page will keep checking
-          and the warning will clear automatically once it&apos;s back.
+          Nothing will load or save until it&apos;s back. This page keeps checking, and this message will go
+          away by itself.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Button variant="outline" onClick={() => setDismissed(true)}>

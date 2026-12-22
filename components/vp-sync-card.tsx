@@ -117,7 +117,7 @@ export function VpSyncCard({
           </a>
           {/* Touch screens only: on a computer this read as "you're on a phone". */}
           <p className="text-muted-foreground hidden text-xs pointer-coarse:block">
-            Sync from a computer — phone browsers can&apos;t run bookmarks like this.
+            Use a computer for this. Phone browsers can&apos;t run bookmarks like it.
           </p>
         </li>
         <li className="flex flex-col gap-3 rounded-md border border-dashed p-3">

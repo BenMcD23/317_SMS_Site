@@ -129,7 +129,7 @@ export default function RecruitPage() {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
         <PageHeader title="Recruit" />
-        <ErrorAlert message={error?.message ?? "Recruit not found."} title="Could not load this recruit" />
+        <ErrorAlert message={error?.message ?? "Recruit not found."} title="Couldn't load this recruit" />
       </div>
     );
   }

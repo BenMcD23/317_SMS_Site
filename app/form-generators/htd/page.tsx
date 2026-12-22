@@ -152,7 +152,7 @@ export default function HTDPage() {
         setStaff(data);
         if (!oc && data.length === 1) selectStaff(data[0]);
       })
-      .catch(() => toast.error("Could not load your staff record."))
+      .catch(() => toast.error("Couldn't load your staff record."))
       .finally(() => setStaffLoading(false));
     // selectStaff only sets state; re-running on its identity would refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -194,7 +194,7 @@ export default function HTDPage() {
         toast.success(`Return distance: ${ret} miles (2 × ${miles})`);
       } else {
         const err = await res.json().catch(() => ({}));
-        toast.error(err.detail ?? "Could not calculate distance.");
+        toast.error(err.detail ?? "Couldn't calculate distance.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -240,7 +240,7 @@ export default function HTDPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        toast.error(err.detail ?? "Failed to generate document.");
+        toast.error(err.detail ?? "Couldn't generate document.");
         return;
       }
       await saveResponseAsFile(res, `HTD_${surname || "claim"}.docx`);
@@ -265,8 +265,8 @@ export default function HTDPage() {
       {!staffLoading && !oc && staff.length === 0 && (
         <Card>
           <CardContent className="text-muted-foreground py-6 text-sm">
-            Your account isn&apos;t linked to a staff record on the roster, so there&apos;s no claim to fill
-            in. It matches on your email address once the staff scraper has run.
+            You&apos;re not on the staff roster yet, so there&apos;s no claim to fill in. You&apos;ll be
+            matched by your email address when the staff scraper next runs.
           </CardContent>
         </Card>
       )}
@@ -310,7 +310,7 @@ export default function HTDPage() {
               <Field label="Initials" value={initials} onChange={setInitials} />
               <Field label="Surname" value={surname} onChange={setSurname} />
               <Field label="Service Number" value={serviceNumber} onChange={setServiceNumber} />
-              <Field label="Bank — last 3 digits" value={bankLast3} onChange={setBankLast3} />
+              <Field label="Bank account (last 3 digits)" value={bankLast3} onChange={setBankLast3} />
               <div className="space-y-1.5">
                 <Label htmlFor="htd-date">Claim date</Label>
                 <Input id="htd-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -374,7 +374,7 @@ export default function HTDPage() {
                   const name = MONTH_ABBR[Number(mm) - 1] ?? m.label;
                   return (
                     <div key={m.key} className="space-y-1.5">
-                      <Label htmlFor={`j-${m.key}`}>{name} — return journeys</Label>
+                      <Label htmlFor={`j-${m.key}`}>{name} (return journeys)</Label>
                       <Input
                         id={`j-${m.key}`}
                         type="number"

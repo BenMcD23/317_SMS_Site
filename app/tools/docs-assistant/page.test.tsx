@@ -178,7 +178,7 @@ describe("Docs Assistant", () => {
 
     await user.click(await screen.findByRole("button", { name: "Copy answer with sources" }));
     expect(writeText.mock.calls[0][0]).toContain(
-      "Sources:\n[1] ACP 20 Overnight.pdf, page 14, para 12 — https://rafac.sharepoint.com/ACP%2020%20Overnight.pdf#page=14"
+      "Sources:\n[1] ACP 20 Overnight.pdf, page 14, para 12: https://rafac.sharepoint.com/ACP%2020%20Overnight.pdf#page=14"
     );
     expect(await screen.findByText("Copied")).toBeInTheDocument();
   });

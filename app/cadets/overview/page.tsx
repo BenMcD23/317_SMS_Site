@@ -212,7 +212,7 @@ export default function CadetsPage() {
         <FlightFilter flights={flightsIn(cadets)} value={flight} onChange={setFlight} />
       </div>
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load cadets" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load cadets" />
 
       {loading && <ListSkeleton rows={8} />}
 

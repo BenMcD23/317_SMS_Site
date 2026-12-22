@@ -32,7 +32,7 @@ export default function SessionPlansPage() {
         title="Session Plans"
         description={
           data?.is_staff
-            ? "Plans NCOs have written — approve them or send them back for amendment"
+            ? "NCOs' session plans, to approve or send back for changes"
             : "Plan the sessions you're running, and read everyone else's"
         }
         actions={
@@ -47,7 +47,7 @@ export default function SessionPlansPage() {
       {isLoading ? (
         <ListSkeleton rows={4} />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load session plans" />
+        <ErrorAlert message={error.message} title="Couldn't load session plans" />
       ) : !data || data.plans.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

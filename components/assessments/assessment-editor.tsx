@@ -178,7 +178,7 @@ export function AssessmentEditor({
         const res = await apiFetch(`${API_BASE}/assessments/${assessmentId}/detail`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? "Failed to load");
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? "Couldn't load");
         const d = await res.json();
         const f = d.fields ?? {};
         if (cancelled) return;
@@ -223,7 +223,7 @@ export function AssessmentEditor({
         });
         setExistingLessonPlan(d.has_lesson_plan ? (d.lesson_plan_filename ?? "Lesson plan.pdf") : null);
       } catch (e: unknown) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load");
+        if (!cancelled) setError(e instanceof Error ? e.message : "Couldn't load");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -300,11 +300,11 @@ export function AssessmentEditor({
       });
       if (!res.ok) {
         const detail = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(detail?.detail ?? "Failed to save");
+        throw new Error(detail?.detail ?? "Couldn't save");
       }
       onSaved();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to save");
+      setError(e instanceof Error ? e.message : "Couldn't save");
       setSaving(false);
     }
   };

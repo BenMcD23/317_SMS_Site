@@ -110,10 +110,7 @@ export default function ParadeReportSettingsPage() {
       {isLoading ? (
         <ListSkeleton rows={3} className="h-16" />
       ) : error || !data ? (
-        <ErrorAlert
-          message={error?.message ?? "No settings came back."}
-          title="Could not load the settings"
-        />
+        <ErrorAlert message={error?.message ?? "No settings came back."} title="Couldn't load the settings" />
       ) : (
         <>
           <section className="flex flex-col gap-3">

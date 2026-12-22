@@ -64,14 +64,14 @@ export default function EditSessionPlanPage({ params }: { params: Promise<{ id: 
       await savePlan(token, plan, planId);
       if (thenSubmit) {
         await submitPlan(token, planId);
-        toast.success("Session plan submitted — staff have been emailed.");
+        toast.success("Session plan submitted. Staff have been emailed.");
       } else {
         toast.success("Changes saved.");
       }
       refresh();
       router.push(`/session-plans/${id}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to save the plan.");
+      toast.error(e instanceof Error ? e.message : "Couldn't save the plan.");
     } finally {
       setBusy(null);
     }
@@ -157,7 +157,7 @@ export default function EditSessionPlanPage({ params }: { params: Promise<{ id: 
         title="Edit Session Plan"
         description={
           saved.status === "amendments_requested"
-            ? "Staff have asked for changes — their comments are shown against each section"
+            ? "Staff have asked for changes. Their comments are next to each section."
             : "Save as you go, then send it to staff for approval"
         }
         actions={

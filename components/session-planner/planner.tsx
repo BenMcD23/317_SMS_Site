@@ -269,7 +269,7 @@ export function SessionPlanner() {
               : null;
 
   if (loading) return <ListSkeleton rows={8} />;
-  if (loadError) return <ErrorAlert message={loadError.message} title="Could not load the planner" />;
+  if (loadError) return <ErrorAlert message={loadError.message} title="Couldn't load the planner" />;
   if (!allTasks.length)
     return (
       <EmptyState

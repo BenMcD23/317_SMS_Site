@@ -407,11 +407,11 @@ export function AssessorCard({
           <div className="border-warning/30 bg-warning/10 text-warning flex items-start gap-2 rounded-md border px-3 py-2 text-xs">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              No signature yet — draw one above, or save one in{" "}
+              No signature yet. Draw one above, or save one in{" "}
               <Link href="/settings" className="underline">
                 Settings
               </Link>{" "}
-              so it fills in automatically.
+              so it fills in by itself.
             </span>
           </div>
         )}

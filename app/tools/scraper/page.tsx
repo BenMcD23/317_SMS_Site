@@ -59,24 +59,23 @@ const SCRAPER_TOOLS = [
     id: "cadet-event",
     label: "Cadet Event Scraper",
     description:
-      "Extracts attendance lists for currently active SMS events, and pulls the full event details (dates, location, cost, dress, description) for any event run by 317 (Failsworth & Newton Heath) into the local database.",
+      "Gets who is going to each current SMS event, and the full details (dates, location, cost, dress, description) of events run by 317 (Failsworth & Newton Heath).",
   },
   {
     id: "medical",
     label: "Medical Scraper",
-    description: "Fetches allergies and dietary requirements for cadets.",
+    description: "Gets cadets' allergies and dietary requirements.",
   },
   {
     id: "staff",
     label: "Staff Scraper",
-    description:
-      "Fetches the squadron staff roster (name, rank, CIN, matched email) and attendance from Bader SMS into the database.",
+    description: "Gets the staff roster (name, rank, CIN and email) and staff attendance from Bader.",
   },
   {
     id: "absences",
     label: "Absence Scraper",
     description:
-      "Pulls current and upcoming booked absences from Bader and attaches them to cadets. Used to cross out absent cadets on the inspection sheet.",
+      "Gets cadets' current and upcoming absences from Bader, so they can be crossed out on the inspection sheet.",
   },
 ];
 
@@ -199,11 +198,11 @@ function ConsolePanel({
       });
       if (!res.ok) {
         const data = await res.json();
-        toast.error(data.detail || "Could not stop scraper");
+        toast.error(data.detail || "Couldn't stop scraper");
         setStatus("running");
       }
     } catch {
-      toast.error("Could not reach server");
+      toast.error("Couldn't reach server");
       setStatus("running");
     }
   };
@@ -367,13 +366,13 @@ function ScheduleCard({
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.detail || "Could not save schedule");
+        toast.error(data.detail || "Couldn't save schedule");
         return;
       }
       onSaved(tool.id, data);
       toast.success(`${tool.label} schedule saved.`);
     } catch {
-      toast.error("Could not reach server");
+      toast.error("Couldn't reach server");
     } finally {
       setSaving(false);
     }
@@ -461,7 +460,7 @@ function ScheduleTab({ token }: { token: string }) {
   );
   const setSchedules = useSetApiQueryData<Record<string, Schedule>>(SCHEDULES_KEY);
 
-  if (error) return <ErrorAlert title="Could not load schedules" message={error.message} />;
+  if (error) return <ErrorAlert title="Couldn't load schedules" message={error.message} />;
   if (!schedules) {
     return (
       <div className="flex flex-col gap-4">
@@ -487,8 +486,8 @@ function ScheduleTab({ token }: { token: string }) {
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground flex items-start gap-2 text-sm">
         <CalendarClock className="mt-0.5 size-4 shrink-0" />
-        Schedules are squadron-wide — they run automatically whether or not anyone is logged in, using the
-        saved Bader credentials of whoever last saved each schedule.
+        Schedules are for the whole squadron and run even if nobody is signed in. Each one uses the Bader
+        login of whoever last saved it.
       </p>
       {SCRAPER_TOOLS.map((tool) => (
         <ScheduleCard
@@ -528,13 +527,13 @@ function AttachmentChecksTab({ token }: { token: string }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.detail || "Could not save");
+        toast.error(data.detail || "Couldn't save");
         setQuals(prev);
         return;
       }
       setQuals(data.quals);
     } catch {
-      toast.error("Could not reach server");
+      toast.error("Couldn't reach server");
       setQuals(prev);
     } finally {
       setSaving(false);
@@ -563,7 +562,7 @@ function AttachmentChecksTab({ token }: { token: string }) {
     );
   };
 
-  if (error) return <ErrorAlert title="Could not load attachment checks" message={error.message} />;
+  if (error) return <ErrorAlert title="Couldn't load attachment checks" message={error.message} />;
   if (quals === null) {
     return (
       <div className="flex flex-col gap-4">
@@ -667,10 +666,10 @@ function RunLogsDialog({
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (res) => {
-        if (!res.ok) throw new Error(`Failed to load logs (${res.status})`);
+        if (!res.ok) throw new Error(`Couldn't load logs (${res.status})`);
         setDetail(await res.json());
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load logs"))
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load logs"))
       .finally(() => setLoading(false));
   }, [open, runId, token]);
 
@@ -678,7 +677,7 @@ function RunLogsDialog({
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="max-w-3xl">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{label} — run logs</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{label} run logs</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             {detail
               ? `${formatLastRan(detail.ran_at)}${detail.ran_by ? ` · ${detail.ran_by}` : ""}${
@@ -811,7 +810,7 @@ export default function ScraperPage() {
             failures.push(`${name}: ${data.detail || "Server error"}`);
           }
         } catch {
-          failures.push(`${name}: Could not reach server`);
+          failures.push(`${name}: Couldn't reach server`);
         }
       })
     );
@@ -870,7 +869,7 @@ export default function ScraperPage() {
         description={
           phase === "select"
             ? "Sync cadet, event and medical data from Bader SMS"
-            : "Scrapers are running — watch the consoles below"
+            : "Scrapers are running. You can follow them below."
         }
         actions={
           phase === "running" ? (
@@ -890,7 +889,7 @@ export default function ScraperPage() {
           <AlertTitle>Scrapers may not work right now</AlertTitle>
           <AlertDescription className="text-foreground/90">
             The home server is down, so 317 SMS is running on the backup Oracle server ({host.node}). The
-            Bader scrapers usually fail from there — try again once home is back.
+            Bader scrapers usually fail from there, so try again once the home server is back.
           </AlertDescription>
         </Alert>
       )}
@@ -919,7 +918,7 @@ export default function ScraperPage() {
                 </span>
                 {externallyRunning[0].id && runningState[externallyRunning[0].id]?.started_by && (
                   <span className="text-muted-foreground ml-2">
-                    — started by {runningState[externallyRunning[0].id].started_by}
+                    (started by {runningState[externallyRunning[0].id].started_by})
                   </span>
                 )}
               </div>

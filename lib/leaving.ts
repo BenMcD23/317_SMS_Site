@@ -53,16 +53,16 @@ export type LeavingEmailResponse = { subject: string | null; body: string | null
  *  sent from the OC's own account — so the two-week notice here has to match the
  *  clock the dashboard starts when they mark it sent. */
 export const DEFAULT_LEAVING_EMAIL: LeavingEmailTemplate = {
-  subject: "317 Squadron — is {{ cadet_name }} still with us?",
+  subject: "317 Squadron: is {{ cadet_name }} still with us?",
   body: [
     "Dear Parent/Guardian,",
     "",
-    "{{ cadet_name }}'s attendance has dropped — they've been to {{ attendance }} — and we wanted to check in before doing anything else.",
+    "{{ cadet_name }}'s attendance has dropped. They've been to {{ attendance }}, so we wanted to check in with you first.",
     "",
-    "If they would like to stay with 317 Squadron, they're very welcome back on the next parade night — there's nothing else you need to do.",
+    "If they'd like to stay with 317 Squadron, they're very welcome back at the next parade night and you don't need to do anything else.",
     "If they have decided to leave, or something is making it hard to attend, please reply to let us know.",
     "",
-    "If we don't hear from you within two weeks, we will begin the process of removing them from the squadron.",
+    "If we don't hear from you within two weeks, we'll start the process of removing them from the squadron.",
     "",
     "Kind regards,",
     "Officer Commanding, 317 (Failsworth) Squadron",

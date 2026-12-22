@@ -114,7 +114,7 @@ export function useOrderWorkflow<I extends WorkflowItem, O extends WorkflowOrder
   async function patchOrder(orderId: string, patch: Partial<O>): Promise<boolean> {
     try {
       const res = await send(`${basePath}/${orderId}`, "PATCH", patch);
-      if (!res.ok) throw new Error("Failed to update order");
+      if (!res.ok) throw new Error("Couldn't update order");
       applyOrderUpdate(await res.json());
       return true;
     } catch (e: unknown) {
@@ -132,7 +132,7 @@ export function useOrderWorkflow<I extends WorkflowItem, O extends WorkflowOrder
     confirm(`Delete the entire order for ${cadetName}? This cannot be undone.`, async () => {
       try {
         const res = await send(`${basePath}/${orderId}`, "DELETE");
-        if (!res.ok) throw new Error("Failed to delete order");
+        if (!res.ok) throw new Error("Couldn't delete order");
         exit(orderId, () => {
           setOrders((prev) => prev.filter((o) => o.id !== orderId));
           setExpandedIds((prev) => {
@@ -173,7 +173,7 @@ export function useOrderWorkflow<I extends WorkflowItem, O extends WorkflowOrder
     };
     const saved = await updateItem(order, itemId, (i) => ({ ...i, qmNotes: [...(i.qmNotes ?? []), note] }));
     // Rejecting keeps the note's editor open with what was typed.
-    if (!saved) throw new Error("Failed to update order");
+    if (!saved) throw new Error("Couldn't update order");
   }
 
   function deleteNote(orderId: string, itemId: string, noteId: string) {
@@ -203,7 +203,7 @@ export function useOrderWorkflow<I extends WorkflowItem, O extends WorkflowOrder
     setMarkingAsReady(itemId);
     try {
       const res = await send(`${basePath}/${orderId}/items/${itemId}/mark-ready`, "POST");
-      if (!res.ok) throw new Error("Failed to mark as ready to collect");
+      if (!res.ok) throw new Error("Couldn't mark as ready to collect");
       // The API answers with the updated order — reloading everything instead
       // flashed the whole page to skeletons and lost your scroll position.
       replaceOrder(await res.json());
@@ -251,7 +251,7 @@ export function useOrderWorkflow<I extends WorkflowItem, O extends WorkflowOrder
         itemId,
         "stock",
         { ...body, by: currentUser },
-        "Failed to update stock"
+        "Couldn't update stock"
       );
       if (data) replaceOrder(data.order);
       return data;

@@ -204,6 +204,6 @@ describe("loadError", () => {
       respond(404, { detail: "Cadet not found" }, "http://api.test/cadets/1"),
       respond(500, null, "http://api.test/stats")
     );
-    expect(err.message).toBe("Failed to load: /cadets/1 → 404 (Cadet not found); /stats → 500");
+    expect(err.message).toBe("Couldn't load: /cadets/1 → 404 (Cadet not found); /stats → 500");
   });
 });

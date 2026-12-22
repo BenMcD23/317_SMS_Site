@@ -35,7 +35,7 @@ export default function JiGenerator() {
   const events = Array.isArray(eventsQuery.data) ? eventsQuery.data : NO_EVENTS;
   const eventsError = eventsQuery.error?.message;
   useEffect(() => {
-    if (eventsError) toast.error(`Failed to load events: ${eventsError}`);
+    if (eventsError) toast.error(`Couldn't load events: ${eventsError}`);
   }, [eventsError]);
   const [selectedEvent, setSelectedEvent] = useState<string>("");
   const [fields, setFields] = useState<BothFields | null>(null);
@@ -58,7 +58,7 @@ export default function JiGenerator() {
         setFields(await res.json());
       } catch {
         setFields(null);
-        toast.error("Could not load this event's details");
+        toast.error("Couldn't load this event's details");
       } finally {
         setLoadingFields(false);
       }
@@ -85,7 +85,7 @@ export default function JiGenerator() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.detail || "AI generation failed");
       set(action)("description", data.description);
-      toast.success("Description written — edit it before generating if you need to.");
+      toast.success("Description written. Check it before you generate the document.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "AI generation failed");
     } finally {
@@ -95,7 +95,7 @@ export default function JiGenerator() {
 
   const handleGenerate = async (action: Action) => {
     if (!fields || !selectedEvent) {
-      toast.error("Please select an event first");
+      toast.error("Select an event first");
       return;
     }
     setGenerating(action);
@@ -118,7 +118,9 @@ export default function JiGenerator() {
       document.body.removeChild(a);
       // Checked per download since the Adult IC may have been edited since load.
       if (response.headers.get("X-Signature-Missing") === "1") {
-        toast.warning(`${DOC_LABEL[action]} generated unsigned — the Adult IC has no saved signature.`);
+        toast.warning(
+          `${DOC_LABEL[action]} generated without a signature, because the Adult IC hasn't saved one.`
+        );
       } else {
         toast.success(`${DOC_LABEL[action]} generated.`);
       }
@@ -156,7 +158,7 @@ export default function JiGenerator() {
               options={events.map((event) => ({ value: event.id.toString(), label: event.title }))}
             />
             <FieldDescription>
-              Events come from the cadet event scraper — run it if something is missing.
+              Events come from the cadet event scraper. Run it if one is missing.
             </FieldDescription>
           </Field>
         </CardContent>
@@ -198,8 +200,8 @@ export default function JiGenerator() {
           )}
 
           <p className="text-muted-foreground mt-3 text-sm">
-            The highlighted boxes are editable and appear exactly where they will in the document. Edits apply
-            to this download only — they are not saved back to the event.
+            You can edit the highlighted boxes. Your changes only go in this download and aren&apos;t saved to
+            the event.
           </p>
 
           <TabsContent value="ji" className="mt-4">

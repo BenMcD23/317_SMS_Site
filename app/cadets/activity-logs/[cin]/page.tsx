@@ -165,7 +165,7 @@ export default function CadetActivityLogPage() {
         }
       />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load the DofE activity log" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load the DofE activity log" />
       {isLoading && <ListSkeleton rows={6} />}
 
       {log && !log.enabled && (

@@ -163,7 +163,7 @@ function AssessmentPdfRow({
       const res = await apiFetch(`${API_BASE}/assessments/${assessment.id}/pdf`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to load PDF");
+      if (!res.ok) throw new Error("Couldn't load PDF");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       setPdfUrl(url);
@@ -207,7 +207,7 @@ function AssessmentPdfRow({
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to delete");
+      if (!res.ok) throw new Error("Couldn't delete");
       onDeleted(assessment.id);
     } catch {
       setDeleting(false);
@@ -301,7 +301,7 @@ function AssessmentPdfRow({
           ) : locked ? (
             <span
               className="text-muted-foreground/60 flex items-center gap-1 rounded px-1.5 py-1 text-xs"
-              title="Completed assessments are locked — reopen to edit"
+              title="Completed assessments are locked. Reopen one to edit it."
             >
               <Lock className="size-3.5" />
             </span>
@@ -592,7 +592,7 @@ function CombinedPdfButton({
         `${API_BASE}/assessments/group/${cin}/${encodeURIComponent(assessmentType)}/combined-pdf`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      if (!res.ok) throw new Error("Failed to load combined PDF");
+      if (!res.ok) throw new Error("Couldn't load combined PDF");
       const blob = await res.blob();
       window.open(URL.createObjectURL(blob), "_blank");
     } catch (e: unknown) {
@@ -700,7 +700,7 @@ function AssessmentGroupRow({
                 status={uploadStatus}
                 onUpload={onUpload}
               />
-              <InfoTooltip text="Starts a background scraper that adds this qualification and uploads the assessment PDFs directly to Bader SMS, then puts in the badge order for it." />
+              <InfoTooltip text="Adds this qualification to Bader with its assessment PDFs, then orders the badge. It runs in the background." />
               <CompletionControl
                 cin={cin}
                 assessmentType={group.assessment_type}
@@ -894,7 +894,7 @@ export default function AssessmentsOverviewPage() {
       setBulk(null);
       const failed = batch.length - succeeded;
       if (failed)
-        toast.error(`${succeeded} of ${batch.length} uploaded — ${failed} failed`, { duration: 8000 });
+        toast.error(`${succeeded} of ${batch.length} uploaded, ${failed} failed`, { duration: 8000 });
       else toast.success(`All ${batch.length} qualification${batch.length !== 1 ? "s" : ""} uploaded`);
     });
   };
@@ -973,7 +973,7 @@ export default function AssessmentsOverviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-muted-foreground text-sm">
             {bulk
-              ? `${bulk.finished} of ${bulk.total} finished — up to 3 upload at once, the rest are queued.`
+              ? `${bulk.finished} of ${bulk.total} finished. Up to 3 upload at once and the rest wait.`
               : `${pendingUploads.length} qualification${pendingUploads.length !== 1 ? "s" : ""} ready to upload.`}
           </p>
           <Button
@@ -1000,12 +1000,12 @@ export default function AssessmentsOverviewPage() {
         <Alert>
           <Info />
           <AlertTitle className="text-muted-foreground font-normal">
-            Completed assessments are automatically deleted 6 months after they were uploaded.
+            Completed assessments are deleted 6 months after they were uploaded.
           </AlertTitle>
         </Alert>
       )}
 
-      <ErrorAlert message={error} title="Could not load assessments" />
+      <ErrorAlert message={error} title="Couldn't load assessments" />
 
       {loading && (
         <div className="flex flex-col gap-4">
@@ -1024,7 +1024,7 @@ export default function AssessmentsOverviewPage() {
               {search
                 ? `No cadets match "${search}".`
                 : filter === "active"
-                  ? "No active assessments — everything is uploaded or completed."
+                  ? "No active assessments. Everything is uploaded or completed."
                   : filter === "ready"
                     ? "No assessments are ready to upload."
                     : "No completed assessments yet."}

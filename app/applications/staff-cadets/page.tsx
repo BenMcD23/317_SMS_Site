@@ -62,7 +62,7 @@ export default function StaffCadetApplicationsPage() {
         description="Start at 17½. If the process isn't finished by a cadet's 18th birthday they're suspended until it is."
       />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load staff cadet applications" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load staff cadet applications" />
 
       {!error && (
         <CountTabs<Tab>
@@ -87,7 +87,7 @@ export default function StaffCadetApplicationsPage() {
           title={tab === "complete" ? "No finished applications" : "No applications in progress"}
           description={
             tab === "complete"
-              ? "An application lands here once every step is ticked or it's marked complete."
+              ? "Applications move here once every step is ticked, or when you mark them complete."
               : "Start one from the Nearing 18 tab."
           }
         >

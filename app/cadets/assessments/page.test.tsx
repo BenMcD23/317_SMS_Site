@@ -195,12 +195,12 @@ describe("Upload all on the ready tab", () => {
     // The failed start freed its slot straight away.
     expect(api.started).toEqual([100, 101, 102, 103]);
     expect(toast.error).toHaveBeenCalledWith(
-      "Upload failed — Blue Radio for Ben Able",
+      "Upload failed: Blue Radio for Ben Able",
       expect.objectContaining({ description: "Server RAM too low" })
     );
 
     for (const id of [100, 102, 103, 104]) await api.finish(id);
-    expect(toast.error).toHaveBeenCalledWith("4 of 5 uploaded — 1 failed", expect.anything());
+    expect(toast.error).toHaveBeenCalledWith("4 of 5 uploaded, 1 failed", expect.anything());
     // Ben's is still ready, so it can be retried.
     expect(screen.getByRole("button", { name: "Upload all (1)" })).toBeTruthy();
   });

@@ -226,7 +226,7 @@ describe("NCO notes overview", () => {
   it("shows the API's reason when it turns the page away", async () => {
     routes["GET /nco-notes"] = json({ detail: "Staff only" }, 403);
     renderWithQuery(<NcoNotesPage />);
-    expect(await screen.findByText("Could not load the notes")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load the notes")).toBeInTheDocument();
     expect(screen.getByText("Staff only")).toBeInTheDocument();
   });
 });

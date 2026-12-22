@@ -206,12 +206,12 @@ export default function FlyingPaperworkPage() {
         token,
         `${API_BASE}/flying-paperwork/${event.id}/cadets/${cadet.cin}`,
         { method: "PATCH", body: { [form]: value } },
-        "Could not save that tick."
+        "Couldn't save that tick."
       );
       patchCadet(event.id, cadet.cin, saved);
     } catch (e) {
       patchCadet(event.id, cadet.cin, { [form]: !value });
-      toast.error(e instanceof Error ? e.message : "Could not save that tick.");
+      toast.error(e instanceof Error ? e.message : "Couldn't save that tick.");
     }
   }
 
@@ -229,7 +229,7 @@ export default function FlyingPaperworkPage() {
         setEvents((prev) => prev.filter((e) => e.id !== event.id));
         toast.success(`Closed ${event.title}`);
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Could not close the event.");
+        toast.error(e instanceof Error ? e.message : "Couldn't close the event.");
       }
     });
   }
@@ -238,10 +238,10 @@ export default function FlyingPaperworkPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
       <PageHeader
         title="Flying paperwork"
-        description="TG 21, TG 23 and AV Med for every cadet on an AEF or gliding event. Events with nothing ticked drop off once they leave Bader; anything ticked stays until it's closed here."
+        description="TG 21, TG 23 and AV Med for every cadet on an AEF or gliding event. Events with nothing ticked disappear once they leave Bader. Events with a tick stay until you close them here."
       />
 
-      <ErrorAlert message={error} title="Could not load flying paperwork" />
+      <ErrorAlert message={error} title="Couldn't load flying paperwork" />
 
       {loading && <ListSkeleton rows={4} />}
 

@@ -98,9 +98,9 @@ describe("the list", () => {
   });
 
   it("an API error shows why, instead of an empty list", async () => {
-    list = () => json({ detail: "Could not fetch src/data/people.json" }, 500);
+    list = () => json({ detail: "Couldn't fetch src/data/people.json" }, 500);
     renderWithQuery(<WebsitePeoplePage />);
-    expect(await screen.findByText("Could not fetch src/data/people.json")).toBeTruthy();
+    expect(await screen.findByText("Couldn't fetch src/data/people.json")).toBeTruthy();
     expect(screen.queryByText(/on the website yet/)).toBeNull();
     // Nothing to add to until the list (and its ranks) has loaded.
     expect(screen.getByRole("button", { name: "Add staff" })).toBeDisabled();

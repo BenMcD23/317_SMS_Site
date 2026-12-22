@@ -101,7 +101,7 @@ export function NewsletterDialog({
     const selected = e.target.files?.[0];
     if (!selected) return;
     if (selected.type !== "application/pdf") {
-      toast.error("Please select a PDF file.");
+      toast.error("Select a PDF file.");
       return;
     }
     setFile(selected);
@@ -109,20 +109,20 @@ export function NewsletterDialog({
 
   const handleSubmit = async () => {
     if (!idToken) {
-      toast.error("No ID token found. Please log out and back in.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
     if (!title.trim()) {
-      toast.error("Please enter a title.");
+      toast.error("Enter a title.");
       return;
     }
     if (!description.trim()) {
-      toast.error("Please enter a description.");
+      toast.error("Enter a description.");
       return;
     }
     if (mode === "add") {
       if (!issue || isNaN(Number(issue)) || Number(issue) < 1) {
-        toast.error("Please enter a valid issue number.");
+        toast.error("Enter a valid issue number.");
         return;
       }
       if (existingIssues.includes(Number(issue))) {
@@ -130,7 +130,7 @@ export function NewsletterDialog({
         return;
       }
       if (!file) {
-        toast.error("Please select a PDF file.");
+        toast.error("Select a PDF file.");
         return;
       }
     }
@@ -161,8 +161,8 @@ export function NewsletterDialog({
       }
       toast.success(
         mode === "add"
-          ? "Newsletter added! The website will redeploy shortly."
-          : "Newsletter updated! The website will redeploy shortly."
+          ? "Newsletter added. The website updates in a minute or two."
+          : "Newsletter updated. The website updates in a minute or two."
       );
       onOpenChange(false);
       onSuccess();
@@ -183,7 +183,7 @@ export function NewsletterDialog({
           <ResponsiveDialogDescription>
             {mode === "add"
               ? "Upload a new newsletter PDF and its details."
-              : "Update the details below. Uploading a PDF is optional — leave it empty to keep the current one."}
+              : "Change the details below. Only add a PDF if you want to replace the current one."}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
@@ -200,7 +200,7 @@ export function NewsletterDialog({
                   <FileText className="text-primary h-8 w-8" />
                   <p className="text-sm font-medium">{file.name}</p>
                   <p className="text-muted-foreground text-xs">
-                    {(file.size / 1024 / 1024).toFixed(1)} MB — click to change
+                    {(file.size / 1024 / 1024).toFixed(1)} MB. Click to change
                   </p>
                 </>
               ) : (
@@ -264,7 +264,7 @@ export function NewsletterDialog({
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
-              placeholder="Brief summary of this issue's content..."
+              placeholder="What's in this issue"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}

@@ -86,7 +86,7 @@ export function AppraisalForm({
       setDraft({ ...draft, ...filled, generated_by: result.model });
       toast.success(
         result.used_fallback
-          ? `Draft written by ${result.model_label} (the preferred model was out of quota).`
+          ? `Draft written by ${result.model_label} (the usual AI had hit its limit).`
           : `Draft written by ${result.model_label}. Read it through before saving.`
       );
     } catch (e) {
@@ -171,8 +171,8 @@ export function AppraisalForm({
             </div>
           </div>
           <p className="text-muted-foreground text-xs sm:col-span-2">
-            Age and attendance are filled in from the cadet&apos;s record. Edit them if the record is wrong
-            &mdash; what you see here is what the document prints.
+            Age and attendance are filled in from the cadet&apos;s record. Change them here if they&apos;re
+            wrong. The document prints what you see here.
           </p>
         </CardContent>
       </Card>
@@ -184,9 +184,8 @@ export function AppraisalForm({
             Draft it with AI
           </CardTitle>
           <p className="text-muted-foreground text-sm">
-            Sum up the overall points you want to make and the AI writes the five sections in the
-            squadron&apos;s style. It only uses what you give it, and everything comes back below for you to
-            correct.
+            Write down the main points you want to make. The AI turns them into the five sections, using only
+            what you give it, and you can change anything before you save.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -213,7 +212,7 @@ export function AppraisalForm({
             placeholder={
               "e.g. High attender, never misses a parade night.\n" +
               "Excellent at drill, teaches it well.\n" +
-              "Won't tell cadets off — too worried about being liked.\n" +
+              "Won't tell cadets off, too worried about being liked.\n" +
               "Needs to run a session on his own without a senior NCO there."
             }
           />

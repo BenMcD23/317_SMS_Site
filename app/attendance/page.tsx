@@ -214,7 +214,7 @@ export default function AttendancePage() {
   const rateExclAuth = rateExcludingAuthorised(totals);
   const avgPerNight = filtered.length ? Math.round(totals.present / filtered.length) : 0;
 
-  if (error) return <ErrorAlert message={error} title="Could not load attendance" />;
+  if (error) return <ErrorAlert message={error} title="Couldn't load attendance" />;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
@@ -238,7 +238,7 @@ export default function AttendancePage() {
         </div>
       ) : nights.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No attendance recorded yet. It is pulled in by the cadet and staff scrapers.
+          No attendance recorded yet. It comes in when the cadet and staff scrapers run.
         </p>
       ) : (
         <>
@@ -346,7 +346,7 @@ export default function AttendancePage() {
                     name="Turnout"
                     percent
                     height={220}
-                    describe={(m) => `${m.rate}% — ${m.present} of ${m.total} across ${m.nights} night(s)`}
+                    describe={(m) => `${m.rate}%, ${m.present} of ${m.total} across ${m.nights} night(s)`}
                   />
                 </CardContent>
               </Card>
@@ -416,7 +416,7 @@ export default function AttendancePage() {
               </Card>
               {filtered.length > ROW_LIMIT && (
                 <p className="text-muted-foreground text-xs">
-                  Showing the {ROW_LIMIT} most recent of {filtered.length} nights — narrow the dates to see
+                  Showing the {ROW_LIMIT} most recent of {filtered.length} nights. Narrow the dates to see
                   older ones. The stats and chart above cover the whole range.
                 </p>
               )}
@@ -433,7 +433,7 @@ export default function AttendancePage() {
             <ResponsiveDialogDescription>{selected?.registerType ?? "Register"}</ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
           {detailQuery.error ? (
-            <ErrorAlert message={detailQuery.error.message} title="Could not load this night" />
+            <ErrorAlert message={detailQuery.error.message} title="Couldn't load this night" />
           ) : !detail ? (
             <div className="space-y-3">
               <Skeleton className="h-32 w-full" />

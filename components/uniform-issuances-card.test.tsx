@@ -201,7 +201,7 @@ describe("UniformIssuancesCard", () => {
     renderWithQuery(<UniformIssuancesCard baseUrl="/api/stores/issuances/1" />);
     await user.click(await screen.findByRole("button", { name: "Edit Tie" }));
     await user.click(screen.getByRole("button", { name: "Save Tie" }));
-    expect(await screen.findByText("Failed to save")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't save")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save Tie" })).toBeInTheDocument();
   });
 

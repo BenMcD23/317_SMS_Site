@@ -55,7 +55,7 @@ function StaffOverview() {
         />
       </InputGroup>
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load staff" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load staff" />
 
       {loading ? (
         <ListSkeleton rows={6} className="h-14" />

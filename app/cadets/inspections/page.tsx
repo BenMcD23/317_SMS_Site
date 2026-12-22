@@ -434,7 +434,7 @@ function HistoryTab() {
             <AlertDialogDescription>
               This permanently deletes the inspection from <strong>{selectedSheet?.date}</strong>
               {selectedSheet ? ` (${selectedSheet.cadet_count} cadets)` : ""}. All scores and comments for
-              this date will be lost and it cannot be undone.
+              this date will be lost. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -639,7 +639,7 @@ function CadetDetail({ cadet }: { cadet: CadetHistory }) {
           )}
         </h3>
         {faults.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No faults logged — spotless.</p>
+          <p className="text-muted-foreground text-sm">No faults logged.</p>
         ) : (
           <div className="flex flex-col gap-1.5">
             {faults.map(([region, count]) => (
@@ -679,7 +679,7 @@ function CadetDetail({ cadet }: { cadet: CadetHistory }) {
           {ai.text && <AiMarkdown text={ai.text} />}
           {!ai.loading && !ai.error && !ai.text && (
             <p className="text-muted-foreground text-sm">
-              Uses the Groq LLM to spot recurring uniform issues and score trends.
+              The AI looks for faults that keep coming up and whether scores are changing.
             </p>
           )}
         </div>
@@ -903,7 +903,7 @@ export default function InspectionHistoryPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
       <PageHeader
         title="Inspection History"
-        description="Browse past inspections by date, export them to PDF, and track score & uniform trends per cadet, and audit what needs improving most."
+        description="Look back at past inspections, export them as PDFs, and see how each cadet is doing and what needs work."
       />
 
       <Tabs defaultValue="history">

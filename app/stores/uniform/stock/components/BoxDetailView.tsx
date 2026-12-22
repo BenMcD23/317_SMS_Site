@@ -459,8 +459,8 @@ export function BoxDetailView({
             <ResponsiveDialogTitle>Delete {isMisc ? "Area" : `Box ${box.label}`}?</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <p className="text-muted-foreground text-sm">
-            Are you sure you want to delete {isMisc ? "this area" : `box ${box.label}`}? All sections and
-            their stock will be permanently removed. This cannot be undone.
+            This deletes {isMisc ? "this area" : `box ${box.label}`} with all its sections and stock. This
+            cannot be undone.
           </p>
           <ResponsiveDialogFooter>
             <Button variant="outline" onClick={() => setDeleteBoxConfirm(false)}>

@@ -150,7 +150,7 @@ export async function loadError(...responses: Response[]): Promise<Error> {
       })
   );
   console.error("[load] failed:", failed);
-  return new Error(`Failed to load: ${failed.join("; ")}`);
+  return new Error(`Couldn't load: ${failed.join("; ")}`);
 }
 
 /**

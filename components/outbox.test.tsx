@@ -46,10 +46,10 @@ describe("outbox indicator", () => {
 
   it("appears the moment something is queued and lists it", async () => {
     render(<OutboxIndicator />);
-    act(() => void queue("Radio assessment — Cdt Ava Smith"));
+    act(() => void queue("Radio assessment: Cdt Ava Smith"));
     expect(indicator()).toHaveAccessibleName("1 submission waiting to send");
     await userEvent.click(indicator()!);
-    expect(screen.getByText("Radio assessment — Cdt Ava Smith")).toBeInTheDocument();
+    expect(screen.getByText("Radio assessment: Cdt Ava Smith")).toBeInTheDocument();
     expect(screen.getByText(/Saved \d{2} \w{3} \d{4}/)).toBeInTheDocument();
   });
 
@@ -127,7 +127,7 @@ describe("outbox sync", () => {
   });
 
   it("tells the person when the server refuses a queued sheet", async () => {
-    queue("Radio assessment — Cdt Ava Smith");
+    queue("Radio assessment: Cdt Ava Smith");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ detail: "Cadet not found" }), { status: 404 }))
@@ -135,7 +135,7 @@ describe("outbox sync", () => {
     render(<OutboxSync />);
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        "Radio assessment — Cdt Ava Smith wasn't accepted: Cadet not found"
+        "Radio assessment: Cdt Ava Smith wasn't accepted: Cadet not found"
       )
     );
     expect(readOutbox()[0].error).toBe("Cadet not found");

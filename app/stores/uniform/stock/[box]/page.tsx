@@ -89,7 +89,7 @@ export default function BoxPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("Failed to add item");
+      if (!res.ok) throw new Error("Couldn't add item");
       const created = await res.json();
       setStock((prev) =>
         prev.some((i) => i.id === created.id)
@@ -107,7 +107,7 @@ export default function BoxPage() {
   async function handleDeleteItem(id: string) {
     try {
       const res = await fetch(`/api/stores/stock/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete item");
+      if (!res.ok) throw new Error("Couldn't delete item");
       setStock((prev) => prev.filter((i) => i.id !== id));
       setDeleteItemConfirm(null);
     } catch (e: unknown) {
@@ -122,7 +122,7 @@ export default function BoxPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete-box", box }),
       });
-      if (!res.ok) throw new Error("Failed to delete box");
+      if (!res.ok) throw new Error("Couldn't delete box");
       router.push("/stores/uniform/stock");
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -138,7 +138,7 @@ export default function BoxPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "add-section", box, section: name }),
       });
-      if (!res.ok) throw new Error("Failed to add section");
+      if (!res.ok) throw new Error("Couldn't add section");
       setShelfStructure(await res.json());
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -159,7 +159,7 @@ export default function BoxPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rename-section", box, section, newLabel: name }),
       });
-      if (!res.ok) throw new Error("Failed to rename section");
+      if (!res.ok) throw new Error("Couldn't rename section");
       setShelfStructure(await res.json());
       setStock((prev) =>
         prev.map((i) => (i.box === box && i.section === section ? { ...i, section: name } : i))
@@ -176,7 +176,7 @@ export default function BoxPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete-section", box, section }),
       });
-      if (!res.ok) throw new Error("Failed to delete section");
+      if (!res.ok) throw new Error("Couldn't delete section");
       setShelfStructure(await res.json());
       setStock((prev) => prev.filter((i) => !(i.box === box && i.section === section)));
     } catch (e: unknown) {
@@ -203,7 +203,7 @@ export default function BoxPage() {
   if (loadError) {
     return (
       <div className="mx-auto max-w-5xl pb-16">
-        <ErrorAlert message={loadError} title="Could not load stock" />
+        <ErrorAlert message={loadError} title="Couldn't load stock" />
       </div>
     );
   }

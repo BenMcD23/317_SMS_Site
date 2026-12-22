@@ -93,7 +93,7 @@ export default function NcoCommentsPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
         title="NCO Comments"
-        description="Quick notes about a cadet or the squadron — every NCO and staff member can read them and reply"
+        description="Quick notes about a cadet or the squadron. All NCOs and staff can read them and reply."
         actions={newCommentButton}
       />
 
@@ -114,7 +114,7 @@ export default function NcoCommentsPage() {
       {isLoading ? (
         <ListSkeleton rows={3} className="h-28" />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load comments" />
+        <ErrorAlert message={error.message} title="Couldn't load comments" />
       ) : tab === "by-cadet" ? (
         selectedGroup ? (
           <div className="flex flex-col gap-4">
@@ -235,7 +235,7 @@ function CommentList({
       <EmptyState
         icon={MessageSquare}
         title={emptyTitle}
-        description="Drop a quick note here and any NCO or staff member can pick it up and reply."
+        description="Write a note here and any NCO or member of staff can reply."
       >
         {emptyAction}
       </EmptyState>

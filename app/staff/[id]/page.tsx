@@ -45,7 +45,7 @@ function StaffDetail() {
     );
   }
 
-  if (error) return <ErrorAlert message={error} title="Could not load staff member" />;
+  if (error) return <ErrorAlert message={error} title="Couldn't load staff member" />;
   if (!user) return <p className="text-muted-foreground text-sm">Staff member not found.</p>;
 
   const name =
@@ -98,8 +98,7 @@ function StaffDetail() {
               ) : (
                 <>
                   <p className="text-muted-foreground mb-3 text-xs">
-                    Nights attended in the current HTD claim window — these are the figures the HTD form
-                    prefills.
+                    Nights attended in the current HTD claim window. The HTD form uses these figures.
                   </p>
                   <div className="divide-y">
                     {htdMonths.map(([month, count]) => (

@@ -65,7 +65,7 @@ export default function ParadeReportsPage() {
       {isLoading ? (
         <ListSkeleton rows={4} className="h-12" />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load parade reports" />
+        <ErrorAlert message={error.message} title="Couldn't load parade reports" />
       ) : data && !data.onList ? (
         <EmptyState
           icon={MailX}

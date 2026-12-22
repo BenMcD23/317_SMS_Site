@@ -98,7 +98,7 @@ function StateCell({ night }: { night: NcoNight | undefined }) {
         "inline-flex h-6 w-6 items-center justify-center rounded border text-xs font-medium",
         STATE_BADGE[night.state]
       )}
-      title={`${formatDate(night.date)} — ${night.status ?? STATE_LABEL[night.state]}`}
+      title={`${formatDate(night.date)}: ${night.status ?? STATE_LABEL[night.state]}`}
     >
       {displayLetter(night.state, night.status)}
     </span>
@@ -197,7 +197,7 @@ export function NcoAttendance() {
     return type === ALL_TYPES ? selected.nights : selected.nights.filter((n) => n.registerType === type);
   }, [selected, type]);
 
-  if (error) return <ErrorAlert message={error.message} title="Could not load NCO attendance" />;
+  if (error) return <ErrorAlert message={error.message} title="Couldn't load NCO attendance" />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -271,8 +271,7 @@ export function NcoAttendance() {
         </div>
       ) : ncos.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Nobody holds an NCO rank at the moment — the team comes from the rank on each cadet&apos;s record,
-          same as the appraisals page.
+          Nobody holds an NCO rank at the moment. This goes by the rank on each cadet&apos;s record.
         </p>
       ) : (
         <>
@@ -380,7 +379,7 @@ export function NcoAttendance() {
 
           {nights.length > columns.length && (
             <p className="text-muted-foreground text-xs">
-              Showing the {columns.length} most recent of {nights.length} nights as columns — narrow the dates
+              Showing the {columns.length} most recent of {nights.length} nights as columns. Narrow the dates
               to see earlier ones, or select an NCO for their whole register. The figures cover the whole
               range.
             </p>

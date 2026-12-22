@@ -57,8 +57,8 @@ describe("cadet record", () => {
     renderWithQuery(<CadetRecordPage />);
     await screen.findByText("1 qualification expired · 1 expiring within 60 days");
     const items = screen.getAllByRole("listitem").map((li) => li.textContent);
-    expect(items[0]).toMatch(/^Blue Radio — expired/);
-    expect(items[1]).toMatch(/^Activity First Aid — expires/);
+    expect(items[0]).toMatch(/^Blue Radio expired/);
+    expect(items[1]).toMatch(/^Activity First Aid expires/);
     // Not lapsing, so not listed.
     expect(items.join()).not.toContain("Blue Leadership");
   });
