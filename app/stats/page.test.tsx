@@ -508,7 +508,7 @@ describe("click-through to cadets", () => {
   it("clicking a badge level lists those cadets, following the page's filters", async () => {
     const fetch = stubApi({ "/stats/cadets": [drillBody] });
     await renderStats("flight=A&juniors=0");
-    await act(async () => screen.getByRole("button", { name: "Heartstart: 4 — show these cadets" }).click());
+    await act(async () => screen.getByRole("button", { name: "Heartstart: 4, show these cadets" }).click());
     for (let i = 0; i < 3; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Heartstart First Aid")).toBeTruthy();
@@ -524,7 +524,7 @@ describe("click-through to cadets", () => {
       "/stats/history": [[{ date: "2026-04-12T21:00:00", data: current }]],
     });
     await renderStats("from=2026-03-01&to=2026-04-15");
-    await act(async () => screen.getByRole("button", { name: "Heartstart: 19 — show these cadets" }).click());
+    await act(async () => screen.getByRole("button", { name: "Heartstart: 19, show these cadets" }).click());
     for (let i = 0; i < 3; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
     expect(requested(fetch, "&on=2026-04-15")).toBe(true);
     expect(screen.getByText(/As of the snapshot taken 12 Apr 2026/)).toBeTruthy();
@@ -536,9 +536,11 @@ describe("click-through to cadets", () => {
       "/stats/history": [[{ date: "2026-04-12T21:00:00", data: current }]],
     });
     await renderStats("from=2026-03-01&to=2026-04-15");
-    await act(async () => screen.getByRole("button", { name: "Heartstart: 19 — show these cadets" }).click());
+    await act(async () => screen.getByRole("button", { name: "Heartstart: 19, show these cadets" }).click());
     for (let i = 0; i < 3; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
-    expect(screen.getByRole("alert").textContent).toContain("no per-cadet history from that far back");
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Individual cadets weren't being recorded that far back"
+    );
   });
 
   it.each([
@@ -548,7 +550,7 @@ describe("click-through to cadets", () => {
     SESSION.data.role = role;
     stubApi({ "/stats/cadets": [drillBody] });
     await renderStats();
-    await act(async () => screen.getByRole("button", { name: "Heartstart: 19 — show these cadets" }).click());
+    await act(async () => screen.getByRole("button", { name: "Heartstart: 19, show these cadets" }).click());
     for (let i = 0; i < 3; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
     expect(!!within(screen.getByRole("dialog")).queryByRole("link", { name: "Zoë Ó Briain" })).toBe(links);
   });
@@ -587,7 +589,7 @@ describe("classification funnel", () => {
     await renderStats();
     // 20 reached Junior, 9 reached First Class: 11 are Junior and nothing higher.
     expect(
-      screen.getByRole("button", { name: "Junior Cadet: 11 at this level — show these cadets" })
+      screen.getByRole("button", { name: "Junior Cadet: 11 at this level, show these cadets" })
     ).toBeTruthy();
     expect(
       screen.getByText(
@@ -608,11 +610,11 @@ describe("classification funnel", () => {
     // Nobody to list for an empty step.
     expect(
       screen
-        .getByRole("button", { name: "Leading Cadet: 0 at this level — show these cadets" })
+        .getByRole("button", { name: "Leading Cadet: 0 at this level, show these cadets" })
         .hasAttribute("disabled")
     ).toBe(true);
     await act(async () =>
-      screen.getByRole("button", { name: "First Class Cadet: 9 at this level — show these cadets" }).click()
+      screen.getByRole("button", { name: "First Class Cadet: 9 at this level, show these cadets" }).click()
     );
     expect(requested(fetch, "/stats/cadets?classification=First+Class+Cadet")).toBe(true);
   });
@@ -778,7 +780,7 @@ describe("CSV downloads", () => {
     ["Download badges gained as CSV", "badges-gained.csv"],
     ["Download expiring qualifications as CSV", "expiring-qualifications.csv"],
     ["Download badge progression as CSV", "badge-progression.csv"],
-    ["Download badges at a glance as CSV", "badges-at-a-glance.csv"],
+    ["Download badge summary as CSV", "badges-at-a-glance.csv"],
   ])("%s saves %s", async (label, filename) => {
     stubApi();
     await renderStats();
@@ -846,10 +848,10 @@ describe("training progress", () => {
     stubApi({ "/stats/progress": [progress] });
     await renderStats();
     expect(screen.getByText(/4 of 10 cadets have flown in the last year/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Needs PTT: 2 — show these cadets" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Needs PTT: 2, show these cadets" })).toBeTruthy();
     // Nobody to list for an empty state.
     expect(
-      screen.getByRole("button", { name: "Needs a flight: 0 — show these cadets" }).hasAttribute("disabled")
+      screen.getByRole("button", { name: "Needs a flight: 0, show these cadets" }).hasAttribute("disabled")
     ).toBe(true);
   });
 
@@ -857,7 +859,7 @@ describe("training progress", () => {
     const fetch = stubApi({ "/stats/progress": [progress], "/stats/cadets": [drillBody] });
     await renderStats("flight=B&juniors=0");
     expect(requested(fetch, "/stats/progress?flight=B&exclude_juniors=true")).toBe(true);
-    await act(async () => screen.getByRole("button", { name: "Needs PTT: 2 — show these cadets" }).click());
+    await act(async () => screen.getByRole("button", { name: "Needs PTT: 2, show these cadets" }).click());
     expect(requested(fetch, "/stats/cadets?blue_flying=needs_ptt&flight=B&exclude_juniors=true")).toBe(true);
   });
 
@@ -867,12 +869,12 @@ describe("training progress", () => {
     // Everyone's passed Rocketry: nothing to open. (Checked before the dialog
     // opens, which hides the rest of the page from queries.)
     expect(
-      screen.getByRole("button", { name: "Rocketry: 2/2 — show these cadets" }).hasAttribute("disabled")
+      screen.getByRole("button", { name: "Rocketry: 2/2, show these cadets" }).hasAttribute("disabled")
     ).toBe(true);
     const leading = screen.getByRole("region", { name: "Leading exams" });
     expect(leading.textContent).toContain("4 First Class cadets");
     await act(async () =>
-      within(leading).getByRole("button", { name: "Principles of Flight: 0/4 — show these cadets" }).click()
+      within(leading).getByRole("button", { name: "Principles of Flight: 0/4, show these cadets" }).click()
     );
     expect(requested(fetch, "/stats/cadets?exam=acp_33_2&exam_passed=false")).toBe(true);
   });

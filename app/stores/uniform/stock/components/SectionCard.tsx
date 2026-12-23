@@ -200,8 +200,8 @@ export function SectionCard({
             <ResponsiveDialogTitle>Delete Section {section.label}?</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <p className="text-muted-foreground text-sm">
-            Are you sure you want to delete section {section.label}?
-            {items.length > 0 && ` ${items.length} item${items.length !== 1 ? "s" : ""} will be removed.`}{" "}
+            {items.length > 0 &&
+              `${items.length} item${items.length !== 1 ? "s" : ""} will be deleted with it. `}
             This cannot be undone.
           </p>
           <ResponsiveDialogFooter>

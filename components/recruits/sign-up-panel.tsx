@@ -48,7 +48,7 @@ export function SignupPanel() {
 
   async function copy(url: string) {
     if (await copyText(url)) toast.success("Link copied.");
-    else toast.error("Couldn't copy — the link is under the code.");
+    else toast.error("Couldn't copy it. The link is under the code.");
   }
 
   async function download(url: string) {

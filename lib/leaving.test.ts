@@ -36,7 +36,7 @@ describe("leaverQueryDraft", () => {
   it("names the cadet, their attendance and the two weeks' notice", () => {
     const draft = leaverQueryDraft("Zoë Ó Briain", 9, undefined, { attended: 2, possible: 8 });
     expect(draft).toContain(
-      "Zoë Ó Briain's attendance has dropped — they've been to 2 of the last 8 parade nights"
+      "Zoë Ó Briain's attendance has dropped. They've been to 2 of the last 8 parade nights"
     );
     expect(draft).toContain("within two weeks");
   });

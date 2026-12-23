@@ -64,7 +64,7 @@ export function ParentEmailsCard() {
     if (!bcc) return;
     const ok = await copyText(bcc);
     if (ok) toast.success("Copied all parent emails");
-    else toast.error("Couldn't copy — select the text and copy it by hand");
+    else toast.error("Couldn't copy it. Select the text and copy it by hand.");
   }
 
   return (
@@ -86,7 +86,7 @@ export function ParentEmailsCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {error ? (
-          <ErrorAlert message={error.message} title="Could not load parent emails" />
+          <ErrorAlert message={error.message} title="Couldn't load parent emails" />
         ) : isLoading || !data ? (
           <Skeleton className="h-24 w-full" />
         ) : (
@@ -190,12 +190,12 @@ function TemplateEditor({
         session.id_token,
         `${API_BASE}/oc/leaving-email`,
         kind === "save" ? { method: "PUT", body: { subject, body } } : { method: "DELETE" },
-        "Could not save"
+        "Couldn't save"
       );
       await queryClient.invalidateQueries({ queryKey: LEAVING_EMAIL_KEY });
       toast.success(kind === "save" ? "Saved your message" : "Back to the standard message");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Could not save");
+      toast.error(e instanceof Error ? e.message : "Couldn't save");
     } finally {
       setBusy(null);
     }
@@ -206,7 +206,7 @@ function TemplateEditor({
       {loadError && (
         <ErrorAlert
           message={`${loadError.message} Showing the standard message instead.`}
-          title="Could not load your saved message"
+          title="Couldn't load your saved message"
         />
       )}
       <div className="flex flex-col gap-1.5">
@@ -280,7 +280,7 @@ function LeaverRow({
   async function copyMessage() {
     const ok = await copyText(subject ? `Subject: ${subject}\n\n${body}` : body);
     if (ok) toast.success(`Copied message for ${cadet.name}`);
-    else toast.error("Couldn't copy — select the text and copy it by hand");
+    else toast.error("Couldn't copy it. Select the text and copy it by hand.");
   }
 
   return (
@@ -367,14 +367,14 @@ function ParentEmailsRow({
         session.id_token,
         `${API_BASE}/oc/parent-emails/${cin}`,
         { method: "PUT", body: { emails: value } },
-        "Could not save"
+        "Couldn't save"
       );
       setValue(res.parentEmails.join("; "));
       await queryClient.invalidateQueries({ queryKey: LEAVING_KEY });
       toast.success(`Saved ${name}`);
     } catch (e: unknown) {
       // The API names the bad address, so the OC can fix the typo.
-      toast.error(e instanceof Error ? e.message : "Could not save");
+      toast.error(e instanceof Error ? e.message : "Couldn't save");
     } finally {
       setSaving(false);
     }

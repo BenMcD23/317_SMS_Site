@@ -98,7 +98,7 @@ describe("HTD claim page", () => {
   it("someone not on the roster is told why there's nothing to fill in", async () => {
     stubApi(roster([]));
     await renderAs("new@317atc.co.uk");
-    expect(await screen.findByText(/isn't linked to a staff record/)).toBeTruthy();
+    expect(await screen.findByText(/not on the staff roster yet/)).toBeTruthy();
     expect(screen.queryByText("Personal details")).toBeNull();
   });
 
@@ -113,6 +113,6 @@ describe("HTD claim page", () => {
   it("a failed roster load says so", async () => {
     stubApi(() => json({ detail: "boom" }, 500));
     await renderAs("staff@317atc.co.uk");
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Could not load your staff record."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't load your staff record."));
   });
 });

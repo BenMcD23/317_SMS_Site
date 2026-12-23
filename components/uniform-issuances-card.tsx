@@ -100,7 +100,7 @@ export function UniformIssuancesCard({ baseUrl }: Props) {
           items: [{ itemCategory: category, sizeGiven: editSize || null, lastGiven: editDate }],
         }),
       });
-      if (!res.ok) throw new Error("Failed to save");
+      if (!res.ok) throw new Error("Couldn't save");
       const updated: Issuance[] = await res.json();
       setIssuances((prev) => {
         const next = prev.filter((i) => !updated.some((u) => u.itemCategory === i.itemCategory));

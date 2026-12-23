@@ -174,7 +174,7 @@ describe("Flying paperwork page", () => {
   it("an error body shows the error instead of crashing", async () => {
     stubApi(() => json({ detail: "Staff access required" }, 403));
     renderWithQuery(<FlyingPaperworkPage />);
-    expect(await screen.findByText("Could not load flying paperwork")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load flying paperwork")).toBeTruthy();
     // ...and not "no flying events", which would read as everything being done.
     expect(screen.queryByText("No flying events")).toBeNull();
   });

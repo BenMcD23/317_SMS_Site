@@ -129,15 +129,15 @@ export default function SpaceAssessmentPage() {
 
   const handleSubmit = async () => {
     if (!form.cadetCin) {
-      setError("Please select a cadet from the search results.");
+      setError("Select a cadet from the search results.");
       return;
     }
     if (form.checklist.pts && !form.ptsDate) {
-      setError("Please enter the date the Blue Space PTS was completed.");
+      setError("Enter the date the Blue Space PTS was completed.");
       return;
     }
     if (!effectiveSignature) {
-      setError("An instructor signature is required. Please draw or use your saved signature.");
+      setError("Add an instructor signature. Draw one or use your saved one.");
       return;
     }
     if (!form.cadetSignature) {
@@ -145,7 +145,7 @@ export default function SpaceAssessmentPage() {
       return;
     }
     if (!form.assessorName) {
-      setError("Please enter the assessor name.");
+      setError("Enter the assessor name.");
       return;
     }
 
@@ -175,7 +175,7 @@ export default function SpaceAssessmentPage() {
           url: `${API_BASE}/assessments/space/add-assessment`,
           method: "POST",
           body: payload,
-          label: `Blue Space checklist — ${form.cadetName}`,
+          label: `Blue Space checklist: ${form.cadetName}`,
           draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
@@ -191,7 +191,7 @@ export default function SpaceAssessmentPage() {
 
       if (!res.ok) {
         const detail = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(detail?.detail || "Failed to save assessment");
+        throw new Error(detail?.detail || "Couldn't save assessment");
       }
 
       const result = await res.json();
@@ -208,10 +208,7 @@ export default function SpaceAssessmentPage() {
   if (submitted) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-        <SectionHeading
-          title="Space Assessment"
-          description="Blue Space — Fundamentals of the Solar System"
-        />
+        <SectionHeading title="Space Assessment" description="Blue Space: Fundamentals of the Solar System" />
 
         <div className="border-success/30 bg-success/10 flex flex-col items-center gap-6 rounded-xl border px-8 py-12 text-center">
           <SavedHeading
@@ -265,7 +262,7 @@ export default function SpaceAssessmentPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-      <SectionHeading title="Space Assessment" description="Blue Space — Fundamentals of the Solar System" />
+      <SectionHeading title="Space Assessment" description="Blue Space: Fundamentals of the Solar System" />
 
       {(draftRestored || restoredFromServer) && !draftBannerDismissed && (
         <div className="border-warning/30 bg-warning/10 flex items-center justify-between rounded-lg border px-4 py-3 text-sm">

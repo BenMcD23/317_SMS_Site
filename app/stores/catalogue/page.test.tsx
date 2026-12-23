@@ -307,7 +307,7 @@ describe("Catalogue page: editing an item", () => {
     await user.click(await screen.findByRole("button", { name: "Edit Beret" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).queryByRole("button", { name: "Delete item" })).not.toBeInTheDocument();
-    expect(within(dialog).getByText(/retired but not deleted/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/you can retire it but not delete it/)).toBeInTheDocument();
   });
 
   it("deletes an unused item only after confirming", async () => {

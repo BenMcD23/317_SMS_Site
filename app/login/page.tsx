@@ -1,9 +1,13 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button } from "@317/ui-common/components/ui/button";
+import { ErrorAlert } from "@317/ui-common/components/error-alert";
 import { devSignInBuild } from "@/lib/config";
+import { safeCallback } from "@/lib/redirect";
 
 function GoogleIcon() {
   return (
@@ -28,7 +32,30 @@ function GoogleIcon() {
   );
 }
 
+/** What Auth.js (or auth.ts) puts in `?error=`, in words. Before this a refused
+ *  sign-in came back to a login page that said nothing at all. */
+function signInError(code: string | null): string | null {
+  if (!code) return null;
+  if (code === "AccessDenied")
+    return "That Google account isn't in the staff or NCO teams. Use your squadron account, or ask the squadron staff team to add you.";
+  if (code === "AccessCheckFailed")
+    return "We couldn't check your access just now. Wait a minute and try again.";
+  return "Sign-in didn't finish. Try again.";
+}
+
+/** useSearchParams needs a Suspense boundary or the page fails to prerender. */
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <Login />
+    </Suspense>
+  );
+}
+
+function Login() {
+  const params = useSearchParams();
+  const callback = safeCallback(params.get("callbackUrl"));
+  const error = signInError(params.get("error"));
   return (
     <div className="grid min-h-screen lg:grid-cols-[5fr_4fr]">
       {/* Brand panel: a wash of the sidebar accent, nothing busier. */}
@@ -46,10 +73,10 @@ export default function LoginPage() {
             Squadron Management System
           </p>
           <p className="text-sidebar-foreground/70 text-sm leading-relaxed">
-            Marking sheets, stores and the parade-night tools, all in one place for the staff and NCO teams.
+            Marking sheets, stores and parade night tools for staff and NCOs.
           </p>
         </div>
-        <p className="text-sidebar-foreground/50 relative text-xs">For authorised staff and NCOs only.</p>
+        <p className="text-sidebar-foreground/50 relative text-xs">For 317 staff and NCOs.</p>
       </div>
 
       <div className="flex items-center justify-center p-6">
@@ -68,6 +95,8 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {error && <ErrorAlert title="Couldn't sign you in" message={error} />}
+
           <Button
             variant="outline"
             size="lg"
@@ -75,14 +104,14 @@ export default function LoginPage() {
             // prompt=consent here (and only here plus "sign in again"): a
             // deliberate login is what mints a fresh refresh token, which is
             // what keeps the session alive without further Google screens.
-            onClick={() => signIn("google", { redirectTo: "/" }, { prompt: "consent" })}
+            onClick={() => signIn("google", { redirectTo: callback }, { prompt: "consent" })}
           >
             <GoogleIcon />
             Continue with Google
           </Button>
 
           <p className="text-muted-foreground text-center text-xs lg:text-left">
-            Access is restricted to members of the 317 staff and NCO teams.
+            Only 317 staff and NCOs can sign in.
           </p>
 
           {/* ponytail: dev-only role picker for the fake login. The credentials
@@ -97,7 +126,7 @@ export default function LoginPage() {
                     variant="secondary"
                     size="sm"
                     className="flex-1 uppercase"
-                    onClick={() => signIn("credentials", { role, redirectTo: "/" })}
+                    onClick={() => signIn("credentials", { role, redirectTo: callback })}
                   >
                     {role}
                   </Button>

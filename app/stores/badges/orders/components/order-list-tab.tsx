@@ -267,7 +267,7 @@ export function BadgeOrderListTab({
 
   // One "badge — cadet" line each, to paste into the supplier email.
   function copyToOrder() {
-    navigator.clipboard.writeText(toOrder.map((e) => `${e.badgeName} — ${e.cadetName}`).join("\n"));
+    navigator.clipboard.writeText(toOrder.map((e) => `${e.badgeName}: ${e.cadetName}`).join("\n"));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

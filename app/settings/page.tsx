@@ -198,7 +198,7 @@ export default function SettingsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!["image/png", "image/jpeg"].includes(file.type)) {
-      toast.error("Please upload a PNG or JPEG image.");
+      toast.error("Upload a PNG or JPEG image.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -242,7 +242,7 @@ export default function SettingsPage() {
         }
       } else {
         const err = await res.json();
-        toast.error(err.detail ?? "Failed to save signature.");
+        toast.error(err.detail ?? "Couldn't save signature.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -291,7 +291,7 @@ export default function SettingsPage() {
         toast.success("Assessor name saved.");
         setAssessorNameDirty(false);
       } else {
-        toast.error("Failed to save assessor name.");
+        toast.error("Couldn't save assessor name.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -320,7 +320,7 @@ export default function SettingsPage() {
         setPhoneDirty(false);
         toast.success(data.phone_number ? "Phone number saved." : "Phone number removed.");
       } else {
-        toast.error(data.detail ?? "Failed to save phone number.");
+        toast.error(data.detail ?? "Couldn't save phone number.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -345,7 +345,7 @@ export default function SettingsPage() {
         toast.success("Bank details saved.");
         setBankDirty(false);
       } else {
-        toast.error("Failed to save bank details.");
+        toast.error("Couldn't save bank details.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -356,7 +356,7 @@ export default function SettingsPage() {
 
   const handleCredsSave = async () => {
     if (!session?.id_token) {
-      toast.error("No ID Token found. Please log out and back in.");
+      toast.error("You're signed out. Sign in again.");
       return;
     }
     setCredsLoading(true);
@@ -369,8 +369,8 @@ export default function SettingsPage() {
         },
         body: JSON.stringify(creds),
       });
-      if (res.ok) toast.success("Credentials saved!");
-      else toast.error("Failed to save credentials.");
+      if (res.ok) toast.success("Bader login saved.");
+      else toast.error("Couldn't save credentials.");
     } catch {
       toast.error("Server unreachable.");
     } finally {
@@ -382,7 +382,7 @@ export default function SettingsPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-16">
       <PageHeader
         title="Settings"
-        description="Notifications, your assessor identity, signature, text number and Bader credentials"
+        description="Notifications, your assessor name and signature, your mobile number and your Bader login"
       />
 
       {initialLoading ? (
@@ -663,7 +663,7 @@ export default function SettingsPage() {
                   {phoneLinked === false ? (
                     <p className="text-muted-foreground text-sm">
                       Your account isn&apos;t linked to a squadron record yet, so there&apos;s nowhere to save
-                      a number. It links itself once your email shows up on the next roster scrape.
+                      a number. That happens by itself once your email is on the roster.
                     </p>
                   ) : (
                     <>
@@ -691,8 +691,8 @@ export default function SettingsPage() {
                       </div>
                       <p className="text-muted-foreground text-xs">
                         {phoneKind === "cadet"
-                          ? "Saved against your cadet record — the same number the portal shows you."
-                          : "Saved against your staff record on the squadron roster."}
+                          ? "Saved on your cadet record. It's the same number you see on the portal."
+                          : "Saved on your staff record."}
                       </p>
 
                       {savedPhone && inviteUrl && (
@@ -723,9 +723,7 @@ export default function SettingsPage() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Login Settings</CardTitle>
-                  <CardDescription>
-                    Used by the SMS scraper to log in to Bader on your behalf.
-                  </CardDescription>
+                  <CardDescription>Used to log in to Bader as you when a scraper runs.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   {/* Role account */}
@@ -823,8 +821,8 @@ export default function SettingsPage() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Reimbursement Account</CardTitle>
                   <CardDescription>
-                    Auto-filled into the committee payment email when you send receipts off for reimbursement.
-                    Stored encrypted and only ever shared with the committee for a payment request.
+                    Added to the email when you ask the committee to pay you back. Your details are stored
+                    encrypted and only sent to the committee.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

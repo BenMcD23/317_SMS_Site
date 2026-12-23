@@ -30,7 +30,8 @@ import {
   type PortalStaff,
 } from "@/lib/vp-sync";
 
-const NO_OPENER = "Open this from the 317 Sync bookmark on the Volunteer Portal — see Bader Scrapers.";
+const NO_OPENER =
+  "Open this from the 317 Sync bookmark on the Volunteer Portal. The bookmark is on the Bader Scrapers page.";
 
 type SyncCounts = {
   matched: number;
@@ -196,12 +197,12 @@ export default function VpSyncPage() {
           portal!.postMessage(
             {
               type: "sms-vp-progress",
-              text: "synced — cadets can be enrolled on exams from the 317 SMS tab.",
+              text: "synced. You can enrol cadets on exams from the 317 SMS tab.",
             },
             VP_ORIGIN
           );
         } else {
-          done("done — check the 317 SMS tab.");
+          done("done. Check the 317 SMS tab.");
         }
       }
     };
@@ -230,7 +231,7 @@ export default function VpSyncPage() {
     };
     window.addEventListener("message", onMessage);
     // Closing this tab mid-enrolment still lets the bookmark go.
-    const onLeave = () => done("stopped — the 317 SMS tab was closed.");
+    const onLeave = () => done("stopped, because the 317 SMS tab was closed.");
     window.addEventListener("pagehide", onLeave);
 
     (async () => {
@@ -245,7 +246,7 @@ export default function VpSyncPage() {
         staffCins = new Set((Array.isArray(staffRoster) ? staffRoster : []).map((s) => String(s.cin)));
         // `cins` is only for bookmarks from before the relay, which filter themselves.
         portal.postMessage({ type: "sms-vp-ready", cins: roster.map((c) => c.cin) }, VP_ORIGIN);
-        setStatus({ kind: "waiting", text: "Reading from the Volunteer Portal — keep that tab open…" });
+        setStatus({ kind: "waiting", text: "Reading the Volunteer Portal. Keep that tab open…" });
       } catch (err) {
         setStatus({ kind: "error", text: err instanceof Error ? err.message : String(err) });
       }
@@ -346,9 +347,7 @@ function SyncResult({ counts, problems }: { counts: SyncCounts; problems: number
         )}
         <div className="pt-0.5">
           <p className="font-medium">
-            {problems
-              ? "Sync finished with problems — see below."
-              : "Sync complete — you can close this tab."}
+            {problems ? "Sync finished with problems. See below." : "Sync complete. You can close this tab."}
           </p>
           {counts.unmatched > 0 && (
             <p className="text-muted-foreground">
@@ -380,7 +379,7 @@ function ProblemList({ errors }: { errors: PortalError[] }) {
       await navigator.clipboard.writeText(text);
       toast.success("Problems copied");
     } catch {
-      toast.error("Couldn't copy — select the text instead.");
+      toast.error("Couldn't copy it. Select the text instead.");
     }
   };
 
@@ -500,7 +499,7 @@ function EnrolSection({
   }
 
   function finish() {
-    relay.current?.done("done — check the 317 SMS tab.");
+    relay.current?.done("done. Check the 317 SMS tab.");
     setFinished(true);
   }
 

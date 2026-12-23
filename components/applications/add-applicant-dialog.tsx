@@ -112,7 +112,7 @@ export function AddApplicantDialog({
             {roster.isLoading ? (
               <Skeleton className="h-48 w-full" />
             ) : roster.error ? (
-              <ErrorAlert message={roster.error.message} title="Could not load the staff list" />
+              <ErrorAlert message={roster.error.message} title="Couldn't load the staff list" />
             ) : (
               <Controller
                 control={control}

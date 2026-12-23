@@ -145,7 +145,7 @@ export function UserProfileCard({
         setEditing(false);
         toast.success("Profile updated.");
       } else {
-        toast.error("Failed to save profile.");
+        toast.error("Couldn't save profile.");
       }
     } catch {
       toast.error("Server unreachable.");

@@ -77,7 +77,7 @@ export default function RecruitsPage() {
     // The link is the thing staff need next, so it goes straight onto the clipboard.
     if (await copyText(recruit.link)) {
       toast.success(
-        `${recruitName(recruit)} added. Their joining link is copied — send it to ${recruit.parentName}.`
+        `${recruitName(recruit)} added. Their joining link is copied, so send it to ${recruit.parentName}.`
       );
     } else {
       toast.success(`${recruitName(recruit)} added. Open them to copy their joining link.`);
@@ -106,7 +106,7 @@ export default function RecruitsPage() {
 
       <SignupPanel />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load recruits" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load recruits" />
 
       {isLoading && <ListSkeleton rows={5} />}
 

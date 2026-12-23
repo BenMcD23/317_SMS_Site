@@ -184,7 +184,7 @@ export default function BackupsPage() {
         <EmptyState
           icon={ShieldX}
           title="Not authorised"
-          description="This page is restricted to the site owner."
+          description="Only the site owner can see this page."
         >
           <Button variant="outline" asChild>
             <Link href="/">Back to dashboard</Link>
@@ -198,7 +198,7 @@ export default function BackupsPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
       <PageHeader
         title="Database Backups"
-        description={`Daily PostgreSQL backups stored in Google Drive. The newest ${retention} are kept; older ones are deleted automatically.`}
+        description={`A backup is saved to Google Drive every day. The newest ${retention} are kept and older ones are deleted.`}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={load} disabled={loading}>
@@ -271,14 +271,14 @@ export default function BackupsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Preview: {previewFor?.name}</AlertDialogTitle>
             <AlertDialogDescription>
-              Row counts in this backup compared to the current database. The backup is restored into a
-              throwaway database to compute this — your live data is untouched.
+              How many rows this backup has, next to the live database. It&apos;s loaded into a temporary copy
+              to count them, so your live data isn&apos;t touched.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           {previewLoading && (
             <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
-              <Spinner /> Restoring into a scratch database to compare…
+              <Spinner /> Loading the backup to compare…
             </div>
           )}
 

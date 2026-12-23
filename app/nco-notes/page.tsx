@@ -43,7 +43,7 @@ export default function NcoNotesPage() {
           <ListSkeleton rows={4} className="h-14" />
         </>
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load the notes" />
+        <ErrorAlert message={error.message} title="Couldn't load the notes" />
       ) : !ncos.length ? (
         <EmptyState
           icon={Users}
@@ -96,7 +96,7 @@ export default function NcoNotesPage() {
               <EmptyState
                 icon={MessageSquareText}
                 title="No notes yet"
-                description="Tap an NCO above and say or type what you saw. Notes build up into their profile for the next appraisal."
+                description="Tap an NCO above and say or type what you saw. It's kept for their next appraisal."
               />
             )}
           </section>

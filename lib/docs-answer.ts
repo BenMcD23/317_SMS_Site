@@ -126,7 +126,7 @@ export function highlightRuns(
 export function answerAsText(result: DocsAnswer): string {
   if (!result.sources.length) return result.answer;
   const refs = result.sources.map(
-    (s) => `[${s.n}] ${s.filename}${s.location ? `, ${s.location}` : ""} — ${s.url}`
+    (s) => `[${s.n}] ${s.filename}${s.location ? `, ${s.location}` : ""}: ${s.url}`
   );
   return `${result.answer}\n\nSources:\n${refs.join("\n")}`;
 }

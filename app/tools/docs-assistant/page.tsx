@@ -161,8 +161,7 @@ function PendingAnswer({ question }: { question: string }) {
         <Skeleton className="h-4 w-11/12" />
         <Skeleton className="h-4 w-2/3" />
         <p className="text-muted-foreground mt-2 text-xs">
-          Finding the relevant passages and checking each quote against the document — usually under 10
-          seconds.
+          Looking through the documents. This usually takes under 10 seconds.
         </p>
       </CardContent>
     </Card>

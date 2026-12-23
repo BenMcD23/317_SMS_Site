@@ -38,7 +38,7 @@ const ACTIONS = {
 };
 
 describe("badge Order List tab", () => {
-  it("copies the To Order list as one 'badge — cadet' line each, for the supplier email", async () => {
+  it("copies the To Order list as one 'badge: cadet' line each, for the supplier email", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     render(
@@ -50,7 +50,7 @@ describe("badge Order List tab", () => {
       />
     );
     await user.click(screen.getByRole("button", { name: "Copy List" }));
-    expect(writeText).toHaveBeenCalledWith("First Aid – Blue — Amy Able\nSquadron — Ben Bell");
+    expect(writeText).toHaveBeenCalledWith("First Aid – Blue: Amy Able\nSquadron: Ben Bell");
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 

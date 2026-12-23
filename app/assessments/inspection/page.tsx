@@ -499,7 +499,7 @@ export default function InspectionPage() {
           url: `${API_BASE}/inspections`,
           method: "POST",
           body: { date: sheet.date, marks, uniform },
-          label: `Inspection — ${formatDate(sheet.date)}`,
+          label: `Inspection: ${formatDate(sheet.date)}`,
         },
         { token: session.id_token, owner: session.user.email }
       );
@@ -522,12 +522,12 @@ export default function InspectionPage() {
           .map((cin) => cadets.find((c) => c.cin === cin))
           .map((c) => (c ? `${c.first_name} ${c.last_name}` : "Unknown"))
           .join(", ");
-        toast.warning(`Submitted — ${awol.length} marked AWOL: ${names}`);
+        toast.warning(`Submitted. ${awol.length} marked AWOL: ${names}`);
       } else {
         toast.success("Inspection submitted");
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to submit");
+      toast.error(e instanceof Error ? e.message : "Couldn't submit");
     } finally {
       setSubmitting(false);
     }
@@ -620,7 +620,7 @@ export default function InspectionPage() {
         ? toast.success("Draft cleared")
         : // The hook retries the server's copy on the next load.
           toast.warning(
-            "Cleared on this phone. The server's copy goes next time this page opens with signal."
+            "Cleared on this phone. The saved copy will clear next time you open this page with signal."
           )
     );
   }
@@ -683,8 +683,8 @@ export default function InspectionPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Clear this draft?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This removes every recorded cadet from the current, unsaved marking session. Inspections
-                    already completed are not affected. This cannot be undone.
+                    This clears every cadet you&apos;ve marked in this session. Inspections you&apos;ve
+                    already completed aren&apos;t affected. This cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -757,7 +757,7 @@ export default function InspectionPage() {
         // Say why the roster is empty. A 403 here used to read as "no cadets in
         // this flight", which sent us looking at the flight data instead of the
         // permission that was actually blocking it.
-        <ErrorAlert message={cadetsError.message} title="Could not load cadet roster" />
+        <ErrorAlert message={cadetsError.message} title="Couldn't load cadet roster" />
       ) : flightCadets.length === 0 ? (
         <p className="text-muted-foreground text-sm">No cadets found for this flight.</p>
       ) : (

@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 
-import { reauth } from "@/lib/api-fetch";
 import { useApiQuery } from "@/lib/use-api-query";
 import type { Award, SquadronStats } from "@/lib/stats";
 import { Button } from "@317/ui-common/components/ui/button";
@@ -45,14 +43,7 @@ function StatsLink() {
 }
 
 export default function HomePage() {
-  const { data: session } = useSession({ required: true });
-
-  useEffect(() => {
-    if (session?.error) {
-      reauth("/");
-    }
-  }, [session?.error]);
-
+  const { data: session } = useSession();
   const { data: stats = null, isLoading: loading } = useApiQuery<SquadronStats>(
     ["stats", "current"],
     "/stats/current"

@@ -26,7 +26,7 @@ export type OutboxItem = {
   url: string;
   method: string;
   body: unknown;
-  /** What it is, for the outbox list: "Leadership assessment — Cdt Ava Smith". */
+  /** What it is, for the outbox list: "Leadership assessment: Cdt Ava Smith". */
   label: string;
   /** Email of the person who submitted it. */
   owner: string;

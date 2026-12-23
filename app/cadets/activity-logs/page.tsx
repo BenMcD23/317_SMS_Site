@@ -81,7 +81,7 @@ export default function ActivityLogsPage() {
         }
       />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load DofE activity logs" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load DofE activity logs" />
 
       {isLoading && <ListSkeleton rows={5} />}
 

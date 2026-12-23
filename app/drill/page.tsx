@@ -20,10 +20,7 @@ export default function DrillPage() {
   const [tab, setTab] = useState("progress");
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
-      <PageHeader
-        title="Drill"
-        description="Each cadet's progress through the drill syllabus, from first turns to taking a squad."
-      />
+      <PageHeader title="Drill" description="How far each cadet has got with the drill syllabus." />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="progress">Progress</TabsTrigger>

@@ -639,7 +639,7 @@ function Answer({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy — your browser blocked clipboard access.");
+      toast.error("Couldn't copy it. Your browser blocked it.");
     }
   };
 

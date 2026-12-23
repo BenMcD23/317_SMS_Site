@@ -1081,7 +1081,7 @@ export default function AuditPage() {
         description={
           personalHidden
             ? "Check cadet qualifications"
-            : "Check cadet qualifications, medical, and dietary requirements"
+            : "Check cadets' qualifications, medical details and dietary needs"
         }
       />
       <Tabs defaultValue="cadet-check">

@@ -96,7 +96,7 @@ export function NewBadgeOrderDialog({
           })),
         }),
       });
-      if (!res.ok) throw new Error("Failed to create order");
+      if (!res.ok) throw new Error("Couldn't create order");
       const created = await res.json();
       onCreated(created);
       onOpenChange(false);

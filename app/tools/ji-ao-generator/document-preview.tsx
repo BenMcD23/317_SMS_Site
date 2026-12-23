@@ -471,7 +471,7 @@ export function AoPreview({
       {/* The AO template has no placeholder for this — the generator inserts it
           above the signature, and only when it isn't empty. */}
       <FieldNote>
-        Activity Description — optional, left out of the document if blank
+        Activity Description (optional, left out if blank)
         <AiButton onClick={onAi} loading={aiLoading} />
       </FieldNote>
       {f.description.trim() ? <div className="font-bold">Activity Description:</div> : null}
@@ -479,7 +479,7 @@ export function AoPreview({
         label="Activity description"
         value={f.description}
         onChange={(v) => set("description", v)}
-        placeholder="Optional — what the activity is, for staff reading the order…"
+        placeholder="Optional. What the activity is, for staff reading the order…"
       />
 
       <Gap n={2} />

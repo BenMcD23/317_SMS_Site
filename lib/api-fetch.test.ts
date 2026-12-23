@@ -78,6 +78,7 @@ describe("apiFetch", () => {
 
   it("re-auths on the first 401 and never settles (the page is leaving)", async () => {
     const { apiFetch } = await load();
+    window.history.replaceState(null, "", "/stats?range=1y");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respond(401)));
     const pending = apiFetch("/x");
     const outcome = await Promise.race([
@@ -85,7 +86,7 @@ describe("apiFetch", () => {
       new Promise((r) => setTimeout(() => r("hung"), 20)),
     ]);
     expect(outcome).toBe("hung");
-    expect(signIn).toHaveBeenCalledWith("google", { callbackUrl: window.location.pathname }, {});
+    expect(signIn).toHaveBeenCalledWith("google", { callbackUrl: "/stats?range=1y" }, {});
     expect(sessionStorage.getItem("sms:reauth-started-at")).not.toBeNull();
   });
 
@@ -203,6 +204,6 @@ describe("loadError", () => {
       respond(404, { detail: "Cadet not found" }, "http://api.test/cadets/1"),
       respond(500, null, "http://api.test/stats")
     );
-    expect(err.message).toBe("Failed to load: /cadets/1 → 404 (Cadet not found); /stats → 500");
+    expect(err.message).toBe("Couldn't load: /cadets/1 → 404 (Cadet not found); /stats → 500");
   });
 });

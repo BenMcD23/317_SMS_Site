@@ -45,7 +45,7 @@ function Bar({
         type="button"
         disabled={!onClick}
         className="group flex min-w-0 items-center gap-2 text-left disabled:cursor-default"
-        aria-label={`${label}: ${detail ?? value} — show these cadets`}
+        aria-label={`${label}: ${detail ?? value}, show these cadets`}
         onClick={onClick}
       >
         <span className="bg-muted h-4 flex-1 overflow-hidden rounded">
@@ -98,7 +98,7 @@ export function BlueFlyingCard({ progress, onDrill }: { progress: TrainingProgre
                 }
                 onClick={
                   onDrill && counts[s.key]
-                    ? () => onDrill({ blue_flying: s.key }, `Blue Flying — ${s.label}`)
+                    ? () => onDrill({ blue_flying: s.key }, `Blue Flying: ${s.label}`)
                     : undefined
                 }
               />

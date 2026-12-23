@@ -201,8 +201,8 @@ export function BoxCard({
                 </ResponsiveDialogTitle>
               </ResponsiveDialogHeader>
               <p className="text-muted-foreground text-sm">
-                Are you sure you want to delete {isMisc ? box.label : `box ${box.label}`}? All sections and
-                their stock will be permanently removed. This cannot be undone.
+                This deletes {isMisc ? box.label : `box ${box.label}`} with all its sections and stock. This
+                cannot be undone.
               </p>
               <ResponsiveDialogFooter>
                 <Button variant="outline" onClick={() => setDeleteConfirm(false)}>

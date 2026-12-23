@@ -22,12 +22,12 @@ export const APPRAISAL_SECTIONS = [
   {
     key: "general_observations",
     label: "General Observations",
-    hint: "Who they are on squadron overall, what they contribute, and the honest headline.",
+    hint: "What they're like on squadron and what they contribute.",
   },
   {
     key: "effectiveness_in_role",
     label: "Effectiveness in Role",
-    hint: "How they actually perform the NCO job — attendance, reliability, running things.",
+    hint: "How well they do the NCO job: attendance, reliability, running things.",
   },
   {
     key: "strengths",

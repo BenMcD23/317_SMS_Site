@@ -100,7 +100,7 @@ function EntryCard({
         toast.success(`Distance calculated: ${miles} miles`);
       } else {
         const err = await res.json().catch(() => ({}));
-        toast.error(err.detail ?? "Could not calculate distance.");
+        toast.error(err.detail ?? "Couldn't calculate distance.");
       }
     } catch {
       toast.error("Server unreachable.");
@@ -446,7 +446,7 @@ export default function F1771ePage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        toast.error(err.detail ?? "Failed to generate document.");
+        toast.error(err.detail ?? "Couldn't generate document.");
         return;
       }
       await saveResponseAsFile(res, "F1771e.docx");

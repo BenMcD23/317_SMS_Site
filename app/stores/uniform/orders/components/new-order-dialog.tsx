@@ -66,7 +66,7 @@ export function NewUniformOrderDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cadetCin: newCadetCin, items: validItems }),
       });
-      if (!res.ok) throw new Error("Failed to create order");
+      if (!res.ok) throw new Error("Couldn't create order");
       const created = await res.json();
       onCreated(created);
       onOpenChange(false);

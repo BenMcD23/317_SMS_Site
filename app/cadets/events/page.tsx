@@ -299,7 +299,7 @@ export default function CadetEventListPage() {
               <div className="text-destructive flex items-center gap-2">
                 <Ban className="size-4 shrink-0" />
                 <p className="text-sm font-semibold">
-                  {bans.length} cadet{bans.length !== 1 ? "s" : ""} currently banned from events
+                  {bans.length} cadet{bans.length !== 1 ? "s" : ""} banned from events
                 </p>
               </div>
               <div className="flex flex-col gap-2">
@@ -322,7 +322,7 @@ export default function CadetEventListPage() {
         />
       </InputGroup>
 
-      <ErrorAlert message={error} title="Could not load events" />
+      <ErrorAlert message={error} title="Couldn't load events" />
 
       {loading && <ListSkeleton rows={6} />}
 

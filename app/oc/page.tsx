@@ -140,7 +140,7 @@ function PlaceholderCard({
           <Icon className="text-muted-foreground size-4" />
           <CardTitle className="text-base">{title}</CardTitle>
           <Badge variant="secondary" className="ml-auto">
-            Placeholder — no data yet
+            No data yet
           </Badge>
         </div>
         <CardDescription>{description}</CardDescription>
@@ -199,7 +199,7 @@ function TurnoutChart({
             height={200}
             barSize={22}
             minTickGap={12}
-            describe={(row) => `${row[dataKey]}% — ${row[presentKey]} of ${row[totalKey]}`}
+            describe={(row) => `${row[dataKey]}%, ${row[presentKey]} of ${row[totalKey]}`}
           />
         )}
       </CardContent>
@@ -637,7 +637,7 @@ export default function OcDashboardPage() {
           <PlaceholderCard
             icon={ShieldAlert}
             title="Subs at-risk radar"
-            description="Cadets whose subscription payments are overdue or lapsing, once a payments feed exists."
+            description="Cadets who are behind on subs. The site can't get payment data yet."
           />
         </div>
       </section>
@@ -648,7 +648,7 @@ export default function OcDashboardPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-16">
       <PageHeader
         title="OC Dashboard"
-        description="Squadron oversight at a glance"
+        description="How the squadron is doing"
         actions={
           <div className="no-print flex flex-wrap items-center gap-2">
             {arranging ? (
@@ -693,7 +693,7 @@ export default function OcDashboardPage() {
       {/* Only rendered on paper: gives the printout a heading and date. The
           sections below print in the OC's saved order, as on screen. */}
       <div className="print-only mb-2">
-        <h1 className="text-xl font-semibold">317 Squadron — OC Dashboard</h1>
+        <h1 className="text-xl font-semibold">317 Squadron: OC Dashboard</h1>
         <p className="text-muted-foreground text-sm">Printed {formatDate(new Date().toISOString())}</p>
       </div>
 

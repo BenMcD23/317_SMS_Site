@@ -84,7 +84,7 @@ function NewAppraisal() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
       <PageHeader
         title="New NCO Appraisal"
-        description="Everything saves to the squadron record and can be issued as a Word document or PDF."
+        description="It's saved on the site, and you can download it as a Word document or PDF."
         actions={
           <>
             <Button asChild variant="outline">

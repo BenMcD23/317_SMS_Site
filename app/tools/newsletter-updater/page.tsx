@@ -52,13 +52,13 @@ export default function NewsletterManagementPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || "Failed to delete newsletter");
+        throw new Error(data.detail || "Couldn't delete newsletter");
       }
       setNewsletters((prev) => prev?.filter((n) => n.issue !== issue));
       setDeleteConfirm(null);
-      toast.success("Newsletter deleted. The website will redeploy shortly.");
+      toast.success("Newsletter deleted. The website updates in a minute or two.");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to delete newsletter");
+      toast.error(e instanceof Error ? e.message : "Couldn't delete newsletter");
     } finally {
       setDeleting(null);
     }
@@ -81,7 +81,7 @@ export default function NewsletterManagementPage() {
         }
       />
 
-      <ErrorAlert message={error} title="Could not load newsletters" />
+      <ErrorAlert message={error} title="Couldn't load newsletters" />
 
       {loading && <ListSkeleton rows={4} className="h-14" />}
 
@@ -175,8 +175,7 @@ export default function NewsletterManagementPage() {
       )}
 
       <p className="text-muted-foreground text-center text-xs">
-        Changes are committed to GitHub and the squadron website redeploys automatically — allow a minute or
-        two to go live.
+        Changes take a minute or two to show on the website.
       </p>
 
       {/* Add dialog */}

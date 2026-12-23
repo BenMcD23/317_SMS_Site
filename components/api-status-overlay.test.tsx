@@ -44,7 +44,7 @@ describe("ApiStatusOverlay", () => {
     await advance(3_000);
     expect(screen.queryByRole("alertdialog")).toBeNull();
     await advance(3_000);
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("API is down");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("The server is down");
   });
 
   it("a success in between resets the count", async () => {
@@ -86,12 +86,12 @@ describe("ApiStatusOverlay", () => {
     await advance(3_000);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.getByText(/The API is down/)).toBeInTheDocument();
+    expect(screen.getByText(/The server is down/)).toBeInTheDocument();
 
     await advance(5_000); // still down, polls faster while down
-    expect(screen.getByText(/The API is down/)).toBeInTheDocument();
+    expect(screen.getByText(/The server is down/)).toBeInTheDocument();
     await advance(5_000);
-    expect(screen.queryByText(/The API is down/)).toBeNull();
+    expect(screen.queryByText(/The server is down/)).toBeNull();
   });
 
   it("an outage hint from a failed request brings the next check forward", async () => {

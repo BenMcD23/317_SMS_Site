@@ -47,7 +47,6 @@ export function FlyingCard({ flights, stages }: { flights: Flight[]; stages: Fly
             <p className="text-sm font-medium">
               Blue Flying{" "}
               <span className={cn("font-normal", blueDone ? "text-success" : "text-muted-foreground")}>
-                —{" "}
                 {blueDone
                   ? "all stages done"
                   : `${stages.filter((s) => s.done).length} of ${stages.length} stages`}

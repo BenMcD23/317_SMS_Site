@@ -217,7 +217,7 @@ export default function OrdersPage() {
     setPullingIn(true);
     try {
       const res = await fetch("/api/stores/orders/kit-flight", { method: "POST" });
-      if (!res.ok) throw new Error("Failed to pull in C Flight");
+      if (!res.ok) throw new Error("Couldn't pull in C Flight");
       const created: Order[] = await res.json();
       if (created.length > 0) setOrders((prev) => [...created, ...prev]);
     } catch (e: unknown) {
@@ -229,7 +229,7 @@ export default function OrdersPage() {
 
   function handlePullInCFlight() {
     openConfirm(
-      "Add every C Flight cadet to kitting (skipping any already here)? Each gets 1 of each item, with both male and female variants of shirts/trousers — delete the ones that don't apply.",
+      "Add every C Flight cadet to kitting (skipping any already here)? Each gets 1 of each item, with both male and female shirts and trousers. Delete the ones that don't apply.",
       doPullInCFlight
     );
   }
@@ -254,7 +254,7 @@ export default function OrdersPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(issuanceBody),
       });
-      if (!res.ok) throw new Error("Failed to mark as given");
+      if (!res.ok) throw new Error("Couldn't mark as given");
       // The issuance can change "last received" on this cadet's other orders
       // too, so reload them all. The cards stay on screen while it does.
       await workflow.reload();
@@ -275,7 +275,7 @@ export default function OrdersPage() {
         item.id,
         "undo-given",
         { by: currentUser },
-        "Failed to undo"
+        "Couldn't undo"
       );
       // Undoing puts the cadet's "last received" back, which shows on their
       // other orders too, so reload them all. The cards stay on screen.
@@ -512,7 +512,7 @@ export default function OrdersPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderItemId: itemId, ...(tieVariant ? { tieVariant } : {}) }),
       });
-      if (!res.ok) throw new Error("Failed to add to logs form");
+      if (!res.ok) throw new Error("Couldn't add to logs form");
       await refreshLogsForms();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -533,7 +533,7 @@ export default function OrdersPage() {
     if (itemId) setAddingToLogsFormId(itemId);
     try {
       const res = await fetch(`/api/stores/logs-forms/entries/${entryId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to remove entry");
+      if (!res.ok) throw new Error("Couldn't remove entry");
       await refreshLogsForms();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -548,7 +548,7 @@ export default function OrdersPage() {
       async () => {
         try {
           const res = await fetch(`/api/stores/logs-forms/${formId}/mark-ordered`, { method: "POST" });
-          if (!res.ok) throw new Error("Failed to mark as ordered");
+          if (!res.ok) throw new Error("Couldn't mark as ordered");
           await refreshLogsForms();
         } catch (e: unknown) {
           setError(e instanceof Error ? e.message : "Unknown error");

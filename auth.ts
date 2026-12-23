@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
-import type { JWT } from "next-auth/jwt";
-import { authConfig, DEV_USERS, type DevRole } from "./auth.config";
-import { google } from "googleapis";
+import { getToken, type JWT } from "next-auth/jwt";
+import { headers } from "next/headers";
+import { authConfig, DEV_USERS, SESSION_COOKIE, type DevRole } from "./auth.config";
 import { API_BASE } from "@/lib/config";
 
 // The client sends the raw Google id_token to the API, and Google only issues
@@ -24,60 +24,48 @@ const ID_TOKEN_GRACE_S = 60;
 // short enough that a blip doesn't strand the session.
 const REUSE_FLOOR_S = 30;
 
-const STAFF_GROUP = "staff@317atc.co.uk";
-const SNCO_GROUP = "snco@317atc.co.uk";
-const NCO_GROUP = "ncoteam@317atc.co.uk";
-const IMPERSONATE_EMAIL = "ci.mcdonald@317atc.co.uk";
+type Access = { role: "staff" | "snco" | "nco" | null; is_oc: boolean };
 
-function makeAdminClient() {
-  const auth = new google.auth.JWT({
-    email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    key: process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/^"|"$/g, "")?.replace(/\\n/g, "\n"),
-    scopes: ["https://www.googleapis.com/auth/admin.directory.group.member.readonly"],
-    subject: IMPERSONATE_EMAIL,
-  });
-  return google.admin({ version: "directory_v1", auth });
-}
-
-async function isGroupMember(
-  admin: ReturnType<typeof makeAdminClient>,
-  group: string,
-  userEmail: string
-): Promise<boolean> {
-  try {
-    await admin.members.get({ groupKey: group, memberKey: userEmail });
-    return true;
-  } catch (e: unknown) {
-    const err = e as { code?: number | string; response?: { status?: number } };
-    const status = Number(err.code ?? err.response?.status);
-    // 404 = definitively not a member. Anything else (network, quota, auth)
-    // means the lookup itself failed — propagate so callers can tell
-    // "no role" apart from "couldn't check".
-    if (status === 404) return false;
-    throw e;
-  }
-}
-
-/** Role from Workspace group membership. Throws if the lookup itself fails. */
-async function getUserRole(userEmail: string): Promise<"staff" | "snco" | "nco" | null> {
-  const admin = makeAdminClient();
-  if (await isGroupMember(admin, STAFF_GROUP, userEmail)) return "staff";
-  if (await isGroupMember(admin, SNCO_GROUP, userEmail)) return "snco";
-  if (await isGroupMember(admin, NCO_GROUP, userEmail)) return "nco";
-  return null;
-}
-
-/** Whether the API counts this user as an OC. Its OC_EMAIL is the only list, so
- * the site never needs a copy. Throws if the API can't answer, so the caller
- * decides what a failure means. */
-async function fetchIsOc(idToken: string): Promise<boolean> {
-  const res = await fetch(`${API_BASE}/oc/me`, {
+/**
+ * What the API says this person is. It reads the Google Groups and holds the OC
+ * list, so the site keeps no copy of either and no key to read them with.
+ *
+ * A 403 is an account outside the squadron's Workspace: a definite "no role".
+ * Anything else that isn't an answer throws, so callers can tell "no role"
+ * apart from "couldn't check".
+ */
+async function fetchAccess(idToken: string): Promise<Access> {
+  const res = await fetch(`${API_BASE}/access/me`, {
     headers: { Authorization: `Bearer ${idToken}` },
     // Sign-in waits on this; a hung API mustn't hold it up.
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) throw new Error(`GET /oc/me: ${res.status}`);
-  return (await res.json()).is_oc === true;
+  if (res.status === 403) return { role: null, is_oc: false };
+  if (!res.ok) throw new Error(`GET /access/me: ${res.status}`);
+  const body = await res.json();
+  return { role: body.role ?? null, is_oc: body.is_oc === true };
+}
+
+/**
+ * The refresh token in the session this sign-in is about to replace.
+ *
+ * Google sends one only from the consent screen, and Auth.js starts each
+ * sign-in from an empty token, so a silent re-auth threw away the only thing
+ * that can renew the session and the user was back at Google an hour later.
+ * Only the same person's: a shared device may hold someone else's session.
+ */
+async function heldRefreshToken(email: string | null | undefined): Promise<string | undefined> {
+  try {
+    const held = await getToken({
+      req: { headers: await headers() },
+      secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
+      cookieName: SESSION_COOKIE,
+    });
+    return held?.email && held.email === email ? held.refresh_token : undefined;
+  } catch (e) {
+    console.error("[jwt] couldn't read the previous session:", e);
+    return undefined;
+  }
 }
 
 function idTokenExp(idToken: string): number {
@@ -236,7 +224,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return {
             ...token,
             role,
-            is_oc: await fetchIsOc(id_token).catch(() => false),
+            is_oc: await fetchAccess(id_token).then(
+              (a) => a.is_oc,
+              () => false
+            ),
             id_token,
             // No Google behind it to renew from, so just outlive the session.
             expires_at: Math.floor(Date.now() / 1000) + 366 * 24 * 60 * 60,
@@ -247,31 +238,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // into sms.session-token.0/.1 — and stale chunks from an earlier login
         // shadow a later unchunked cookie, breaking the session permanently.
         token.id_token = account.id_token;
-        // Google returns a refresh_token only on a consent-granting sign-in.
-        // Every silent re-auth after that comes back without one, so assigning
-        // it blindly overwrote the only credential that can renew the session —
-        // and the user was back at Google an hour later, then every hour after
-        // that. Keep the grant we already hold unless Google sends a new one.
-        token.refresh_token = account.refresh_token ?? token.refresh_token;
+        token.refresh_token = account.refresh_token ?? (await heldRefreshToken(user?.email));
         // The id_token's own `exp`, matching what the renewal path stores: the
         // id_token is what the API checks, and account.expires_at describes the
         // access token, which we neither send nor keep.
         token.expires_at = (account.id_token ? idTokenExp(account.id_token) : 0) || account.expires_at;
         // A fresh sign-in clears whatever went wrong with the previous one.
         token.error = undefined;
-        try {
-          token.role = (await getUserRole(user!.email!)) ?? undefined;
-        } catch (e) {
-          console.error("[jwt] role lookup failed:", e);
-          token.role = undefined;
-        }
-        try {
-          token.is_oc = token.id_token ? await fetchIsOc(token.id_token) : false;
-        } catch (e) {
-          // Only hides the OC pages until the next renewal; the API still decides.
-          console.error("[jwt] OC lookup failed:", e);
-          token.is_oc = false;
-        }
+        // Throws if the API can't answer, which lands on /login with a message.
+        // A session saved without a role would be stuck on /unauthorized.
+        const access = await fetchAccess(account.id_token!);
+        token.role = access.role ?? undefined;
+        token.is_oc = access.is_oc;
         return token;
       }
 
@@ -285,25 +263,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // role for the rest of the 30-day session. If the lookup itself fails,
       // keep the current role rather than locking them out.
       try {
-        fresh.role = (await getUserRole(fresh.email as string)) ?? undefined;
+        const access = await fetchAccess(fresh.id_token!);
+        fresh.role = access.role ?? undefined;
+        fresh.is_oc = access.is_oc;
       } catch (e) {
         console.error("[jwt] role re-check failed, keeping existing role:", e);
-      }
-      try {
-        fresh.is_oc = await fetchIsOc(fresh.id_token!);
-      } catch (e) {
-        console.error("[jwt] OC re-check failed, keeping existing:", e);
       }
       return fresh;
     },
     async signIn({ user, account }) {
       if (account?.provider === "credentials") return true; // dev bypass only
-      if (!user.email) return false;
+      if (!user.email || !account?.id_token) return false;
       try {
-        return (await getUserRole(user.email)) !== null;
+        return (await fetchAccess(account.id_token)).role !== null;
       } catch (e) {
+        // Not a refusal: the login page says to try again, not "no access".
         console.error("[signIn] role lookup failed:", e);
-        return false;
+        return "/login?error=AccessCheckFailed";
       }
     },
   },

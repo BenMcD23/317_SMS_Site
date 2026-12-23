@@ -46,7 +46,7 @@ function LessonQr({ lesson, url }: { lesson: LessonCode; url: string }) {
 
   async function copy() {
     if (await copyText(url)) toast.success("Link copied.");
-    else toast.error("Couldn't copy — the link is under the code.");
+    else toast.error("Couldn't copy it. The link is under the code.");
   }
 
   return (

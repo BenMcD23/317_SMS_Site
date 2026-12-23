@@ -86,7 +86,7 @@ export function ProgrammeRecord({ month, year }: { month: string; year: string }
     <section className="flex flex-col gap-3" aria-label="Programme for the stats">
       <SectionHeading
         title="Programme for the stats"
-        description="Copies what each flight does each night into the site, so the stats page can set turnout against it. Each Sunday evening last, this and next month are re-read automatically."
+        description="Copies the programme into the site, so the stats page can compare it with turnout. Last month, this month and next month are read again every Sunday evening."
       />
       <div className="flex flex-wrap gap-2">
         <Button className="h-9" onClick={importMonth} disabled={importing || !session}>

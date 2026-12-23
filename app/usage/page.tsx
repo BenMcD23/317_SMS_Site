@@ -161,7 +161,7 @@ export default function UsagePage() {
         <EmptyState
           icon={ShieldX}
           title="Not authorised"
-          description="This page is restricted to the site owner."
+          description="Only the site owner can see this page."
         >
           <Button variant="outline" asChild>
             <Link href="/">Back to dashboard</Link>

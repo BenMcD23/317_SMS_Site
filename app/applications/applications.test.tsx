@@ -572,7 +572,7 @@ describe("Adult staff applications", () => {
     await show(<AdultStaffApplicationsPage />);
     await userEvent.click((await screen.findAllByRole("button", { name: "Add applicant" }))[0]);
     const dialog = screen.getByRole("dialog");
-    expect(await within(dialog).findByText("Could not load the staff list")).toBeTruthy();
+    expect(await within(dialog).findByText("Couldn't load the staff list")).toBeTruthy();
     expect(within(dialog).getByText("Staff access required")).toBeTruthy();
     await userEvent.click(within(dialog).getByRole("button", { name: "Add applicant" }));
     expect(calls(fetch, "POST", "/applications/uniformed")).toHaveLength(0);

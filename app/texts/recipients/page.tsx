@@ -149,7 +149,7 @@ export default function TextRecipientsPage() {
   );
 
   useEffect(() => {
-    if (recipientsError) toast.error(`Failed to load recipients: ${recipientsError}`);
+    if (recipientsError) toast.error(`Couldn't load recipients: ${recipientsError}`);
   }, [recipientsError]);
 
   useEffect(() => {
@@ -335,7 +335,7 @@ export default function TextRecipientsPage() {
         return;
       }
       toast.success(
-        `Imported ${data.imported} number${data.imported !== 1 ? "s" : ""} — ` +
+        `Imported ${data.imported} number${data.imported !== 1 ? "s" : ""}: ` +
           `${data.matched} onto a cadet or staff record, ${data.extras} kept without one` +
           (data.skipped
             ? ` (${data.skipped} row${data.skipped !== 1 ? "s" : ""} without a phone number skipped)`
@@ -401,8 +401,9 @@ export default function TextRecipientsPage() {
         Cadets set their own number on the cadet portal and staff set theirs in{" "}
         <a href="/settings" className="underline underline-offset-4">
           Settings
-        </a>{" "}
-        — both land here on their own. Add a number by hand only for someone with no account, like a parent.
+        </a>
+        . Both show up here by themselves. Only add a number by hand for someone with no account, like a
+        parent.
       </p>
 
       <Card>
@@ -412,9 +413,8 @@ export default function TextRecipientsPage() {
             WhatsApp community
           </CardTitle>
           <CardDescription>
-            Cadets and staff are shown this link once they&apos;ve saved a number, so they can join themselves
-            — WhatsApp has no way for us to add anyone directly. Paste the community&apos;s invite link here;
-            leave it empty to hide the prompt.
+            Cadets and staff see this link once they&apos;ve saved a number, so they can join the community.
+            We can&apos;t add them ourselves. Paste the invite link here, or leave it empty to hide it.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
@@ -449,12 +449,12 @@ export default function TextRecipientsPage() {
         <EmptyState
           icon={Contact}
           title="No recipients yet"
-          description="Nobody has saved a mobile number yet, and no numbers have been added by hand — so there is nowhere for a text to go."
+          description="There are no numbers yet, so texts won't go to anyone."
         />
       ) : (
         <>
           <p className="text-muted-foreground text-sm">
-            {recipients.length} recipient{recipients.length !== 1 ? "s" : ""} — {counts.cadet} cadet
+            {recipients.length} recipient{recipients.length !== 1 ? "s" : ""}: {counts.cadet} cadet
             {counts.cadet !== 1 ? "s" : ""}, {counts.staff} staff, {counts.extra} without an account.
           </p>
           <InputGroup>
@@ -705,8 +705,8 @@ export default function TextRecipientsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="merge">Merge — add new numbers, update existing</SelectItem>
-                  <SelectItem value="replace">Replace — wipe the added-by-hand numbers first</SelectItem>
+                  <SelectItem value="merge">Merge: add new numbers and update existing ones</SelectItem>
+                  <SelectItem value="replace">Replace: clear the numbers added by hand first</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
@@ -738,7 +738,7 @@ export default function TextRecipientsPage() {
                 `${deleting.name || deleting.surname}${privateText(deleting.phone_number) ? ` (${deleting.phone_number})` : ""}`}{" "}
               will no longer receive parade night texts.
               {deleting && deleting.source !== "extra"
-                ? " Their record stays — only the number is cleared, and they can save a new one themselves."
+                ? " Only the number is removed, not their record. They can save a new one themselves."
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>

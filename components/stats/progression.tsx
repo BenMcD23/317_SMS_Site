@@ -48,9 +48,9 @@ export function ClassificationFunnel({
       <CardHeader>
         <CardTitle className="text-base">Classification funnel</CardTitle>
         <CardDescription>
-          Bars: cadets on strength at their current classification. Under each: how many of those who reached
-          the step before have since moved up to this one (recent joiners haven&apos;t had time yet), and the
-          median time it took them
+          The bars show how many cadets are at each classification now. Under each is how many of those who
+          reached the step before have moved up to it, and the median time it took. Recent joiners
+          haven&apos;t had time yet.
         </CardDescription>
         <CardAction>
           <StatDownloads
@@ -82,7 +82,7 @@ export function ClassificationFunnel({
                     type="button"
                     disabled={!onDrill || at(i) === 0}
                     className="group flex items-center gap-2 text-left disabled:cursor-default"
-                    aria-label={`${s.name}: ${at(i)} at this level — show these cadets`}
+                    aria-label={`${s.name}: ${at(i)} at this level, show these cadets`}
                     onClick={() =>
                       onDrill?.(
                         { classification: s.name, ...(flight ? { flight } : {}) },
@@ -133,8 +133,8 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
       <CardHeader>
         <CardTitle className="text-base">Intake retention</CardTitle>
         <CardDescription>
-          Cadets by intake, and how many were still coming 3, 6 and 12 months later. Leavers are only known
-          since per-cadet tracking began, so earlier intakes are left out
+          Cadets by intake, and how many were still coming 3, 6 and 12 months later. Older intakes aren&apos;t
+          shown, because we didn&apos;t record leavers back then
         </CardDescription>
         <CardAction>
           <StatDownloads
@@ -156,8 +156,8 @@ export function IntakeRetention({ rows }: { rows: RetentionRow[] }) {
       <CardContent>
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No intakes yet. Each cadet is recorded weekly, so new joiners show up here from their first week,
-            and the 3, 6 and 12 month columns fill in as they pass.
+            No intakes yet. New joiners show up here in their first week, and the 3, 6 and 12 month columns
+            fill in over time.
           </p>
         ) : (
           <Table>

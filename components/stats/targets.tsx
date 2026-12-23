@@ -381,7 +381,7 @@ export function TargetsSection({
         <div className="flex flex-col gap-0.5">
           <h2 className="text-lg font-semibold tracking-tight">Targets</h2>
           <p className="text-muted-foreground text-sm">
-            Projections fit a straight line through the selected range, so treat them as a guide
+            Projections assume things carry on at the same rate, so treat them as a guide
           </p>
         </div>
         {canEdit && (

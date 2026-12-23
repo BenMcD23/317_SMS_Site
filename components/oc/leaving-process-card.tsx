@@ -80,14 +80,14 @@ export function LeavingProcessCard() {
         </CardTitle>
         <CardDescription>
           {data?.currentParadeNight
-            ? `Cadets at under 40% of parade nights in the eight weeks to ${formatDate(data.currentParadeNight)}. Click one to take it forward.`
+            ? `Cadets at under 40% of parade nights in the eight weeks to ${formatDate(data.currentParadeNight)}. Click one to start the process.`
             : "Cadets at under 40% of parade nights over the last eight weeks."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 p-0">
         {error ? (
           <div className="px-6 pb-6">
-            <ErrorAlert message={error.message} title="Could not load the leaving process" />
+            <ErrorAlert message={error.message} title="Couldn't load the leaving process" />
           </div>
         ) : isLoading || !data ? (
           <div className="px-6 pb-6">
@@ -105,8 +105,8 @@ export function LeavingProcessCard() {
                 <Alert>
                   <AlertTriangle className="text-destructive" />
                   <AlertTitle>
-                    {ready} cadet{ready !== 1 ? "s have" : " has"} had their two weeks&apos; notice — ready to
-                    ask the adjutant to remove.
+                    {ready} cadet{ready !== 1 ? "s have" : " has"} had their two weeks&apos; notice. You can
+                    now ask the adjutant to remove them.
                   </AlertTitle>
                 </Alert>
               </div>
@@ -244,7 +244,7 @@ function LeavingDialogBody({
 
   async function copy(text: string, what: string) {
     if (await copyText(text)) toast.success(`Copied ${what}`);
-    else toast.error("Couldn't copy — select the text and copy it by hand");
+    else toast.error("Couldn't copy it. Select the text and copy it by hand.");
   }
 
   return (
@@ -253,7 +253,7 @@ function LeavingDialogBody({
         <ResponsiveDialogTitle>{cadet.name}</ResponsiveDialogTitle>
         <ResponsiveDialogDescription>
           Last on parade {formatDate(cadet.lastAttended)}
-          {cadet.weeksAbsent !== null && ` — ${cadet.weeksAbsent} weeks ago`}. They&apos;ve been to{" "}
+          {cadet.weeksAbsent !== null && `, ${cadet.weeksAbsent} weeks ago`}. They&apos;ve been to{" "}
           {attendanceText(cadet)}.
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
@@ -303,7 +303,7 @@ function LeavingDialogBody({
             Marked as sent {formatDate(cadet.notifiedAt)}
             {cadet.status === "waiting" &&
               cadet.daysLeft !== null &&
-              ` — ${cadet.daysLeft} day(s) of notice left`}
+              `, ${cadet.daysLeft} day(s) of notice left`}
             .
           </p>
         ) : (
@@ -311,7 +311,7 @@ function LeavingDialogBody({
             size="sm"
             disabled={busy !== null}
             onClick={() =>
-              call("notified", "/notified", "POST", "Marked as sent — the two weeks' notice has started")
+              call("notified", "/notified", "POST", "Marked as sent. The two weeks' notice has started.")
             }
           >
             {busy === "notified" ? (
@@ -319,7 +319,7 @@ function LeavingDialogBody({
             ) : (
               <Check data-icon="inline-start" />
             )}
-            I&apos;ve sent it — start two weeks&apos; notice
+            I&apos;ve sent it, start the two weeks&apos; notice
           </Button>
         )}
       </section>

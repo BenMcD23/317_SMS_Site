@@ -62,7 +62,7 @@ export default function AdultStaffApplicationsPage() {
         }
       />
 
-      <ErrorAlert message={error?.message ?? null} title="Could not load adult staff applications" />
+      <ErrorAlert message={error?.message ?? null} title="Couldn't load adult staff applications" />
 
       {!error && (
         <CountTabs<Tab>
@@ -84,7 +84,7 @@ export default function AdultStaffApplicationsPage() {
           title={tab === "complete" ? "No finished applications" : "No applications in progress"}
           description={
             tab === "complete"
-              ? "An application lands here once the applicant has done their CIC or it's marked complete."
+              ? "Applications move here once the applicant has done their CIC, or when you mark them complete."
               : "Add someone applying to join as uniformed staff to track their application."
           }
         >

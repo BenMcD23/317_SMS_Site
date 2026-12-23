@@ -231,7 +231,7 @@ describe("OC dashboard export", () => {
     fireEvent.click(screen.getByRole("button", { name: "Print / PDF" }));
     expect(print).toHaveBeenCalledOnce();
     // The printout is this page, so its sections come out in the same order.
-    expect(screen.getByText("317 Squadron — OC Dashboard")).toBeTruthy();
+    expect(screen.getByText("317 Squadron: OC Dashboard")).toBeTruthy();
     expect(sectionOrder()).toEqual([
       "In the Pipeline",
       "Committee Requests",

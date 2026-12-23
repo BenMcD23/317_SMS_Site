@@ -64,7 +64,7 @@ describe("useApiStatus", () => {
   it("a 401 re-auths instead of showing an error", async () => {
     health(401);
     const { result } = renderHook(() => useApiStatus());
-    await waitFor(() => expect(reauth).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(reauth).toHaveBeenCalledWith());
     expect(result.current).toBe("checking");
     expect(outages).toBe(0);
   });
@@ -82,10 +82,10 @@ describe("useApiStatus", () => {
     vi.stubGlobal("fetch", fetchMock);
     session = { id_token: "tok", error: "RefreshTokenExpired" };
     renderHook(() => useApiStatus());
-    expect(reauth).toHaveBeenCalledWith(expect.any(String), { consent: true });
+    expect(reauth).toHaveBeenCalledWith(undefined, { consent: true });
     session = { id_token: "tok2", error: "RefreshAccessTokenError" };
     renderHook(() => useApiStatus());
-    expect(reauth).toHaveBeenLastCalledWith(expect.any(String), { consent: false });
+    expect(reauth).toHaveBeenLastCalledWith(undefined, { consent: false });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -115,6 +115,6 @@ describe("ApiStatusBadge", () => {
   it("sign in again forces a re-auth even inside the cooldown", async () => {
     render(<ApiStatusBadge status="auth-error" />);
     await userEvent.setup().click(screen.getByRole("button", { name: "sign in again" }));
-    expect(reauth).toHaveBeenCalledWith(expect.any(String), { force: true });
+    expect(reauth).toHaveBeenCalledWith(undefined, { force: true });
   });
 });

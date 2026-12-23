@@ -400,8 +400,8 @@ function BankItemDialog({
                   busy={NOBODY_BUSY}
                 />
                 <FieldDescription>
-                  Put on the session wherever it&apos;s placed, so the checks see if they&apos;re away or
-                  double-booked.
+                  They&apos;re put on the session each time you use it, and the checks warn you if
+                  they&apos;re away or double-booked.
                 </FieldDescription>
               </Field>
             )}

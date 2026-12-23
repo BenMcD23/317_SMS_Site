@@ -203,8 +203,7 @@ function AuditFigures({ audit }: { audit: Audit }) {
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">Fault areas, most entrenched first</h3>
         <p className="text-muted-foreground text-xs">
-          Persistent means faulted in that area on two inspections running that the cadet attended: told, and
-          not fixed.
+          Persistent means the cadet had a fault in that area at two inspections in a row.
         </p>
         {audit.faults.length === 0 ? (
           <p className="text-muted-foreground text-sm">No faults logged.</p>

@@ -261,15 +261,15 @@ export default function MoiAssessmentPage() {
 
   const handleSubmit = async () => {
     if (!form.cadetCin || !form.cadetSurname) {
-      setError("Please select a candidate from the search.");
+      setError("Search for a candidate and select them.");
       return;
     }
     if (!allAnswered) {
-      setError("Please score all 13 questions before submitting.");
+      setError("Score all 13 questions first.");
       return;
     }
     if (!form.assessorName) {
-      setError("Please enter the assessor name.");
+      setError("Enter the assessor name.");
       return;
     }
 
@@ -311,7 +311,7 @@ export default function MoiAssessmentPage() {
           url: `${API_BASE}/assessments/moi/add-assessment`,
           method: "POST",
           body: payload,
-          label: `MOI assessment — ${form.cadetForename} ${form.cadetSurname}`,
+          label: `MOI assessment: ${form.cadetForename} ${form.cadetSurname}`,
           draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
@@ -327,7 +327,7 @@ export default function MoiAssessmentPage() {
 
       if (!res.ok) {
         const detail = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(detail?.detail || "Failed to save assessment");
+        throw new Error(detail?.detail || "Couldn't save assessment");
       }
 
       const result = await res.json();
@@ -572,8 +572,8 @@ export default function MoiAssessmentPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               <p className="text-muted-foreground text-xs">
-                Optional. Attached to this assessment&apos;s record — when later assessments are done for the
-                same lesson, each new sheet and lesson plan builds onto the same combined PDF.
+                Optional. It&apos;s kept with this assessment. Later assessments for the same lesson are added
+                to the same PDF.
               </p>
               {lessonPlanFile ? (
                 <div className="bg-muted/40 flex items-center justify-between rounded-md border px-3 py-2 text-sm">
@@ -690,7 +690,7 @@ export default function MoiAssessmentPage() {
             >
               {passed ? (
                 <p>
-                  <strong>PASS</strong> — Score of{" "}
+                  <strong>PASS</strong>. Score of{" "}
                   <strong>
                     {totalScore}/{MAX_SCORE}
                   </strong>
@@ -698,7 +698,7 @@ export default function MoiAssessmentPage() {
                 </p>
               ) : (
                 <p>
-                  <strong>FAIL</strong> — Score of{" "}
+                  <strong>FAIL</strong>. Score of{" "}
                   <strong>
                     {totalScore}/{MAX_SCORE}
                   </strong>

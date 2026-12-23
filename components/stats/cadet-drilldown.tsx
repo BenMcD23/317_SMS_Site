@@ -77,7 +77,7 @@ export function CadetDrilldown({
         ) : error ? (
           <p className="text-muted-foreground text-sm" role="alert">
             {error.message.includes("snapshot")
-              ? "There's no per-cadet history from that far back. It's recorded weekly from when it was switched on."
+              ? "Individual cadets weren't being recorded that far back."
               : `Couldn't load the cadets: ${error.message}`}
           </p>
         ) : cadets.length === 0 ? (

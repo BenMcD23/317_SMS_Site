@@ -116,7 +116,7 @@ describe("answerAsText", () => {
       ],
     });
     expect(text).toBe(
-      "Yes [1].\n\nSources:\n[1] ACP 20.pdf, page 4, para 12 — https://sp/ACP.pdf#page=4\n[2] Guide.docx — https://sp/Guide.docx"
+      "Yes [1].\n\nSources:\n[1] ACP 20.pdf, page 4, para 12: https://sp/ACP.pdf#page=4\n[2] Guide.docx: https://sp/Guide.docx"
     );
   });
 

@@ -192,7 +192,7 @@ export default function NcoAppraisalsPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
       <PageHeader
         title="NCO Appraisals"
-        description="Write, keep and issue the squadron's NCO appraisals."
+        description="Write NCO appraisals and send them out."
         actions={
           <>
             <Button variant="outline" onClick={() => openReminder()}>
@@ -413,7 +413,7 @@ export default function NcoAppraisalsPage() {
                 value={reminderNote}
                 onChange={(e) => setReminderNote(e.target.value)}
                 rows={3}
-                placeholder="e.g. First appraisal since promotion — pair with the FS."
+                placeholder="e.g. First appraisal since promotion, pair with the FS."
               />
             </div>
           </div>

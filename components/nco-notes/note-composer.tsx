@@ -325,7 +325,7 @@ export function NoteComposer({
               </li>
             ))}
             {!rows.length && (
-              <li className="text-muted-foreground p-3 text-sm">No notes yet — add one from below.</li>
+              <li className="text-muted-foreground p-3 text-sm">No notes yet. Add one below.</li>
             )}
           </ul>
 

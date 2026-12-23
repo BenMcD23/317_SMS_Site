@@ -280,7 +280,7 @@ function ItemDialogBody({
             </div>
             <p className="text-muted-foreground text-sm text-pretty">
               {item.stockRows + item.orderItems > 0
-                ? `In ${item.stockRows} stock ${item.stockRows === 1 ? "line" : "lines"} and ${item.orderItems} order ${item.orderItems === 1 ? "item" : "items"}, so it can be retired but not deleted. A retired item leaves the pickers; nothing recorded against it changes.`
+                ? `In ${item.stockRows} stock ${item.stockRows === 1 ? "line" : "lines"} and ${item.orderItems} order ${item.orderItems === 1 ? "item" : "items"}, so you can retire it but not delete it. Retiring it takes it off the forms and keeps everything already recorded.`
                 : "Not used anywhere yet, so it can be deleted."}
             </p>
           </div>

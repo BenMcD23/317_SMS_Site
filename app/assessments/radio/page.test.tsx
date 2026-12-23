@@ -99,7 +99,7 @@ describe("radio assessment: submitting", () => {
     expect(item).toMatchObject({
       url: expect.stringMatching(/\/assessments\/radio\/add-assessment$/),
       method: "POST",
-      label: "Radio assessment — Cdt Zoë Ünal",
+      label: "Radio assessment: Cdt Zoë Ünal",
       owner: "nco@317atc.co.uk",
       body: expect.objectContaining({ cadet_cin: 1234, assessor_name: "Sgt Dev" }),
     });

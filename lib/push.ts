@@ -127,6 +127,27 @@ export async function disablePush(token: string): Promise<void> {
   await sub.unsubscribe();
 }
 
+/**
+ * Stop this device getting the signed-out person's notifications. Best effort,
+ * and never through apiFetch: an expired token there would start a sign-in in
+ * the middle of signing out. Dropping the browser's own subscription is enough
+ * by itself; the push service then rejects the address and the API forgets it.
+ */
+export async function forgetDevice(token: string | undefined): Promise<void> {
+  if (!pushSupported()) return;
+  const sub = await currentSubscription();
+  if (!sub) return;
+  if (token) {
+    await fetch(`${API_BASE}/push/subscriptions/delete`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub.endpoint }),
+      signal: AbortSignal.timeout(2000),
+    }).catch(() => {});
+  }
+  await sub.unsubscribe();
+}
+
 export function sendTestPush(token: string): Promise<{ sent: number }> {
   return apiRequest(token, `${API_BASE}/push/test`, { method: "POST" }, "Couldn't send a test notification.");
 }

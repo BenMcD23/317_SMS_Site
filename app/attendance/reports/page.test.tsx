@@ -89,7 +89,7 @@ describe("Parade reports list", () => {
     renderWithQuery(<ParadeReportsPage />);
     expect(await screen.findByText("You're not on the parade report list")).toBeInTheDocument();
     expect(screen.queryByText("No reports yet")).not.toBeInTheDocument();
-    expect(screen.queryByText("Could not load parade reports")).not.toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load parade reports")).not.toBeInTheDocument();
   });
 
   it("a refusal from the API still shows its reason", async () => {
@@ -101,7 +101,7 @@ describe("Parade reports list", () => {
   it("an unreachable API is an error, not an empty list", async () => {
     stub(() => json({ error: "API unreachable" }, 503));
     renderWithQuery(<ParadeReportsPage />);
-    expect(await screen.findByText("Could not load parade reports")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load parade reports")).toBeInTheDocument();
   });
 });
 

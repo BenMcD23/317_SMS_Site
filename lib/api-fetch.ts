@@ -46,6 +46,9 @@ export function clearReauthMark() {
   }
 }
 
+/** This page with its query, so a filtered list comes back filtered. */
+const here = () => window.location.pathname + window.location.search;
+
 /**
  * Start a Google re-auth, at most once per page load *and* at most once per
  * cooldown window across page loads.
@@ -77,7 +80,7 @@ export function clearReauthMark() {
  *          with its failed request itself.
  */
 export async function reauth(
-  callbackUrl = window.location.pathname,
+  callbackUrl = here(),
   { force = false, consent = force }: { force?: boolean; consent?: boolean } = {}
 ): Promise<boolean> {
   if (isRedirecting) return true;
@@ -147,7 +150,7 @@ export async function loadError(...responses: Response[]): Promise<Error> {
       })
   );
   console.error("[load] failed:", failed);
-  return new Error(`Failed to load: ${failed.join("; ")}`);
+  return new Error(`Couldn't load: ${failed.join("; ")}`);
 }
 
 /**

@@ -64,7 +64,7 @@ export function KittingDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cadetCin: kitCadetCin, kitting: true, items }),
       });
-      if (!res.ok) throw new Error("Failed to create kitting");
+      if (!res.ok) throw new Error("Couldn't create kitting");
       const created = await res.json();
       onCreated(created);
       onOpenChange(false);
@@ -112,7 +112,7 @@ export function KittingDialog({
               ))}
             </div>
             <p className="text-muted-foreground text-xs">
-              Pre-fills 1 of each: {KIT_ITEMS[kitGender].join(", ")}. Sizes are set later via Edit Size.
+              Adds 1 of each: {KIT_ITEMS[kitGender].join(", ")}. Set the sizes later with Edit Size.
             </p>
           </div>
         </div>

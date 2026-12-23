@@ -136,7 +136,7 @@ function EditableField({
       await onSave(draft);
       setEditing(false);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to save");
+      setError(e instanceof Error ? e.message : "Couldn't save");
     } finally {
       setSaving(false);
     }
@@ -261,7 +261,7 @@ export default function CadetOverviewPage() {
       body: JSON.stringify({ [field]: value || null }),
     });
     const data = await res.json().catch(() => ({ detail: res.statusText }));
-    if (!res.ok) throw new Error(data?.detail ?? "Failed to save");
+    if (!res.ok) throw new Error(data?.detail ?? "Couldn't save");
     // Take back what was stored: a mobile is normalised server-side, so echoing
     // the typed value here would show spaces that aren't in the database.
     const stored = data?.values ?? { [field]: value || null };
@@ -304,7 +304,7 @@ export default function CadetOverviewPage() {
   if (error || !cadet) {
     return (
       <div className="mx-auto max-w-5xl pb-16">
-        <ErrorAlert message={error ?? "Cadet not found."} title="Could not load cadet" />
+        <ErrorAlert message={error ?? "Cadet not found."} title="Couldn't load cadet" />
       </div>
     );
   }
@@ -355,7 +355,7 @@ export default function CadetOverviewPage() {
       {cadet.banned && (
         <Alert variant="destructive">
           <Ban />
-          <AlertTitle>This cadet is currently banned from events.</AlertTitle>
+          <AlertTitle>This cadet is banned from events.</AlertTitle>
         </Alert>
       )}
 
@@ -375,8 +375,7 @@ export default function CadetOverviewPage() {
             <ul>
               {lapsing.map((q) => (
                 <li key={q.id}>
-                  {q.qualification_name} —{" "}
-                  {expiryStatus(q.expires_date) === "expired" ? "expired" : "expires"}{" "}
+                  {q.qualification_name} {expiryStatus(q.expires_date) === "expired" ? "expired" : "expires"}{" "}
                   {formatDate(q.expires_date)}
                 </li>
               ))}

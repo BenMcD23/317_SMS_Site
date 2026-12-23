@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { signIn } from "next-auth/react";
+
 import HomePage from "@/app/page";
 
 const sessionFor = (role: string) => ({
@@ -73,6 +75,16 @@ describe("dashboard", () => {
     await renderDashboard();
     expect(screen.getByRole("link", { name: "Squadron stats" }).getAttribute("href")).toBe("/stats");
     expect(screen.getByRole("link", { name: "Trends and filters" }).getAttribute("href")).toBe("/stats");
+  });
+
+  it("leaves a dead session to the header's check, which knows to ask for consent", async () => {
+    // The page's own re-auth ran first and asked Google silently, which never
+    // returns a new grant: the user was bounced to Google again every hour.
+    const dead = { ...SESSIONS.nco.data, error: "RefreshTokenExpired" };
+    SESSION = { ...SESSIONS.nco, data: dead };
+    stubApi({ "/stats/current": [current], "/stats/awards": [[]] });
+    await renderDashboard();
+    expect(signIn).not.toHaveBeenCalled();
   });
 
   it("summarises badges without fetching the history the stats page charts", async () => {

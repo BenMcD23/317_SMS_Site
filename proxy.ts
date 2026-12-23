@@ -1,10 +1,8 @@
 import NextAuth from "next-auth";
 import type { NextFetchEvent, NextRequest } from "next/server";
-import { authConfig } from "./auth.config";
+import { authConfig, SESSION_COOKIE } from "./auth.config";
 
 const { auth } = NextAuth(authConfig);
-
-const SESSION_COOKIE = "sms.session-token";
 
 /**
  * Route guard only — middleware reads the session, it never owns it.

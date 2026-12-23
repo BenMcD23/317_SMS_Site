@@ -77,7 +77,7 @@ export default function CommitteeRequestsPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
         title="Committee Requests"
-        description="Purchase requests submitted to the committee for approval and payment"
+        description="Purchase requests for the committee to approve and pay"
         actions={
           <Button asChild size="sm">
             <Link href="/committee/requests/new">
@@ -90,7 +90,7 @@ export default function CommitteeRequestsPage() {
       {isLoading ? (
         <ListSkeleton rows={4} />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load requests" />
+        <ErrorAlert message={error.message} title="Couldn't load requests" />
       ) : !data || data.requests.length === 0 ? (
         <EmptyState
           icon={ReceiptText}

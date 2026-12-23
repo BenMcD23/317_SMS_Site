@@ -206,15 +206,15 @@ export default function LeadershipAssessmentPage() {
   const handleSubmit = async () => {
     const hasExercise = form.taskId != null || (!!form.exerciseNo && !!form.exerciseName);
     if (!form.cadetCin || !hasExercise) {
-      setError("Please select a cadet from the search results and choose the task.");
+      setError("Select a cadet from the search results and choose the task.");
       return;
     }
     if (!allAnswered) {
-      setError("Please answer all 10 questions before submitting.");
+      setError("Answer all 10 questions before submitting.");
       return;
     }
     if (!form.assessorName) {
-      setError("Please enter the assessor name.");
+      setError("Enter the assessor name.");
       return;
     }
 
@@ -246,7 +246,7 @@ export default function LeadershipAssessmentPage() {
           url: `${API_BASE}/assessments/leadership/add-assessment`,
           method: "POST",
           body: payload,
-          label: `Leadership assessment — ${form.cadetName}`,
+          label: `Leadership assessment: ${form.cadetName}`,
           draft: outboxTag(),
         },
         { token: session.id_token, owner: session.user.email }
@@ -262,7 +262,7 @@ export default function LeadershipAssessmentPage() {
 
       if (!res.ok) {
         const detail = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(detail?.detail || "Failed to save assessment");
+        throw new Error(detail?.detail || "Couldn't save assessment");
       }
 
       const result = await res.json();
@@ -279,7 +279,7 @@ export default function LeadershipAssessmentPage() {
   if (submitted) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-        <SectionHeading title="Leadership Assessment" description="Blue Badge — Air Cadet Foundation" />
+        <SectionHeading title="Leadership Assessment" description="Blue Badge: Air Cadet Foundation" />
 
         <div className="border-success/30 bg-success/10 flex flex-col items-center gap-6 rounded-xl border px-8 py-12 text-center">
           <SavedHeading
@@ -335,7 +335,7 @@ export default function LeadershipAssessmentPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
-      <SectionHeading title="Leadership Assessment" description="Blue Badge — Air Cadet Foundation" />
+      <SectionHeading title="Leadership Assessment" description="Blue Badge: Air Cadet Foundation" />
 
       {(draftRestored || restoredFromServer) && !draftBannerDismissed && (
         <div className="border-warning/30 bg-warning/10 flex items-center justify-between rounded-lg border px-4 py-3 text-sm">
@@ -490,15 +490,15 @@ export default function LeadershipAssessmentPage() {
             >
               {passed ? (
                 <p>
-                  <strong>PASS</strong> — Score of <strong>{totalScore}/50</strong>, no scores of 1. Cadet has
+                  <strong>PASS</strong>. Score of <strong>{totalScore}/50</strong>, no scores of 1. Cadet has
                   achieved the Blue Badge leadership standard.
                 </p>
               ) : (
                 <p>
-                  <strong>FAIL</strong> — Score of <strong>{totalScore}/50</strong>.{" "}
+                  <strong>FAIL</strong>. Score of <strong>{totalScore}/50</strong>.{" "}
                   {totalScore < 30
                     ? `Needs at least 30 to pass (${30 - totalScore} more required).`
-                    : "Has at least one score of 1 — must be re-assessed on another exercise."}
+                    : "Has at least one score of 1, so must be re-assessed on another exercise."}
                 </p>
               )}
             </div>

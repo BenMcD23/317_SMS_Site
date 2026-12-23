@@ -119,8 +119,8 @@ describe("uploadToBader", () => {
   it.each([
     [
       400,
-      { detail: "Bader credentials not saved. Please go to Settings first." },
-      "Bader credentials not saved",
+      { detail: "You haven't saved your Bader login. Add it in Settings first." },
+      "You haven't saved your Bader login",
     ],
     [404, { detail: "Assessment ID(s) not found: [9]" }, "Assessment ID(s) not found: [9]"],
     [503, { detail: "Server RAM too low (300 MB available, need 500 MB)." }, "Server RAM too low"],

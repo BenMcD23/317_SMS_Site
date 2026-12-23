@@ -48,6 +48,8 @@ describe("Tonight on the dashboard", () => {
     const link = await screen.findByRole("link", { name: /Check-in/ });
     expect(link).toHaveAttribute("href", "/check-in");
     expect(link).toHaveTextContent("2 of 3 cadets in");
+    // On its own it takes the full width, not half a row beside an empty cell.
+    expect(screen.getByRole("list").className).not.toContain("grid-cols-2");
   });
 
   it("lists tonight's session plans, and only tonight's, each linking to its plan", async () => {

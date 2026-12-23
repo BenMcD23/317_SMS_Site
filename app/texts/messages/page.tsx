@@ -107,28 +107,26 @@ const REGEN_OPTIONS: { choice: RegenChoice; label: string; title: string; blurb:
     label: "Both messages",
     title: "Regenerate both messages?",
     blurb:
-      "Replaces both messages — including any edits — with fresh AI versions of the programme data already stored on this night.",
+      "Writes both messages again with AI, from the programme already saved for this night. You'll lose any edits.",
   },
   {
     choice: "main",
     label: "Main flight message only",
     title: "Regenerate the main flight message?",
-    blurb:
-      "Rewrites the main flight message. The C Flight message and the uniform line are left exactly as they are.",
+    blurb: "Rewrites the main flight message. The C Flight message and the uniform line don't change.",
   },
   {
     choice: "c_flight",
     label: "C Flight message only",
     title: "Regenerate the C Flight message?",
-    blurb:
-      "Rewrites the C Flight message. The main flight message and the uniform line are left exactly as they are.",
+    blurb: "Rewrites the C Flight message. The main flight message and the uniform line don't change.",
   },
   {
     choice: "programme",
     label: "Re-read the programme first",
     title: "Re-read the programme and regenerate?",
     blurb:
-      "Reads this night's entry from the programme doc again and rewrites both messages from it — use this if the programme has changed since this night was last generated.",
+      "Reads this night from the programme doc again and rewrites both messages. Use it if the programme has changed.",
   },
 ];
 
@@ -191,7 +189,7 @@ function ModelLine({ message }: { message: ParadeMessage }) {
     return (
       <p className="text-warning flex items-center gap-1.5 text-xs">
         <AlertTriangle className="size-3.5" />
-        Written by {message.generated_by_label} — a backup, as the usual model wasn&apos;t available.
+        Written by {message.generated_by_label}, a backup, because the usual AI wasn&apos;t available.
       </p>
     );
   }
@@ -567,7 +565,7 @@ export default function TextMessagesPage() {
   );
 
   useEffect(() => {
-    if (loadError) toast.error(`Failed to load messages: ${loadError}`);
+    if (loadError) toast.error(`Couldn't load messages: ${loadError}`);
   }, [loadError]);
 
   /** Slot a night into the list in parade order, replacing any existing copy.
@@ -621,12 +619,12 @@ export default function TextMessagesPage() {
             (event.skipped_sent ? ` (${event.skipped_sent} already sent, left alone)` : "");
 
           if (event.failed > 0) {
-            toast.warning(`${base} — ${event.failed} couldn't be written.`, {
+            toast.warning(`${base}. ${event.failed} couldn't be written.`, {
               description: "Retry those nights on their own from the cards below.",
               duration: 10000,
             });
           } else if (models.some((m) => m.fallback)) {
-            toast.warning(`${base}. Some fell back to a backup model.`, {
+            toast.warning(`${base}. Some were written by a backup AI.`, {
               description: models.map((m) => `${m.count} × ${m.label}`).join(", "),
               duration: 10000,
             });
@@ -664,7 +662,7 @@ export default function TextMessagesPage() {
       upsertMessage(data);
       if (data.generated_with_fallback) {
         toast.warning(`Regenerated with ${data.generated_by_label}.`, {
-          description: "A backup model — the usual one wasn't available.",
+          description: "A backup AI, because the usual one wasn't available.",
         });
       } else {
         toast.success(`Regenerated with ${data.generated_by_label ?? "AI"}.`);
@@ -748,7 +746,7 @@ export default function TextMessagesPage() {
       if (action === "send") {
         replaceMessage(data.message);
         if (data.failed > 0)
-          toast.warning(`Sent to ${data.sent}, but ${data.failed} failed — see card for details.`);
+          toast.warning(`Sent to ${data.sent}, but ${data.failed} failed. See the card for details.`);
         else toast.success(`Sent to ${data.sent} recipient${data.sent !== 1 ? "s" : ""}.`);
       } else {
         toast.success("Test text sent.");
@@ -764,7 +762,7 @@ export default function TextMessagesPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
       <PageHeader
         title="Parade Night Texts"
-        description="Generate, review and approve the weekly SMS — texts go out automatically at 4pm the day before each parade night"
+        description="Write, check and approve the weekly texts. They go out by themselves at 4pm the day before each parade night."
       />
 
       <div className="flex flex-wrap items-end gap-3">
@@ -793,9 +791,9 @@ export default function TextMessagesPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Generate messages from the programme?</AlertDialogTitle>
               <AlertDialogDescription>
-                Reads the {MONTHS[Number(month) - 1]} {year} programme doc and creates an AI-drafted text for
-                each parade night. Existing drafts for this month are overwritten (including edits); nights
-                already sent are left untouched.
+                Reads the {MONTHS[Number(month) - 1]} {year} programme doc and uses AI to draft a text for
+                each parade night. This replaces any drafts and edits for the month. Nights already sent
+                don&apos;t change.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -809,8 +807,7 @@ export default function TextMessagesPage() {
       <p className="border-warning/30 bg-warning/10 text-muted-foreground flex items-start gap-2 rounded-md border px-3 py-2 text-xs">
         <Info className="text-warning mt-0.5 size-3.5 shrink-0" />
         <span>
-          These drafts are AI-written and can get things wrong — read every one before you mark it ready to
-          send.
+          AI wrote these drafts and it can get things wrong. Read each one before you mark it ready to send.
         </span>
       </p>
 

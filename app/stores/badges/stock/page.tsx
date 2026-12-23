@@ -678,8 +678,7 @@ export default function BadgeStockPage() {
             <ResponsiveDialogTitle>Delete Row {(deleteRowConfirm ?? 0) + 1}?</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <p className="text-muted-foreground text-sm">
-            All badges in row {(deleteRowConfirm ?? 0) + 1} will be permanently removed. This cannot be
-            undone.
+            All badges in row {(deleteRowConfirm ?? 0) + 1} will be deleted. This cannot be undone.
           </p>
           <ResponsiveDialogFooter>
             <Button variant="outline" onClick={() => setDeleteRowConfirm(null)}>
@@ -712,8 +711,7 @@ export default function BadgeStockPage() {
             <ResponsiveDialogTitle>Delete Column {(deleteColConfirm ?? 0) + 1}?</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <p className="text-muted-foreground text-sm">
-            All badges in column {(deleteColConfirm ?? 0) + 1} will be permanently removed. This cannot be
-            undone.
+            All badges in column {(deleteColConfirm ?? 0) + 1} will be deleted. This cannot be undone.
           </p>
           <ResponsiveDialogFooter>
             <Button variant="outline" onClick={() => setDeleteColConfirm(null)}>

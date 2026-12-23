@@ -68,7 +68,7 @@ export default function NcoNotesProfilePage() {
       {isLoading ? (
         <ListSkeleton rows={4} className="h-20" />
       ) : error || !data ? (
-        <ErrorAlert message={error?.message ?? "No data"} title="Could not load this NCO" />
+        <ErrorAlert message={error?.message ?? "No data"} title="Couldn't load this NCO" />
       ) : (
         <>
           <StatGroup className="grid-cols-2 lg:grid-cols-4">

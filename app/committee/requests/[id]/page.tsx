@@ -125,7 +125,7 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        toast.error("Failed to download PDF.");
+        toast.error("Couldn't download PDF.");
         return;
       }
       const blob = await res.blob();
@@ -149,7 +149,7 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        toast.error("Failed to open receipt.");
+        toast.error("Couldn't open receipt.");
         return;
       }
       const blob = await res.blob();
@@ -289,7 +289,7 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
                 size="sm"
                 disabled={busy !== null}
                 onClick={() =>
-                  action("send", "send-to-committee", undefined, "Approved — sent to the committee.")
+                  action("send", "send-to-committee", undefined, "Approved and sent to the committee.")
                 }
               >
                 {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Approve / Send to
@@ -301,7 +301,12 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
                 size="sm"
                 disabled={busy !== null}
                 onClick={() =>
-                  action("approve", "approve", undefined, "Committee approval recorded — requester notified.")
+                  action(
+                    "approve",
+                    "approve",
+                    undefined,
+                    "Committee approval recorded. The requester has been told."
+                  )
                 }
               >
                 {busy === "approve" ? <Loader2 className="animate-spin" /> : <Check />} Committee Approved
@@ -415,7 +420,7 @@ export default function CommitteeRequestDetailPage({ params }: { params: Promise
                   <ResponsiveDialogHeader>
                     <ResponsiveDialogTitle>Withdraw request {req.reference}?</ResponsiveDialogTitle>
                     <ResponsiveDialogDescription>
-                      This cancels the request. The OC will be notified. This cannot be undone.
+                      This cancels the request and tells the OC. This cannot be undone.
                     </ResponsiveDialogDescription>
                   </ResponsiveDialogHeader>
                   <ResponsiveDialogFooter>

@@ -86,7 +86,7 @@ const TAIL_GROUPS: { kind: Slot["kind"]; title: string; hint: string }[] = [
   {
     kind: "not_offered",
     title: "Next subject not running",
-    hint: "Their next subject isn't one of tonight's lessons — move them onto one",
+    hint: "Their next subject isn't one of tonight's lessons, so move them onto one",
   },
   {
     kind: "first_class",

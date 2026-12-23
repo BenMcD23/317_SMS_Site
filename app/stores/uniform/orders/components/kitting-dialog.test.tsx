@@ -97,7 +97,7 @@ describe("C Flight kitting dialog", () => {
     renderWithQuery(<Harness onError={onError} />);
     await openAndPick(user);
     await user.click(screen.getByRole("button", { name: "Add cadet" }));
-    await waitFor(() => expect(onError).toHaveBeenCalledWith("Failed to create kitting"));
+    await waitFor(() => expect(onError).toHaveBeenCalledWith("Couldn't create kitting"));
     expect(screen.getByRole("button", { name: "Add cadet" })).toBeEnabled();
   });
 

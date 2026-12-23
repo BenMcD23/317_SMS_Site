@@ -57,7 +57,7 @@ describe("Parade night texts", () => {
     renderWithQuery(<TextMessagesPage />);
     const { toast } = await import("sonner");
     await vi.waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Failed to load messages: Programme doc missing")
+      expect(toast.error).toHaveBeenCalledWith("Couldn't load messages: Programme doc missing")
     );
   });
 });

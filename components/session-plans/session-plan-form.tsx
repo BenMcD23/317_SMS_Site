@@ -123,7 +123,7 @@ export function SessionPlanForm({
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Extras</CardTitle>
-          <p className="text-muted-foreground text-sm">A timetable and any other notes — both optional.</p>
+          <p className="text-muted-foreground text-sm">A timetable and any other notes. Both are optional.</p>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-2">
@@ -179,7 +179,7 @@ export function SessionPlanForm({
           <div className="space-y-1.5">
             <Label htmlFor="notes">Notes</Label>
             <p className="text-muted-foreground text-xs">
-              Anything else staff should know — wet weather plan, safety points, what a map shows.
+              Anything else staff should know, like a wet weather plan, safety points or what a map shows.
             </p>
             <Textarea
               id="notes"

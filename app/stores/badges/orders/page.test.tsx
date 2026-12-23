@@ -150,7 +150,7 @@ describe("acting on a badge doesn't reload the page", () => {
     await openMenu("Alex Smith", "First Aid – Blue");
     await pick("Ready to collect");
 
-    expect(await screen.findByText("Failed to mark as ready to collect")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't mark as ready to collect")).toBeInTheDocument();
     expect(within(card("Alex Smith")).queryByText("Ready to collect")).toBeNull();
   });
 });
@@ -177,7 +177,7 @@ describe("orders leaving the list", () => {
     await act(async () => screen.getAllByRole("button", { name: "Delete Order" })[0].click());
     await confirmDialog();
 
-    expect(await screen.findByText("Failed to delete order")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't delete order")).toBeInTheDocument();
     expect(card("Alex Smith")).toHaveClass("grid-rows-[1fr]");
   });
 
@@ -675,7 +675,7 @@ describe("order list steps on the badge", () => {
     await expand("Alex Smith");
     await openMenu("Alex Smith", "First Aid – Blue");
     await pick("Undo ordered");
-    expect(await screen.findByText("Failed to undo ordered")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't undo ordered")).toBeInTheDocument();
     expect(within(card("Alex Smith")).getByText("On order")).toBeInTheDocument();
   });
 

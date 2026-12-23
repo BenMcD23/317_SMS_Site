@@ -115,8 +115,8 @@ export function NcoHolidays({ embedded = false }: { embedded?: boolean }) {
     data && !data.can_book
       ? "The squadron's NCO absence, as it appears on the NCO Holidays calendar"
       : data && data.min_notice_days > 0
-        ? `Book your holidays at least ${data.min_notice_days} days ahead — they go straight onto the squadron's NCO Holidays calendar`
-        : "Book your holidays — they go straight onto the squadron's NCO Holidays calendar";
+        ? `Book your holidays at least ${data.min_notice_days} days ahead. They go straight onto the squadron's NCO Holidays calendar`
+        : "Book your holidays here. They go straight onto the squadron's NCO Holidays calendar";
   const bookButton = data?.can_book && (
     <Button size="sm" onClick={openBook}>
       <Plus /> Book Holiday
@@ -142,7 +142,7 @@ export function NcoHolidays({ embedded = false }: { embedded?: boolean }) {
             {/* One <p>: the description is a grid, so bare text and <code> would
                 each get a row of their own. */}
             <p>
-              Holidays are being recorded here but aren&apos;t reaching Google Calendar —{" "}
+              Holidays are being recorded here but aren&apos;t reaching Google Calendar.{" "}
               <code>NCO_HOLIDAY_CALENDAR_ID</code> isn&apos;t set on the API.
             </p>
           </AlertDescription>
@@ -162,7 +162,7 @@ export function NcoHolidays({ embedded = false }: { embedded?: boolean }) {
       {isLoading ? (
         <ListSkeleton rows={4} />
       ) : error ? (
-        <ErrorAlert message={error.message} title="Could not load holidays" />
+        <ErrorAlert message={error.message} title="Couldn't load holidays" />
       ) : holidays.length === 0 ? (
         <EmptyState
           icon={CalendarOff}
@@ -235,7 +235,7 @@ export function NcoHolidays({ embedded = false }: { embedded?: boolean }) {
                         className={h.cancelled ? "ml-2" : undefined}
                         title={
                           h.cancelled
-                            ? "Still on Google Calendar — retry to remove it"
+                            ? "Still on Google Calendar. Retry to remove it."
                             : "Saved here but not on Google Calendar"
                         }
                       >
@@ -291,7 +291,7 @@ export function NcoHolidays({ embedded = false }: { embedded?: boolean }) {
       {/* Cancelled rows never leave the list, so say why once rather than per row. */}
       {filter === "all" && holidays.some((h) => h.cancelled) && (
         <p className="text-muted-foreground text-xs">
-          Cancelled holidays stay listed for the record — hover the status badge to see who removed one.
+          Cancelled holidays stay on the list. Hover over the status to see who cancelled one.
         </p>
       )}
 
@@ -383,7 +383,7 @@ function HolidayDialog({
       toast[saved.on_calendar ? "success" : "warning"](
         saved.on_calendar
           ? `${what} and the calendar entry moved`
-          : `${what}, but Google Calendar didn't respond — use Retry on the row`
+          : `${what}, but Google Calendar didn't respond. Use Retry on the row.`
       );
       onOpenChange(false);
       onSaved();
@@ -416,7 +416,7 @@ function HolidayDialog({
           <p className="text-muted-foreground text-sm">
             {holiday
               ? "Changing these moves the entry on the squadron's NCO Holidays calendar."
-              : "This books time off for you — it goes on the squadron's NCO Holidays calendar under your name."}
+              : "This books time off for you and puts it on the squadron's NCO Holidays calendar."}
             {minNoticeDays > 0 && earliestDate && (
               <>
                 {" "}
@@ -460,7 +460,7 @@ function HolidayDialog({
           </div>
           {tooSoon && earliestDate && (
             <p className="text-destructive text-sm">
-              That&apos;s inside the {minNoticeDays}-day notice period — the earliest you can book from is{" "}
+              That&apos;s inside the {minNoticeDays}-day notice period. The earliest you can book from is{" "}
               {formatDate(earliestDate)}. Speak to staff if you need time off sooner.
             </p>
           )}

@@ -126,8 +126,8 @@ export function AddStockDialog({
           {suggestionSource !== null && !userOverrode && (
             <FieldDescription>
               {suggestionSource === "exact"
-                ? "Suggested: existing stock for this item and size — quantities will be merged."
-                : "Suggested: co-located with other items of this type."}
+                ? "Suggested because this item and size is already kept here. The two amounts will be added together."
+                : "Suggested because similar items are kept here."}
             </FieldDescription>
           )}
           <ErrorAlert message={submitError} title="Stock not added" />

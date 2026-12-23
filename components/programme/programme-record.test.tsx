@@ -95,7 +95,7 @@ describe("ProgrammeRecord", () => {
 
   it.each([
     [404, { detail: "No '10_26' programme doc in the 2026 folder" }, "No '10_26' programme doc"],
-    [422, { detail: "Could not identify the programme table columns" }, "Could not identify"],
+    [422, { detail: "Couldn't identify the programme table columns" }, "Couldn't identify"],
     [502, { detail: "Couldn't read the programme doc from Google Drive" }, "Couldn't read"],
   ])("an import that fails with %s says why", async (status, body, message) => {
     stubApi({ "GET /programme/months": { body: [] }, "POST /programme/import": { status, body } });
