@@ -83,7 +83,7 @@ requests and weekly. It doesn't block merging, but a red audit should be fixed.
 
 ## Deployment
 
-Vercel, from `main` (production) and `development` (preview). Environment
+Vercel, from `main` (production). Pull requests get previews. Environment
 variables are set in the Vercel project; `NEXT_PUBLIC_*` values are baked in at
 build time, so changing one needs a redeploy.
 
