@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@317/ui-common/components/ui/sidebar";
+import { DemoBanner } from "@/components/demo/demo-banner";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { HeaderBreadcrumbs } from "@/components/layout/breadcrumbs";
 import { CommandPaletteTrigger } from "@/components/layout/command-palette";
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <RouteProgress />
       <AppSidebar />
       <SidebarInset className="min-w-0">
+        <DemoBanner />
         <header className="no-print bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
           {/* On a phone the tab bar's "More" opens the sidebar instead. */}
           <SidebarTrigger className="-ml-1 max-md:hidden" />

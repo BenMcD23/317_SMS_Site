@@ -203,6 +203,18 @@ describe("jwt on sign-in", () => {
     expect(token).toMatchObject({ role: "snco", id_token: "dev-fake-token:snco" });
     expect(token.expires_at as number).toBeGreaterThan(now() + 365 * 24 * 3600);
   });
+
+  it("a demo name keeps the token the API gave it and the role the API says", async () => {
+    accessAnswers(is("nco"));
+    const cb = await load();
+    const user = { email: "demo.nina-dummy@317atc.co.uk", demo_token: "demo-token:nina-dummy:x" };
+    const token = await cb.jwt({ token: {}, account: { provider: "credentials" }, user });
+    expect(token).toMatchObject({ role: "nco", is_oc: false, id_token: user.demo_token });
+    expect(accessMe.mock.lastCall![1].headers).toEqual({ Authorization: `Bearer ${user.demo_token}` });
+    // Not signed in with a guessed role when the API can't say.
+    accessAnswers(down);
+    await expect(cb.jwt({ token: {}, account: { provider: "credentials" }, user })).rejects.toThrow();
+  });
 });
 
 describe("jwt renewal", () => {

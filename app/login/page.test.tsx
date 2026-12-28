@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ signIn: vi.fn() }));
 vi.mock("next-auth/react", () => auth);
@@ -9,10 +9,14 @@ const search = vi.hoisted(() => ({ value: "" }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.value) }));
 
 import LoginPage from "@/app/login/page";
+import { renderWithQuery } from "@/tests/render-with-query";
+
+// Not the demo, which has its own sign-in (components/demo/demo.test.tsx).
+beforeEach(() => vi.stubGlobal("fetch", async () => Response.json({ demo: false })));
 
 function open(query: string) {
   search.value = query;
-  render(<LoginPage />);
+  renderWithQuery(<LoginPage />);
 }
 
 describe("login page", () => {
@@ -22,7 +26,7 @@ describe("login page", () => {
     ["the dashboard, not another site", "?callbackUrl=https%3A%2F%2Fevil.example", "/"],
   ])("signing in goes to %s", async (_what, query, redirectTo) => {
     open(query);
-    await userEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue with Google" }));
     // prompt=consent is what gets a refresh token; without it they're back here in an hour.
     expect(auth.signIn).toHaveBeenLastCalledWith("google", { redirectTo }, { prompt: "consent" });
   });
