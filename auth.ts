@@ -216,6 +216,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // role lookup and token refresh. Backend accepts the matching
         // dev-fake-token only when its own DEV_FAKE_AUTH=1 flag is set.
         if (account.provider === "credentials") {
+          const expires_at = Math.floor(Date.now() / 1000) + 366 * 24 * 60 * 60;
+          // The demo's named sign-in (lib/demo-api.ts): the API gave this
+          // person their own token, and says what they are. Throws if it can't,
+          // as a Google sign-in does below.
+          if (user?.demo_token) {
+            const access = await fetchAccess(user.demo_token);
+            return {
+              ...token,
+              role: access.role ?? undefined,
+              is_oc: access.is_oc,
+              id_token: user.demo_token,
+              expires_at,
+            };
+          }
           // The login page picks the role; the account it signed in as is what
           // names it, and the API derives the same role from the token suffix.
           const role =
@@ -230,7 +244,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             ),
             id_token,
             // No Google behind it to renew from, so just outlive the session.
-            expires_at: Math.floor(Date.now() / 1000) + 366 * 24 * 60 * 60,
+            expires_at,
           };
         }
         // Only id_token is ever sent to the API. Storing access_token too

@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { canAccess, isOwnerOnly } from "./lib/access";
 import { devSignInBuild, OWNER_EMAIL } from "./lib/config";
+import { demoSignIn } from "./lib/demo-api";
 
 /** Accounts the dev bypass can log in as — must match the API's
  *  `_dev_fake_email` so the fake token resolves to the same role there. */
@@ -118,8 +119,10 @@ export const authConfig: NextAuthConfig = {
     ...(devBypassEnabled()
       ? [
           Credentials({
-            credentials: { role: {} },
-            authorize: (c) => {
+            credentials: { role: {}, person: {}, passcode: {} },
+            authorize: async (c) => {
+              // The demo: a clicked name, checked by the API (lib/demo-api.ts).
+              if (c?.person) return demoSignIn(String(c.person), String(c.passcode ?? ""));
               const role = String(c?.role ?? "staff");
               return { id: role, ...(DEV_USERS[role as DevRole] ?? DEV_USERS.staff) };
             },

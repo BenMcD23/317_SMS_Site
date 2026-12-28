@@ -10,6 +10,10 @@ declare module "next-auth" {
       id?: string;
     } & DefaultSession["user"];
   }
+  interface User {
+    /** Set by the demo's named sign-in only (lib/demo-api.ts). */
+    demo_token?: string;
+  }
 }
 
 declare module "next-auth/jwt" {

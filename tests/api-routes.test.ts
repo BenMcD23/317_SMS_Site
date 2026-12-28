@@ -18,8 +18,9 @@ vi.mock("@/lib/api-proxy", () => ({
   },
 }));
 
-// Not proxies: NextAuth's own handlers, and the status probe (tested separately).
-const NOT_PROXIES = new Set(["auth/[...nextauth]", "status"]);
+// Not proxies: NextAuth's own handlers, the status probe, and the demo
+// sign-in, which runs before there is a session (both tested separately).
+const NOT_PROXIES = new Set(["auth/[...nextauth]", "status", "demo"]);
 
 type RouteModule = Record<
   string,
