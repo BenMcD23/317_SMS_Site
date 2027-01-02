@@ -80,7 +80,7 @@ describe("the pinned bar", () => {
   });
 
   it("lights nothing on a page that isn't pinned", () => {
-    const { nav } = renderBar("staff", "/texts/messages");
+    const { nav } = renderBar("staff", "/comms/texts");
     expect(within(nav).queryByRole("link", { current: "page" })).not.toBeInTheDocument();
   });
 
@@ -110,7 +110,7 @@ describe("the menu", () => {
     const menu = await openMenu(nav);
     expect(within(menu).getByRole("link", { name: /Session Plans/ })).toHaveAttribute(
       "href",
-      "/session-plans"
+      "/nco-team/session-plans"
     );
     expect(within(menu).queryByRole("link", { name: /Catalogue/ })).not.toBeInTheDocument();
     expect(within(menu).getByRole("region", { name: "Assessments" })).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("the menu", () => {
       "/",
       "/cadets/overview",
       "/stores/uniform/stock",
-      "/texts/messages",
+      "/comms/texts",
     ]);
   });
 
@@ -161,8 +161,8 @@ describe("the menu", () => {
   });
 
   it("puts the pages you used last at the top, not the one you're on", async () => {
-    window.localStorage.setItem(RECENT, JSON.stringify(["/stores/badges/orders", "/texts/messages"]));
-    const { nav } = renderBar("staff", "/texts/messages");
+    window.localStorage.setItem(RECENT, JSON.stringify(["/stores/badges/orders", "/comms/texts"]));
+    const { nav } = renderBar("staff", "/comms/texts");
     const menu = await openMenu(nav);
     const recent = within(menu).getByRole("region", { name: "Recent" });
     expect(
@@ -183,11 +183,11 @@ describe("the menu", () => {
 describe("recent pages", () => {
   it("records each page visited, newest first, once", () => {
     renderBar("staff", "/stores/badges/orders").unmount();
-    renderBar("staff", "/texts/messages").unmount();
+    renderBar("staff", "/comms/texts").unmount();
     renderBar("staff", "/stores/badges/orders");
     expect(JSON.parse(window.localStorage.getItem(RECENT)!)).toEqual([
       "/stores/badges/orders",
-      "/texts/messages",
+      "/comms/texts",
     ]);
   });
 

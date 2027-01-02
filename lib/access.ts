@@ -5,24 +5,25 @@
 const NCO_ALLOWED_ROUTES = [
   "/",
   "/stats",
+  // Results and the marking sheets.
   "/assessments",
-  "/cadets/assessments",
-  "/session-plans",
+  // Classifications, lesson plan, theory progress, QR codes and drill. Drill
+  // sign-off is still staff and SNCOs only; the API keeps that.
+  "/training",
   // The month's programme: NCOs read it and comment; the API keeps changes to staff.
   "/programme",
   // Tonight's door: NCOs tick in cadets without their phone.
-  "/check-in",
-  "/nco-holidays",
-  "/nco-comments",
-  // Drill progress: NCOs see who to teach next; the API keeps sign-off to staff and SNCOs.
-  "/drill",
+  "/nco-team/check-in",
+  "/nco-team/session-plans",
+  "/nco-team/holidays",
+  "/nco-team/comments",
   // Parade-night attendance reports. The page is open to every SNCO and NCO,
   // but the API only answers those staff have put on the recipient list.
-  "/attendance/reports",
+  "/nco-team/parade-reports",
   "/settings",
 ];
 // Who gets the reports is staff's call.
-const PARADE_REPORT_SETTINGS = "/attendance/reports/settings";
+const PARADE_REPORT_SETTINGS = "/nco-team/parade-reports/settings";
 const INSPECTION_ROUTE = "/assessments/inspection";
 const MOI_ROUTE = "/assessments/moi";
 
@@ -41,7 +42,7 @@ export function canAccess(role: string | undefined, pathname: string): boolean {
 }
 
 /** Pages only the owner may open: backups and usage analytics. The API enforces it too. */
-const OWNER_ROUTES = ["/backups", "/usage"];
+const OWNER_ROUTES = ["/data/backups", "/data/usage"];
 
 /**
  * Whether the page is the owner's alone. Checked in the middleware next to

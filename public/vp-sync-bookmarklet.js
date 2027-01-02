@@ -36,7 +36,7 @@
   }
 
   // Opened straight from the click, or the pop-up blocker stops it.
-  const win = window.open(SMS + "/tools/scraper/vp-sync", "sms-vp-sync");
+  const win = window.open(SMS + "/data/scrapers/vp-sync", "sms-vp-sync");
   if (!win) {
     alert("Allow pop-ups for the Volunteer Portal, then click 317 Sync again.");
     return;

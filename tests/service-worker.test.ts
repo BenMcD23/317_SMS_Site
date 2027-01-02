@@ -128,9 +128,9 @@ describe("service worker", () => {
     win.focus.mockResolvedValue(win);
     const { self, fire } = load({ windows: [win] });
     const close = vi.fn();
-    await fire("notificationclick", { notification: { close, data: { url: "/session-plans/4" } } });
+    await fire("notificationclick", { notification: { close, data: { url: "/nco-team/session-plans/4" } } });
     expect(close).toHaveBeenCalled();
-    expect(win.navigate).toHaveBeenCalledWith(`${ORIGIN}/session-plans/4`);
+    expect(win.navigate).toHaveBeenCalledWith(`${ORIGIN}/nco-team/session-plans/4`);
     expect(self.clients.openWindow).not.toHaveBeenCalled();
   });
 

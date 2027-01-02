@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "@/app/manifest";
 import { canAccess } from "@/lib/access";
+import { pageFile } from "@/tests/page-file";
 
 const m = manifest();
 
@@ -30,6 +31,6 @@ describe("web app manifest", () => {
 
   it.each(m.shortcuts!.map((s) => [s.url]))("shortcut %s is a page every NCO can open", (url) => {
     expect(canAccess("nco", url)).toBe(true);
-    expect(fs.existsSync(path.join(process.cwd(), "app", url, "page.tsx"))).toBe(true);
+    expect(fs.existsSync(pageFile(url))).toBe(true);
   });
 });

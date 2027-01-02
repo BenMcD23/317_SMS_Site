@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
+import { movedPath } from "@/lib/moved-pages";
 import { flattenLinks, isLinkActive, mobileTabsFor, type NavSection } from "@/lib/navigation";
 
 /**
@@ -48,12 +49,13 @@ export function defaultPins(role: string | undefined, pages: PageLink[]): string
 
 /**
  * The pins to show: the stored choice with anything no longer reachable taken
- * out (a role change, a page that moved), or the defaults if nothing's stored.
+ * out (a role change), or the defaults if nothing's stored. A page pinned before
+ * it moved stays pinned, at its new address.
  */
 export function currentPins(stored: string[] | null, role: string | undefined, pages: PageLink[]): string[] {
   if (!stored) return defaultPins(role, pages);
   const reachable = new Set(pages.map((p) => p.href));
-  return [...new Set(stored)].filter((href) => reachable.has(href));
+  return [...new Set(stored.map(movedPath))].filter((href) => reachable.has(href));
 }
 
 /** Pin a page (to the end) or unpin it. There's no limit. */

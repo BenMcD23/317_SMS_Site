@@ -23,7 +23,7 @@ describe("default pins", () => {
     expect(defaultPins("staff", staff)).toEqual([
       "/",
       "/cadets/overview",
-      "/check-in",
+      "/nco-team/check-in",
       "/stores/uniform/stock",
     ]);
   });
@@ -55,18 +55,20 @@ describe("current pins", () => {
       "/stores/catalogue",
       "/nowhere",
       "/stats",
-      "/texts/messages",
-      "/recruits",
+      "/comms/texts",
+      "/cadets/recruits",
     ];
     expect(currentPins(stored, "staff", staff)).toEqual([
       "/stores/badges/orders",
       "/stores/catalogue",
       "/stats",
-      "/texts/messages",
-      "/recruits",
+      "/comms/texts",
+      "/cadets/recruits",
     ]);
     // A staff pin on an NCO's phone (shared phone, role changed) just goes.
-    expect(currentPins(["/stores/catalogue", "/check-in"], "nco", nco)).toEqual(["/check-in"]);
+    expect(currentPins(["/stores/catalogue", "/nco-team/check-in"], "nco", nco)).toEqual([
+      "/nco-team/check-in",
+    ]);
   });
 });
 
@@ -95,7 +97,7 @@ describe("which page you're on", () => {
   it.each([
     ["/stores/badges/orders", "/stores/badges/orders"],
     ["/stores/uniform/stock/BOX-A", "/stores/uniform/stock"],
-    ["/session-plans/12", "/session-plans"],
+    ["/nco-team/session-plans/12", "/nco-team/session-plans"],
     ["/", "/"],
   ])("%s is %s", (pathname, href) => {
     expect(pageFor(pathname, staff)?.href).toBe(href);
@@ -119,7 +121,7 @@ describe("names on the bar", () => {
   });
 
   it("use the page's own name otherwise", () => {
-    expect(pinLabel(page("/texts/recipients"), "staff", staff)).toBe("Text Recipients");
+    expect(pinLabel(page("/comms/text-recipients"), "staff", staff)).toBe("Text Recipients");
   });
 });
 
@@ -133,5 +135,17 @@ describe("searching pages", () => {
 
   it("only finds pages the role can open", () => {
     expect(searchPages(nco, "catalogue")).toEqual([]);
+  });
+});
+
+describe("pins made before pages moved", () => {
+  it("stay pinned, at the new address, once", () => {
+    expect(currentPins(["/drill", "/training", "/training/drill", "/tools/scraper"], "staff", staff)).toEqual(
+      ["/training/drill", "/training/classifications", "/data/scrapers"]
+    );
+  });
+
+  it("are still dropped when the role can't open the page", () => {
+    expect(currentPins(["/recruits", "/check-in"], "nco", nco)).toEqual(["/nco-team/check-in"]);
   });
 });

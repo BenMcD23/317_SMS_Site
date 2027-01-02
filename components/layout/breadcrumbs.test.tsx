@@ -31,13 +31,8 @@ describe("HeaderBreadcrumbs", () => {
     expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/cadets/overview");
   });
 
-  it("names the section the way the signed-in role's menu does", () => {
-    trail("/drill", "staff");
-    expect(screen.getByText("SNCO")).toBeInTheDocument();
-  });
-
-  it("an NCO on Drill sees Training, not the adult SNCOs' section", () => {
-    trail("/drill", "nco");
+  it("puts Drill under Training", () => {
+    trail("/training/drill");
     expect(screen.getByText("Training")).toBeInTheDocument();
     expect(screen.queryByText("SNCO")).not.toBeInTheDocument();
   });

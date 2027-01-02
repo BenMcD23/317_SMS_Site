@@ -208,8 +208,7 @@ export function AppSidebar() {
   const sections = visibleSections(session?.role, session?.user?.email ?? undefined, session?.is_oc);
   const { isOpen, setOpen } = useOpenSections(
     pathname,
-    sections.flatMap((s) => (s.label ? [s.label] : [])),
-    session?.role
+    sections.flatMap((s) => (s.label ? [s.label] : []))
   );
   // Icon-only mode has no headings to click, so every icon stays reachable.
   const iconOnly = state === "collapsed" && !isMobile;

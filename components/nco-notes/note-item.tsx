@@ -71,7 +71,7 @@ export function NoteItem({
         {showNco &&
           (note.cadet_cin !== null ? (
             <Link
-              href={`/nco-notes/${note.cadet_cin}`}
+              href={`/snco/staff-notes/${note.cadet_cin}`}
               className="text-foreground font-medium hover:underline"
             >
               {note.cadet_name}

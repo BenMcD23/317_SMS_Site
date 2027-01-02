@@ -18,7 +18,7 @@ describe("SavedHeading", () => {
     expect(screen.getByText("Ava Smith's radio assessment has been recorded.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See it in Results" })).toHaveAttribute(
       "href",
-      "/cadets/assessments"
+      "/assessments/results"
     );
   });
 

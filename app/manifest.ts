@@ -29,7 +29,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Marking sheets", url: "/assessments/leadership" },
-      { name: "Session plans", url: "/session-plans" },
+      { name: "Session plans", url: "/nco-team/session-plans" },
     ],
   };
 }

@@ -136,7 +136,10 @@ export default function ProgrammePage() {
       {canEdit && (
         <p className="text-muted-foreground text-sm">
           Still using the Google Doc this month?{" "}
-          <Link href="/tools/programme-updater" className="text-primary underline-offset-4 hover:underline">
+          <Link
+            href="/comms/programme-from-drive"
+            className="text-primary underline-offset-4 hover:underline"
+          >
             Publish it from Drive
           </Link>
           .

@@ -255,7 +255,7 @@ scripts/preview.sh --no-portal     # API and this site only
 scripts/preview.sh status | stop
 scripts/preview.sh logs [api|site|portal|website]   # follow the logs, errors in red
 node scripts/screenshot.mjs /cadets/overview /stats          # → .preview/shots/*.png
-node scripts/screenshot.mjs --mobile --role nco /session-plans
+node scripts/screenshot.mjs --mobile --role nco /nco-team/session-plans
 node scripts/screenshot.mjs --full --theme light /stores/uniform/orders
 ```
 
@@ -298,6 +298,10 @@ ADR 0010.
 
 ## Navigation and reference data
 
+- A page's address starts with the sidebar section it's under
+  (`/training/classifications`, `/nco-team/check-in`, `/squadron/attendance`);
+  `lib/navigation.test.ts` fails otherwise. Moving a page adds the old address
+  to `lib/moved-pages.ts`, which redirects it and keeps people's pins.
 - New pages are registered in `lib/navigation.ts` (sidebar, breadcrumbs and the
   ⌘K palette all read it) and gated in `lib/access.ts`.
 - Item types, sizes and the badge catalogue come from `useReference()` in

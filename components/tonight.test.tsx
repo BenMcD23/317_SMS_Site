@@ -46,7 +46,7 @@ describe("Tonight on the dashboard", () => {
     api({ checked_in: 2, cadets: [cadet(1, true), cadet(2, true), cadet(3, false)] }, { plans: [] });
     renderWithQuery(<Tonight />);
     const link = await screen.findByRole("link", { name: /Check-in/ });
-    expect(link).toHaveAttribute("href", "/check-in");
+    expect(link).toHaveAttribute("href", "/nco-team/check-in");
     expect(link).toHaveTextContent("2 of 3 cadets in");
     // On its own it takes the full width, not half a row beside an empty cell.
     expect(screen.getByRole("list").className).not.toContain("grid-cols-2");
@@ -67,9 +67,9 @@ describe("Tonight on the dashboard", () => {
     renderWithQuery(<Tonight />);
     const list = within(await screen.findByRole("list"));
     expect(list.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([
-      "/check-in",
-      "/session-plans/8",
-      "/session-plans/7",
+      "/nco-team/check-in",
+      "/nco-team/session-plans/8",
+      "/nco-team/session-plans/7",
     ]);
     expect(list.getByRole("link", { name: /Radio/ })).toHaveTextContent("Session plan · Sgt Ng");
     // A plan on but nobody in yet: the door still shows, and says so.

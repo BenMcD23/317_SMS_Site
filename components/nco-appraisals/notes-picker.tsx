@@ -44,7 +44,7 @@ export function NotesPicker({
     return (
       <p className="text-muted-foreground text-sm">
         No staff notes since the last appraisal.{" "}
-        <Link href={`/nco-notes/${cin}`} className="underline">
+        <Link href={`/snco/staff-notes/${cin}`} className="underline">
           Add some
         </Link>{" "}
         and they&apos;ll show up here.

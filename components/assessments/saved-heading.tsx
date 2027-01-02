@@ -38,7 +38,7 @@ export function SavedHeading({
         {assessmentId && <p className="text-muted-foreground mt-1 text-xs">Assessment ID: #{assessmentId}</p>}
         {!queued && (
           <Link
-            href="/cadets/assessments"
+            href="/assessments/results"
             className="text-primary mt-2 inline-block text-sm font-medium hover:underline"
           >
             See it in Results
