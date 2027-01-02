@@ -72,21 +72,21 @@ describe("the shared pins", () => {
     });
     render(<Reader name="a" />);
     expect(screen.getByRole("status", { name: "a" })).toHaveTextContent(
-      "/,/cadets/overview,/check-in,/stores/uniform/stock"
+      "/,/cadets/overview,/nco-team/check-in,/stores/uniform/stock"
     );
   });
 });
 
 describe("RecentPageTracker", () => {
   it("records the page you're on, a record as its list, newest first, once", () => {
-    pathname.current = "/texts/messages";
+    pathname.current = "/comms/texts";
     const { rerender } = render(<RecentPageTracker />);
     pathname.current = "/stores/uniform/stock/BOX-A";
     rerender(<RecentPageTracker />);
-    pathname.current = "/texts/messages";
+    pathname.current = "/comms/texts";
     rerender(<RecentPageTracker />);
     expect(JSON.parse(window.localStorage.getItem(RECENT)!)).toEqual([
-      "/texts/messages",
+      "/comms/texts",
       "/stores/uniform/stock",
     ]);
   });

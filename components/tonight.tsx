@@ -47,7 +47,7 @@ export function Tonight() {
       <DividedGrid as="ul" className={cn("grid-cols-1", plans.length > 0 && "sm:grid-cols-2")}>
         <li>
           <TonightLink
-            href="/check-in"
+            href="/nco-team/check-in"
             icon={<ScanLine />}
             title="Check-in"
             detail={checkedIn === 0 ? "Nobody in yet" : `${checkedIn} of ${roster} cadets in`}
@@ -56,7 +56,7 @@ export function Tonight() {
         {plans.map((p) => (
           <li key={p.id}>
             <TonightLink
-              href={`/session-plans/${p.id}`}
+              href={`/nco-team/session-plans/${p.id}`}
               icon={<ClipboardList />}
               title={p.session_name}
               detail={p.session_ic ? `Session plan · ${p.session_ic}` : "Session plan"}

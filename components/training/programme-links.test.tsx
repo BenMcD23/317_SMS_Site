@@ -210,7 +210,7 @@ describe("Programme links", () => {
     expect(await screen.findByText("No programme imported yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to the programme" })).toHaveAttribute(
       "href",
-      "/tools/programme-updater"
+      "/comms/programme-from-drive"
     );
   });
 

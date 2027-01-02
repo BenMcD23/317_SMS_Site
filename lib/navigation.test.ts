@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { canAccess } from "@/lib/access";
+import { pageFile } from "@/tests/page-file";
 import { OWNER_EMAIL } from "@/lib/config";
 import {
   breadcrumbsFor,
@@ -23,9 +24,17 @@ const hrefs = (role: string | undefined, email?: string) =>
 
 describe("the site map", () => {
   it.each(ALL_LINKS.map((l) => [l.href]))("%s is a real page", (href) => {
-    const page = path.join(process.cwd(), "app", href, "page.tsx");
+    const page = pageFile(href);
     expect(fs.existsSync(page), `${page} missing — the sidebar would 404`).toBe(true);
   });
+
+  it.each(NAV_SECTIONS.filter((s) => s.label).map((s) => [s.label!, s]))(
+    "%s pages have addresses under the section",
+    (label, section) => {
+      const prefix = `/${label.toLowerCase().replaceAll(" ", "-")}/`;
+      for (const link of flattenLinks([section])) expect(link.href.startsWith(prefix), link.href).toBe(true);
+    }
+  );
 
   it("lists every page once", () => {
     const all = ALL_LINKS.map((l) => l.href);
@@ -61,39 +70,41 @@ describe("visibleSections", () => {
   it("puts the adult SNCOs' tools together in an SNCO section for staff", () => {
     const snco = visibleSections("staff", "someone@317atc.co.uk").find((s) => s.label === "SNCO");
     expect(snco?.items.map((i) => (isGroup(i) ? i.label : i.href))).toEqual([
-      "/nco-dashboard",
-      "/discipline",
-      "/cadets/inspections",
-      "/nco-appraisals",
-      "/nco-notes",
-      "/drill",
+      "/snco/nco-dashboard",
+      "/snco/discipline",
+      "/snco/inspection-scores",
+      "/snco/appraisals",
+      "/snco/staff-notes",
     ]);
   });
 
-  it.each(["snco", "nco"])(
-    "a cadet %s gets Drill alone from that section, headed Training rather than SNCO",
-    (role) => {
-      const sections = visibleSections(role, "c@317atc.co.uk");
-      expect(sections.some((s) => s.label === "SNCO")).toBe(false);
-      const training = sections.find((s) => s.label === "Training");
-      expect(training?.items.map((i) => (isGroup(i) ? i.label : i.href))).toEqual(["/drill"]);
-      expect(breadcrumbsFor("/drill", role).map((c) => c.label)).toEqual(["Training", "Drill"]);
-    }
-  );
+  it.each(["snco", "nco"])("a cadet %s gets the whole Training section and no SNCO one", (role) => {
+    const sections = visibleSections(role, "c@317atc.co.uk");
+    expect(sections.some((s) => s.label === "SNCO")).toBe(false);
+    const training = sections.find((s) => s.label === "Training");
+    expect(training?.items.map((i) => (isGroup(i) ? i.label : i.href))).toEqual([
+      "/training/classifications",
+      "/training/plan",
+      "/training/progress",
+      "/training/qr-codes",
+      "/training/drill",
+    ]);
+    expect(breadcrumbsFor("/training/drill").map((c) => c.label)).toEqual(["Training", "Drill"]);
+  });
 
   it("keeps the discipline log and NCO dashboard from every cadet", () => {
     for (const role of ["snco", "nco", undefined]) {
-      expect(hrefs(role)).not.toContain("/discipline");
-      expect(hrefs(role)).not.toContain("/nco-dashboard");
-      expect(hrefs(role)).not.toContain("/cadets/inspections");
+      expect(hrefs(role)).not.toContain("/snco/discipline");
+      expect(hrefs(role)).not.toContain("/snco/nco-dashboard");
+      expect(hrefs(role)).not.toContain("/snco/inspection-scores");
     }
   });
 
   it("lists holidays for the NCOs who book them, and leaves staff to the NCO dashboard", () => {
-    expect(hrefs("nco")).toContain("/nco-holidays");
-    expect(hrefs("snco")).toContain("/nco-holidays");
-    expect(hrefs("staff")).not.toContain("/nco-holidays");
-    expect(hrefs("staff")).toContain("/nco-dashboard");
+    expect(hrefs("nco")).toContain("/nco-team/holidays");
+    expect(hrefs("snco")).toContain("/nco-team/holidays");
+    expect(hrefs("staff")).not.toContain("/nco-team/holidays");
+    expect(hrefs("staff")).toContain("/snco/nco-dashboard");
   });
 
   it("lists the Catalogue under Stores for staff and nobody else", () => {
@@ -130,7 +141,7 @@ describe("visibleSections", () => {
       "/oc/custom",
       "/oc/nco-chart",
       "/oc/leaving",
-      "/staff/overview",
+      "/oc/staff",
     ]);
     // Nobody else gets an empty OC group.
     const others = visibleSections("staff", "other@317atc.co.uk").flatMap((s) => s.items.filter(isGroup));
@@ -139,7 +150,7 @@ describe("visibleSections", () => {
 
   it("the old leaving page is gone, and staff is the OC's alone", () => {
     expect(hrefs("staff", OWNER_EMAIL)).not.toContain("/cadets/leaving");
-    expect(hrefs("staff", "other@317atc.co.uk")).not.toContain("/staff/overview");
+    expect(hrefs("staff", "other@317atc.co.uk")).not.toContain("/oc/staff");
   });
 
   it("drops empty sections and groups entirely", () => {
@@ -187,10 +198,7 @@ describe("breadcrumbsFor", () => {
       { label: "Cadets" },
       { label: "Overview", href: "/cadets/overview" },
     ]);
-    expect(breadcrumbsFor("/staff/12")).toEqual([
-      { label: "OC" },
-      { label: "Staff", href: "/staff/overview" },
-    ]);
+    expect(breadcrumbsFor("/oc/staff/12")).toEqual([{ label: "OC" }, { label: "Staff", href: "/oc/staff" }]);
     // Real pages under /cadets keep their own trail, not the record fallback.
     expect(breadcrumbsFor("/cadets/audit").map((c) => c.label)).toEqual(["Cadets", "Audit"]);
   });
@@ -243,6 +251,7 @@ describe("mobile tab bar", () => {
         "Programme",
         "Holidays",
         "Comments",
+        "Training",
         "Drill",
       ],
     ],
@@ -260,6 +269,7 @@ describe("mobile tab bar", () => {
         "Programme",
         "Holidays",
         "Comments",
+        "Training",
         "Drill",
       ],
     ],
@@ -270,7 +280,7 @@ describe("mobile tab bar", () => {
   it.each(["staff", "snco", "nco"])("every %s tab is a real page the role can open", (role) => {
     for (const tab of mobileTabsFor(role)) {
       expect(canAccess(role, tab.href), tab.href).toBe(true);
-      expect(fs.existsSync(path.join(process.cwd(), "app", tab.href, "page.tsx")), tab.href).toBe(true);
+      expect(fs.existsSync(pageFile(tab.href)), tab.href).toBe(true);
     }
   });
 
@@ -286,19 +296,22 @@ describe("mobile tab bar", () => {
   it.each([
     ["staff", "/", "Home"],
     ["staff", "/cadets/1234", "Cadets"],
-    ["staff", "/recruits", "Cadets"],
+    ["staff", "/cadets/recruits", "Cadets"],
     ["staff", "/assessments/moi", "Marking"],
     ["staff", "/stores/badges/stock", "Badges"],
     ["staff", "/stores/badges/orders", "Orders"],
     ["staff", "/stores/catalogue", "Stock"],
     ["staff", "/training/sessions", "Training"],
-    ["staff", "/texts/messages", null],
-    ["nco", "/cadets/assessments", "Results"],
-    ["nco", "/session-plans/12", "Plans"],
+    ["staff", "/comms/texts", null],
+    ["nco", "/assessments/results", "Results"],
+    ["nco", "/nco-team/session-plans/12", "Plans"],
     ["nco", "/settings", null],
-    ["nco", "/nco-holidays", "Holidays"],
+    ["nco", "/nco-team/holidays", "Holidays"],
     // "/" only matches itself, or every page would light Home.
     ["staff", "/oc", null],
+    ["staff", "/training/drill", "Training"],
+    ["nco", "/training/drill", "Drill"],
+    ["nco", "/training/plan", "Training"],
   ])("%s on %s lights %s", (role, pathname, expected) => {
     expect(activeMobileTab(pathname, mobileTabsFor(role))?.label ?? null).toBe(expected);
   });

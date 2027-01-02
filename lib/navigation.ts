@@ -99,9 +99,6 @@ export type NavItem = NavLink | NavGroup;
 
 export type NavSection = {
   label?: string;
-  /** What cadet NCOs and SNCOs see as the heading instead, where `label` names
-   *  something that isn't them (the adult SNCOs' section, of which NCOs reach only Drill). */
-  cadetLabel?: string;
   ownerOnly?: boolean;
   ocOnly?: boolean;
   items: NavItem[];
@@ -177,7 +174,7 @@ export const NAV_SECTIONS: NavSection[] = [
           },
           {
             label: "Staff",
-            href: "/staff/overview",
+            href: "/oc/staff",
             icon: UserCog,
             ocOnly: true,
             keywords: ["cfav", "adults"],
@@ -193,7 +190,7 @@ export const NAV_SECTIONS: NavSection[] = [
       // Staff-only (see lib/access.ts): parents' and medical details.
       {
         label: "Recruits",
-        href: "/recruits",
+        href: "/cadets/recruits",
         icon: UserPlus,
         keywords: ["joining form", "new cadets", "3822a", "3822h", "consent", "health declaration", "enrol"],
       },
@@ -226,16 +223,14 @@ export const NAV_SECTIONS: NavSection[] = [
       },
     ],
   },
-  // Staff-only (see lib/access.ts). One link per Training page; the page's
-  // own tabs move between them on a phone.
+  // One link per Training page; the board pages' own tabs move between them on a phone.
   {
     label: "Training",
     items: [
       {
         label: "Classifications",
-        href: "/training",
+        href: "/training/classifications",
         icon: GraduationCap,
-        exact: true,
         keywords: ["classification board", "exams", "resits", "leading", "senior", "master", "lessons"],
       },
       {
@@ -251,6 +246,13 @@ export const NAV_SECTIONS: NavSection[] = [
         keywords: ["theory", "badges"],
       },
       { label: "QR Codes", href: "/training/qr-codes", icon: QrCode, keywords: ["lesson qr", "check in"] },
+      // Every NCO can see it (lib/access.ts); staff and cadet SNCOs sign off.
+      {
+        label: "Drill",
+        href: "/training/drill",
+        icon: Footprints,
+        keywords: ["drill syllabus", "5x5", "drill test", "marching", "squad drill", "progressive drill"],
+      },
     ],
   },
   {
@@ -258,7 +260,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       {
         label: "Results",
-        href: "/cadets/assessments",
+        href: "/assessments/results",
         icon: ClipboardCheck,
         keywords: ["assessments", "results"],
       },
@@ -269,46 +271,37 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "MOI", href: "/assessments/moi", icon: BookOpen, keywords: ["method of instruction"] },
     ],
   },
-  // The adult SNCOs' tools: they sign in as staff, so everything here but Drill
-  // is staff-only (lib/access.ts). Cadet SNCOs are a different thing: they and
-  // the NCOs see only Drill here, headed "Training" (`cadetLabel`).
+  // The adult SNCOs' tools: they sign in as staff, so all of it is staff-only
+  // (lib/access.ts). Cadet SNCOs are a different thing.
   {
     label: "SNCO",
-    cadetLabel: "Training",
     items: [
       {
         label: "NCO Dashboard",
-        href: "/nco-dashboard",
+        href: "/snco/nco-dashboard",
         icon: UsersRound,
         keywords: ["nco attendance", "per nco", "nco holidays", "leave", "who's off", "nco team"],
       },
       {
         label: "Discipline Log",
-        href: "/discipline",
+        href: "/snco/discipline",
         icon: Gavel,
         keywords: ["discipline", "behaviour", "incident", "warning", "conduct", "sanction"],
       },
       {
         label: "Inspection Scores",
-        href: "/cadets/inspections",
+        href: "/snco/inspection-scores",
         icon: ChartColumnIncreasing,
         keywords: ["inspection history", "inspection dashboard", "inspections", "turnout scores"],
       },
       // The NCO gets their copy by email.
-      { label: "Appraisals", href: "/nco-appraisals", icon: UserCheck, keywords: ["nco appraisals"] },
+      { label: "Appraisals", href: "/snco/appraisals", icon: UserCheck, keywords: ["nco appraisals"] },
       // Staff's own notes about the NCOs, which the appraisals draw on.
       {
         label: "Staff Notes",
-        href: "/nco-notes",
+        href: "/snco/staff-notes",
         icon: MessageSquareText,
         keywords: ["nco notes", "observations", "voice note", "appraisal notes"],
-      },
-      // Every NCO can see it (lib/access.ts); staff and cadet SNCOs sign off.
-      {
-        label: "Drill",
-        href: "/drill",
-        icon: Footprints,
-        keywords: ["drill syllabus", "5x5", "drill test", "marching", "squad drill", "progressive drill"],
       },
     ],
   },
@@ -317,24 +310,29 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       {
         label: "Check-in",
-        href: "/check-in",
+        href: "/nco-team/check-in",
         icon: ScanLine,
         keywords: ["door", "tonight", "who's in", "qr code", "nfc", "register", "head count"],
       },
-      { label: "Session Plans", href: "/session-plans", icon: ClipboardList },
+      { label: "Session Plans", href: "/nco-team/session-plans", icon: ClipboardList },
       // Staff see holidays on the NCO dashboard instead.
       {
         label: "Holidays",
-        href: "/nco-holidays",
+        href: "/nco-team/holidays",
         icon: CalendarOff,
         keywords: ["nco holidays", "leave"],
         hideForStaff: true,
       },
-      { label: "Comments", href: "/nco-comments", icon: MessageSquare, keywords: ["nco comments", "notes"] },
+      {
+        label: "Comments",
+        href: "/nco-team/comments",
+        icon: MessageSquare,
+        keywords: ["nco comments", "notes"],
+      },
       // SNCOs and NCOs see the link; the API decides whether they're on the list.
       {
         label: "Parade Reports",
-        href: "/attendance/reports",
+        href: "/nco-team/parade-reports",
         icon: CalendarCheck,
         keywords: ["attendance report", "absent", "register", "who was missing", "parade night"],
       },
@@ -409,22 +407,27 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       {
         label: "Parade Night Texts",
-        href: "/texts/messages",
+        href: "/comms/texts",
         icon: MessageSquareText,
         keywords: ["sms", "messages"],
       },
-      { label: "Text Recipients", href: "/texts/recipients", icon: Contact, keywords: ["phone numbers"] },
+      {
+        label: "Text Recipients",
+        href: "/comms/text-recipients",
+        icon: Contact,
+        keywords: ["phone numbers"],
+      },
       {
         label: "Programme from Drive",
-        href: "/tools/programme-updater",
+        href: "/comms/programme-from-drive",
         icon: Calendar,
         keywords: ["website", "publish", "google doc"],
       },
-      { label: "Newsletter", href: "/tools/newsletter-updater", icon: Newspaper, keywords: ["website"] },
-      { label: "Gallery", href: "/tools/gallery-updater", icon: Images, keywords: ["website", "photos"] },
+      { label: "Newsletter", href: "/comms/newsletter", icon: Newspaper, keywords: ["website"] },
+      { label: "Gallery", href: "/comms/gallery", icon: Images, keywords: ["website", "photos"] },
       {
         label: "Staff & NCO Photos",
-        href: "/tools/website-people",
+        href: "/comms/website-people",
         icon: SquareUser,
         keywords: ["website", "photos", "our staff", "our ncos", "promotion"],
       },
@@ -441,7 +444,7 @@ export const NAV_SECTIONS: NavSection[] = [
         links: [
           {
             label: "Staff Cadets",
-            href: "/applications/staff-cadets",
+            href: "/squadron/applications/staff-cadets",
             icon: BadgeCheck,
             keywords: [
               "staff cadet application",
@@ -455,7 +458,7 @@ export const NAV_SECTIONS: NavSection[] = [
           },
           {
             label: "Adult Staff",
-            href: "/applications/adult-staff",
+            href: "/squadron/applications/adult-staff",
             icon: UserRoundPlus,
             keywords: [
               "uniformed staff",
@@ -472,26 +475,26 @@ export const NAV_SECTIONS: NavSection[] = [
       },
       {
         label: "Attendance",
-        href: "/attendance",
+        href: "/squadron/attendance",
         icon: CalendarCheck,
         keywords: ["parade nights", "turnout"],
       },
       {
         label: "Committee Requests",
-        href: "/committee/requests",
+        href: "/squadron/committee-requests",
         icon: ReceiptText,
         keywords: ["purchase", "civcom"],
       },
       {
         label: "JI / AO Generator",
-        href: "/tools/ji-ao-generator",
+        href: "/squadron/ji-ao-generator",
         icon: FileText,
         keywords: ["joining instructions", "admin order"],
       },
       // Staff-only: lib/access.ts doesn't list it for NCOs, and the API requires staff.
       {
         label: "Docs Assistant",
-        href: "/tools/docs-assistant",
+        href: "/squadron/docs-assistant",
         icon: FileSearch,
         keywords: ["ai", "chatbot", "rafac documents", "policy", "acp", "jsp", "sharepoint"],
       },
@@ -502,13 +505,13 @@ export const NAV_SECTIONS: NavSection[] = [
         links: [
           {
             label: "F1771e",
-            href: "/form-generators/f1771e",
+            href: "/squadron/travel-claims/f1771e",
             icon: ReceiptText,
             keywords: ["travel claim", "expenses"],
           },
           {
             label: "HTD",
-            href: "/form-generators/htd",
+            href: "/squadron/travel-claims/htd",
             icon: ReceiptText,
             keywords: ["home to duty", "7101"],
           },
@@ -519,11 +522,11 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Data",
     items: [
-      { label: "Bader Scrapers", href: "/tools/scraper", icon: DatabaseZap, keywords: ["sync", "import"] },
-      { label: "Backups", href: "/backups", icon: DatabaseBackup, ownerOnly: true },
+      { label: "Bader Scrapers", href: "/data/scrapers", icon: DatabaseZap, keywords: ["sync", "import"] },
+      { label: "Backups", href: "/data/backups", icon: DatabaseBackup, ownerOnly: true },
       {
         label: "Usage",
-        href: "/usage",
+        href: "/data/usage",
         icon: ChartNoAxesColumn,
         ownerOnly: true,
         keywords: ["analytics", "stats"],
@@ -548,41 +551,42 @@ export const NAV_SECTIONS: NavSection[] = [
 export type MobileTab = { label: string; href: string; icon: LucideIcon; match: string[] };
 
 const HOME: MobileTab = { label: "Home", href: "/", icon: LayoutDashboard, match: [] };
-const CHECK_IN: MobileTab = { label: "Check-in", href: "/check-in", icon: ScanLine, match: [] };
+const CHECK_IN: MobileTab = { label: "Check-in", href: "/nco-team/check-in", icon: ScanLine, match: [] };
 const STATS: MobileTab = { label: "Stats", href: "/stats", icon: ChartLine, match: [] };
 
 // Shared by SNCOs and NCOs; canAccess drops Inspect for NCOs.
 const NCO_TEAM: MobileTab[] = [
   HOME,
   CHECK_IN,
-  { label: "Plans", href: "/session-plans", icon: ClipboardList, match: [] },
+  { label: "Plans", href: "/nco-team/session-plans", icon: ClipboardList, match: [] },
   { label: "Inspect", href: "/assessments/inspection", icon: Shirt, match: [] },
   { label: "Leadership", href: "/assessments/leadership", icon: Star, match: [] },
   { label: "Radio", href: "/assessments/radio", icon: Radio, match: [] },
   { label: "Space", href: "/assessments/space", icon: Orbit, match: [] },
-  { label: "Results", href: "/cadets/assessments", icon: Award, match: [] },
+  { label: "Results", href: "/assessments/results", icon: Award, match: [] },
   STATS,
   // Read and commented on at home, not on parade night, so after the night's pages.
   { label: "Programme", href: "/programme", icon: CalendarRange, match: [] },
-  { label: "Holidays", href: "/nco-holidays", icon: CalendarOff, match: [] },
-  { label: "Comments", href: "/nco-comments", icon: MessageSquare, match: [] },
-  { label: "Drill", href: "/drill", icon: Footprints, match: [] },
+  { label: "Holidays", href: "/nco-team/holidays", icon: CalendarOff, match: [] },
+  { label: "Comments", href: "/nco-team/comments", icon: MessageSquare, match: [] },
+  { label: "Training", href: "/training/classifications", icon: GraduationCap, match: ["/training"] },
+  { label: "Drill", href: "/training/drill", icon: Footprints, match: [] },
 ];
 
 const MOBILE_TABS: Record<"staff" | "snco" | "nco", MobileTab[]> = {
   staff: [
     HOME,
-    { label: "Cadets", href: "/cadets/overview", icon: Users, match: ["/cadets", "/recruits"] },
+    { label: "Cadets", href: "/cadets/overview", icon: Users, match: ["/cadets"] },
     CHECK_IN,
     { label: "Stock", href: "/stores/uniform/stock", icon: Package, match: ["/stores"] },
     { label: "Orders", href: "/stores/uniform/orders", icon: ShoppingCart, match: ["/stores/badges/orders"] },
     { label: "Badges", href: "/stores/badges/stock", icon: Award, match: [] },
     STATS,
-    { label: "Committee", href: "/committee/requests", icon: ReceiptText, match: [] },
-    { label: "Scrapers", href: "/tools/scraper", icon: DatabaseZap, match: [] },
-    { label: "Training", href: "/training", icon: GraduationCap, match: [] },
+    { label: "Committee", href: "/squadron/committee-requests", icon: ReceiptText, match: [] },
+    { label: "Scrapers", href: "/data/scrapers", icon: DatabaseZap, match: [] },
+    { label: "Training", href: "/training/classifications", icon: GraduationCap, match: ["/training"] },
     { label: "Programme", href: "/programme", icon: CalendarRange, match: [] },
-    { label: "Attendance", href: "/attendance", icon: CalendarCheck, match: [] },
+    { label: "Attendance", href: "/squadron/attendance", icon: CalendarCheck, match: [] },
     { label: "Marking", href: "/assessments/inspection", icon: ClipboardCheck, match: ["/assessments"] },
   ],
   snco: NCO_TEAM,
@@ -632,7 +636,7 @@ export function visibleSections(
   const keepLink = (l: NavLink) =>
     canSee(l) && canAccess(role, l.href) && !(l.hideForStaff && role === "staff");
 
-  return labelledFor(role, NAV_SECTIONS.filter(canSee))
+  return NAV_SECTIONS.filter(canSee)
     .map((section) => ({
       ...section,
       items: section.items.flatMap<NavItem>((item) => {
@@ -644,12 +648,6 @@ export function visibleSections(
       }),
     }))
     .filter((s) => s.items.length > 0);
-}
-
-/** The sections with each heading as this role reads it (`cadetLabel` for cadets). */
-function labelledFor(role: string | undefined, sections: NavSection[]): NavSection[] {
-  if (role === "staff") return sections;
-  return sections.map((s) => (s.cadetLabel ? { ...s, label: s.cadetLabel } : s));
 }
 
 /** Every reachable link flattened, with the section/group path it lives under — for the palette. */
@@ -674,19 +672,16 @@ const UNLISTED_PAGES: Record<string, string> = {
  * Record pages that live beside their list rather than under it (/cadets/1234
  * next to /cadets/overview), so prefix matching alone finds no trail for them.
  */
-const DETAIL_PARENTS: Array<[prefix: string, listHref: string]> = [
-  ["/cadets/", "/cadets/overview"],
-  ["/staff/", "/staff/overview"],
-];
+const DETAIL_PARENTS: Array<[prefix: string, listHref: string]> = [["/cadets/", "/cadets/overview"]];
 
 /**
  * Breadcrumb trail for the header, from the deepest nav link that matches the
  * current path. Pages deeper than any nav link (e.g. /cadets/1234) get the
  * nearest ancestor and a trailing "…" the page itself replaces with a title.
  */
-export function breadcrumbsFor(pathname: string, role?: string): Crumb[] {
+export function breadcrumbsFor(pathname: string): Crumb[] {
   let best: { crumbs: Crumb[]; len: number } | null = null;
-  for (const link of flattenLinks(labelledFor(role ?? "staff", NAV_SECTIONS))) {
+  for (const link of flattenLinks(NAV_SECTIONS)) {
     if (!isLinkActive(pathname, link.href) || link.href.length <= (best?.len ?? -1)) continue;
     const crumbs: Crumb[] = [
       ...link.path.map((label) => ({ label })),
@@ -699,7 +694,7 @@ export function breadcrumbsFor(pathname: string, role?: string): Crumb[] {
     if (label) return [{ label }];
     const parent = DETAIL_PARENTS.find(([prefix]) => pathname.startsWith(prefix));
     // Recurse on the list page; with a trailing segment it comes back linked.
-    return parent ? breadcrumbsFor(`${parent[1]}/_`, role) : [];
+    return parent ? breadcrumbsFor(`${parent[1]}/_`) : [];
   }
   const exact = best.crumbs[best.crumbs.length - 1].href === pathname;
   return exact ? best.crumbs.map((c, i, a) => (i === a.length - 1 ? { label: c.label } : c)) : best.crumbs;

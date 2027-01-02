@@ -89,8 +89,8 @@ beforeEach(() => {
 
 describe("⌘K with nothing typed", () => {
   it("lists the pages used last first, not the one you're on", () => {
-    window.localStorage.setItem(RECENT, JSON.stringify(["/texts/messages", "/stores/badges/orders"]));
-    const dialog = renderPalette("/texts/messages");
+    window.localStorage.setItem(RECENT, JSON.stringify(["/comms/texts", "/stores/badges/orders"]));
+    const dialog = renderPalette("/comms/texts");
     expect(groupNames(dialog)[0]).toBe("Recent");
     const recent = within(dialog).getAllByRole("group")[0];
     expect(
@@ -123,21 +123,21 @@ describe("⌘K with nothing typed", () => {
 describe("pinning the page you're on", () => {
   it("pins it to the menu", async () => {
     window.localStorage.setItem(PINS, JSON.stringify(["/"]));
-    const dialog = renderPalette("/texts/messages");
+    const dialog = renderPalette("/comms/texts");
     await userEvent.click(within(dialog).getByRole("option", { name: "Pin Parade Night Texts to the menu" }));
-    expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/", "/texts/messages"]);
+    expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/", "/comms/texts"]);
   });
 
   it("unpins it when it's pinned", async () => {
-    window.localStorage.setItem(PINS, JSON.stringify(["/", "/texts/messages"]));
-    const dialog = renderPalette("/texts/messages");
+    window.localStorage.setItem(PINS, JSON.stringify(["/", "/comms/texts"]));
+    const dialog = renderPalette("/comms/texts");
     await userEvent.click(within(dialog).getByRole("option", { name: "Unpin Parade Night Texts" }));
     expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/"]);
   });
 
   it("offers a pin however many there are, but not for a page the menu doesn't list", () => {
     // The staff defaults are four already.
-    let dialog = renderPalette("/texts/messages");
+    let dialog = renderPalette("/comms/texts");
     expect(
       within(dialog).getByRole("option", { name: "Pin Parade Night Texts to the menu" })
     ).toBeInTheDocument();
@@ -151,20 +151,20 @@ describe("pinning the page you're on", () => {
 describe("pins on the account", () => {
   it("are what the menu shows, wherever they were made", async () => {
     window.localStorage.setItem(PINS, JSON.stringify(["/"]));
-    fakeAccount(["/texts/messages", "/stats"]);
-    renderPalette("/texts/messages");
+    fakeAccount(["/comms/texts", "/stats"]);
+    renderPalette("/comms/texts");
     await waitFor(() =>
-      expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/texts/messages", "/stats"])
+      expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/comms/texts", "/stats"])
     );
     expect(screen.getByRole("option", { name: "Unpin Parade Night Texts" })).toBeInTheDocument();
   });
 
   it("are saved when a page is pinned", async () => {
     const api = fakeAccount(["/"]);
-    const dialog = renderPalette("/texts/messages");
+    const dialog = renderPalette("/comms/texts");
     await act(settle);
     await userEvent.click(within(dialog).getByRole("option", { name: "Pin Parade Night Texts to the menu" }));
-    await waitFor(() => expect(api.saved).toEqual([["/", "/texts/messages"]]));
+    await waitFor(() => expect(api.saved).toEqual([["/", "/comms/texts"]]));
   });
 
   it("take up pins this browser made before they were kept on the account", async () => {
@@ -177,7 +177,7 @@ describe("pins on the account", () => {
 
   it("put a pin back and say so when it can't be saved", async () => {
     fakeAccount(["/"], { failSave: true });
-    const dialog = renderPalette("/texts/messages");
+    const dialog = renderPalette("/comms/texts");
     await act(settle);
     await userEvent.click(within(dialog).getByRole("option", { name: "Pin Parade Night Texts to the menu" }));
     await waitFor(() => expect(JSON.parse(window.localStorage.getItem(PINS)!)).toEqual(["/"]));
@@ -189,11 +189,11 @@ describe("pins on the account", () => {
     // A preview whose API runs main answers 404: that's "can't follow the
     // account here", not a failure, so the pin stays and nothing is shown.
     fakeAccount(["/"], { noEndpoint: true });
-    const dialog = renderPalette("/texts/messages");
+    const dialog = renderPalette("/comms/texts");
     await act(settle);
     await userEvent.click(within(dialog).getByRole("option", { name: "Pin Parade Night Texts to the menu" }));
     await act(settle);
-    expect(JSON.parse(window.localStorage.getItem(PINS)!)).toContain("/texts/messages");
+    expect(JSON.parse(window.localStorage.getItem(PINS)!)).toContain("/comms/texts");
     expect(toastError).not.toHaveBeenCalled();
   });
 

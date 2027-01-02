@@ -7,7 +7,7 @@ const SESSION = { data: { id_token: "tok", role: "staff" }, status: "authenticat
 vi.mock("next-auth/react", () => ({ useSession: () => SESSION, signIn: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-import TextRecipientsPage from "@/app/texts/recipients/page";
+import TextRecipientsPage from "@/app/comms/text-recipients/page";
 import { setPersonalDataHidden } from "@/lib/privacy";
 import { renderWithQuery } from "@/tests/render-with-query";
 

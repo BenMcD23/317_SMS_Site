@@ -6,9 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import CommitteeRequestsPage from "@/app/committee/requests/page";
-import SessionPlansPage from "@/app/session-plans/page";
-import NcoAppraisalsPage from "@/app/nco-appraisals/page";
+import CommitteeRequestsPage from "@/app/squadron/committee-requests/page";
+import SessionPlansPage from "@/app/nco-team/session-plans/page";
+import NcoAppraisalsPage from "@/app/snco/appraisals/page";
 import type { AppraisalSummary } from "@/lib/nco-appraisals";
 import type { CommitteeRequestSummary } from "@/lib/committee";
 import type { SessionPlanSummary } from "@/lib/session-plans";
@@ -122,7 +122,7 @@ describe("committee requests list", () => {
     stubApi({ requests, is_oc: true });
     await show(<CommitteeRequestsPage />);
     fireEvent.click(await screen.findByText("£300.00"));
-    expect(router.push).toHaveBeenCalledWith("/committee/requests/2");
+    expect(router.push).toHaveBeenCalledWith("/squadron/committee-requests/2");
   });
 
   it("shows the empty state when there are no requests", async () => {
@@ -146,10 +146,10 @@ describe("session plans list", () => {
     const table = await screen.findByRole("table", { name: "Session plans" });
     expect(within(table).getByRole("link", { name: "Untitled plan" })).toHaveAttribute(
       "href",
-      "/session-plans/4"
+      "/nco-team/session-plans/4"
     );
     fireEvent.click(within(table).getByText("Sgt Ó Briain"));
-    expect(router.push).toHaveBeenCalledWith("/session-plans/4");
+    expect(router.push).toHaveBeenCalledWith("/nco-team/session-plans/4");
   });
 
   it("sorts by session date, with an undated plan first", async () => {
@@ -216,7 +216,7 @@ describe("all appraisals list", () => {
     // Cause for concern above an extended probation above nothing.
     expect(firstColumn(table)).toEqual(["Cpl Okafor", "Sgt Ní Bhriain", "Cpl Ward"]);
     fireEvent.click(within(table).getAllByText("Not sent")[0]);
-    expect(router.push).toHaveBeenCalledWith("/nco-appraisals/3");
+    expect(router.push).toHaveBeenCalledWith("/snco/appraisals/3");
   });
 
   it("shows the empty state instead of an empty table", async () => {

@@ -89,7 +89,7 @@ describe("sidebar sections", () => {
   it("only offers headings for sections the role can see", () => {
     SESSION.current = { data: { role: "nco", user: { email: "nco@317atc.co.uk" } }, status: "authenticated" };
     try {
-      renderSidebar("/session-plans");
+      renderSidebar("/nco-team/session-plans");
       expect(heading("NCO Team")).toHaveAttribute("aria-expanded", "true");
       expect(screen.queryByRole("button", { name: "Stores" })).not.toBeInTheDocument();
     } finally {
@@ -106,14 +106,14 @@ describe("pinned pages", () => {
   const pinnedList = () => screen.queryByRole("group", { name: "Pinned" });
 
   it("lists the pins at the top, without Home, which is already the first row", () => {
-    window.localStorage.setItem(PINS, JSON.stringify(["/", "/stores/badges/orders", "/texts/messages"]));
-    renderSidebar("/texts/messages");
+    window.localStorage.setItem(PINS, JSON.stringify(["/", "/stores/badges/orders", "/comms/texts"]));
+    renderSidebar("/comms/texts");
     const list = pinnedList()!;
     expect(
       within(list)
         .getAllByRole("link")
         .map((l) => l.getAttribute("href"))
-    ).toEqual(["/stores/badges/orders", "/texts/messages"]);
+    ).toEqual(["/stores/badges/orders", "/comms/texts"]);
     // Lit on its own page, however the sections are folded.
     expect(within(list).getByRole("link", { name: "Parade Night Texts" })).toHaveAttribute(
       "data-active",
@@ -155,16 +155,16 @@ describe("pinned pages", () => {
   });
 
   it("never shows an NCO a staff page pinned on a shared computer", () => {
-    window.localStorage.setItem(PINS, JSON.stringify(["/stores/uniform/orders", "/session-plans"]));
+    window.localStorage.setItem(PINS, JSON.stringify(["/stores/uniform/orders", "/nco-team/session-plans"]));
     SESSION.current = { data: { role: "nco", user: { email: "nco@317atc.co.uk" } }, status: "authenticated" };
     try {
-      renderSidebar("/session-plans");
+      renderSidebar("/nco-team/session-plans");
       const list = pinnedList()!;
       expect(
         within(list)
           .getAllByRole("link")
           .map((l) => l.getAttribute("href"))
-      ).toEqual(["/session-plans"]);
+      ).toEqual(["/nco-team/session-plans"]);
     } finally {
       SESSION.current = {
         data: { role: "staff", user: { email: "staff@317atc.co.uk" } },

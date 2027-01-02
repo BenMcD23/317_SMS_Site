@@ -332,7 +332,7 @@ export default function OcDashboardPage() {
           title="Committee Requests"
           actions={
             <Button asChild variant="ghost" size="sm" className="no-print">
-              <Link href="/committee/requests">View all</Link>
+              <Link href="/squadron/committee-requests">View all</Link>
             </Button>
           }
         />
@@ -367,10 +367,10 @@ export default function OcDashboardPage() {
                     <TableRow
                       key={r.id}
                       className="cursor-pointer"
-                      onClick={() => router.push(`/committee/requests/${r.id}`)}
+                      onClick={() => router.push(`/squadron/committee-requests/${r.id}`)}
                     >
                       <TableCell className="font-medium">
-                        <Link href={`/committee/requests/${r.id}`} className="hover:underline">
+                        <Link href={`/squadron/committee-requests/${r.id}`} className="hover:underline">
                           {r.reference}
                         </Link>
                       </TableCell>

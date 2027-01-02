@@ -121,7 +121,7 @@ describe("staff notes on a new appraisal", () => {
     profile = () => new Response(JSON.stringify({ notes: [] }), { status: 200 });
     renderWithQuery(<Harness />);
     expect(await screen.findByText(/No staff notes since the last appraisal/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add some" })).toHaveAttribute("href", "/nco-notes/1");
+    expect(screen.getByRole("link", { name: "Add some" })).toHaveAttribute("href", "/snco/staff-notes/1");
   });
 
   it("still lets staff write the appraisal when the notes won't load", async () => {

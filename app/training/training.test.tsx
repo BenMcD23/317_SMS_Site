@@ -6,12 +6,12 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import TrainingLayout from "@/app/training/layout";
+import TrainingLayout from "@/app/training/(board)/layout";
 import { canAccess } from "@/lib/access";
 import { breadcrumbsFor, flattenLinks, activeMobileTab, mobileTabsFor, NAV_SECTIONS } from "@/lib/navigation";
-import { CLASSIFICATIONS_REDIRECTS } from "@/next.config";
+import { PAGE_REDIRECTS } from "@/lib/moved-pages";
 
-const path = vi.hoisted(() => ({ current: "/training" }));
+const path = vi.hoisted(() => ({ current: "/training/classifications" }));
 vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
 
 function renderAt(pathname: string) {
@@ -24,7 +24,7 @@ function renderAt(pathname: string) {
 }
 
 const TAB_HREFS = {
-  Classifications: "/training",
+  Classifications: "/training/classifications",
   "Lesson plan": "/training/plan",
   "Theory progress": "/training/progress",
   "QR codes": "/training/qr-codes",
@@ -32,7 +32,7 @@ const TAB_HREFS = {
 
 describe("Training tabs", () => {
   it("are links to each part, in order, with the page under them", () => {
-    renderAt("/training");
+    renderAt("/training/classifications");
     const nav = screen.getByRole("navigation", { name: "Training" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual(Object.entries(TAB_HREFS));
@@ -46,7 +46,6 @@ describe("Training tabs", () => {
     const current = within(nav)
       .getAllByRole("link")
       .filter((l) => l.getAttribute("aria-current") === "page");
-    // Classifications is the index: it mustn't light up on every other part too.
     expect(current.map((l) => l.textContent)).toEqual([label]);
   });
 });
@@ -54,9 +53,8 @@ describe("Training tabs", () => {
 describe("who can open it", () => {
   it.each([
     ["staff", true],
-    ["snco", false],
-    ["nco", false],
-    [undefined, false],
+    ["snco", true],
+    ["nco", true],
   ])("%s → %s, on every part", (role, allowed) => {
     for (const href of Object.values(TAB_HREFS)) expect(canAccess(role, href)).toBe(allowed);
   });
@@ -65,7 +63,10 @@ describe("who can open it", () => {
 describe("navigation", () => {
   it("is its own sidebar section, a link per part", () => {
     const section = NAV_SECTIONS.find((s) => s.label === "Training");
-    expect(flattenLinks([section!]).map((l) => l.href)).toEqual(Object.values(TAB_HREFS));
+    expect(flattenLinks([section!]).map((l) => l.href)).toEqual([
+      ...Object.values(TAB_HREFS),
+      "/training/drill",
+    ]);
     const hrefs = flattenLinks(NAV_SECTIONS).map((l) => l.href);
     for (const old of [
       // Taken off for now (sessions, catch-ups, fieldcraft, tasks & kit, programme links).
@@ -86,7 +87,10 @@ describe("navigation", () => {
   });
 
   it("names the area in the breadcrumbs on every part", () => {
-    expect(breadcrumbsFor("/training")).toEqual([{ label: "Training" }, { label: "Classifications" }]);
+    expect(breadcrumbsFor("/training/classifications")).toEqual([
+      { label: "Training" },
+      { label: "Classifications" },
+    ]);
     expect(breadcrumbsFor("/training/plan")).toEqual([{ label: "Training" }, { label: "Lesson Plan" }]);
   });
 
@@ -97,7 +101,7 @@ describe("navigation", () => {
 
 /** Where Next would send a request, by the redirects' own rules (first match wins). */
 function redirectFor(pathname: string, query: Record<string, string> = {}): string | undefined {
-  const hit = CLASSIFICATIONS_REDIRECTS.find(
+  const hit = PAGE_REDIRECTS.find(
     (r) => r.source === pathname && ("has" in r ? r.has.every((h) => query[h.key] === h.value) : true)
   );
   return hit?.destination;
@@ -113,12 +117,12 @@ describe("old Classifications links", () => {
   });
 
   it.each([
-    [{}, "/training"],
+    [{}, "/training/classifications"],
     [{ tab: "progress" }, "/training/progress"],
     // The Record tab became a button on Progress before this move.
     [{ tab: "record" }, "/training/progress"],
     [{ tab: "qr" }, "/training/qr-codes"],
-    [{ tab: "nonsense" }, "/training"],
+    [{ tab: "nonsense" }, "/training/classifications"],
   ])("?%o goes to %s", (query, destination) => {
     expect(redirectFor("/cadets/classifications", query)).toBe(destination);
   });

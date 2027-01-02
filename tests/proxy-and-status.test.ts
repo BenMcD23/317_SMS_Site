@@ -38,7 +38,7 @@ describe("middleware proxy", () => {
     for (const path of [
       "/",
       "/cadets",
-      "/usage",
+      "/data/usage",
       "/api-keys",
       "/stores/uniform/stock",
       "/offline",

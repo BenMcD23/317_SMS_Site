@@ -345,7 +345,7 @@ export function ProgrammeLinks() {
           description="Import some months of the programme, then come back to link its activities to lessons."
         >
           <Button asChild variant="outline">
-            <Link href="/tools/programme-updater">Go to the programme</Link>
+            <Link href="/comms/programme-from-drive">Go to the programme</Link>
           </Button>
         </EmptyState>
       )}
