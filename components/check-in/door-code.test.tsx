@@ -3,16 +3,16 @@
 // NFC tag, and making a new one only after a warning.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DoorCode } from "@/components/check-in/door-code";
 import { renderWithQuery } from "@/tests/render-with-query";
 
-const SESSION = {
+const SESSION = vi.hoisted(() => ({
   data: { id_token: "tok", role: "staff", user: { email: "staff@317atc.co.uk" } },
   status: "authenticated",
   update: () => Promise.resolve(null),
-};
+}));
 vi.mock("next-auth/react", () => ({ useSession: () => SESSION, signIn: vi.fn(), signOut: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -50,6 +50,21 @@ async function open() {
 }
 
 describe("Door code", () => {
+  afterEach(() => {
+    SESSION.data.role = "staff";
+  });
+
+  it.each(["nco", "snco"])("a %s sees the code but can't replace it", async (role) => {
+    SESSION.data.role = role;
+    portal.url = "https://portal.test";
+    api();
+    const dialog = await open();
+    expect(await within(dialog).findByText("https://portal.test/check-in/abc123XYZ")).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "Download QR code" })).toBeVisible();
+    expect(within(dialog).queryByRole("button", { name: "New code" })).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/ask staff for a new one/)).toBeVisible();
+  });
+
   it("shows the portal link the QR code and NFC tag open, and copies it", async () => {
     portal.url = "https://portal.test/";
     api();

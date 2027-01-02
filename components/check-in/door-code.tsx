@@ -28,6 +28,7 @@ const KEY = ["check-ins", "code"] as const;
 function CodeBody() {
   const { data: session } = useSession();
   const token = session?.id_token;
+  const isStaff = session?.role === "staff";
   const [making, setMaking] = useState(false);
   const { confirm, confirmDialog } = useConfirm();
   const portalSet = !!checkInUrl("x");
@@ -100,12 +101,17 @@ function CodeBody() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
         <p className="text-muted-foreground text-xs">
           Made {formatDate(code.changed_at)}
-          {code.changed_by ? ` by ${code.changed_by}` : ""}. Make a new one if it&apos;s been shared about.
+          {code.changed_by ? ` by ${code.changed_by}` : ""}.{" "}
+          {isStaff
+            ? "Make a new one if it's been shared about."
+            : "If it's been shared about, ask staff for a new one."}
         </p>
-        <Button variant="ghost" className="h-9" disabled={making} onClick={replace}>
-          <RefreshCw />
-          New code
-        </Button>
+        {isStaff && (
+          <Button variant="ghost" className="h-9" disabled={making} onClick={replace}>
+            <RefreshCw />
+            New code
+          </Button>
+        )}
       </div>
       {confirmDialog}
     </div>
@@ -113,10 +119,10 @@ function CodeBody() {
 }
 
 /**
- * The squadron's check-in code (staff only): the QR code to print by the door
- * and the link to write onto an NFC tag. Both open the portal's
- * /check-in/<code>. One code serves every night, so staff make a new one if a
- * cadet shares it around.
+ * The squadron's check-in code: the QR code to print by the door (or hold up
+ * on a phone) and the link to write onto an NFC tag. Both open the portal's
+ * /check-in/<code>. NCOs and up can see it. One code serves every night, so
+ * only staff can make a new one, if a cadet shares it around.
  */
 export function DoorCode() {
   const [open, setOpen] = useState(false);
